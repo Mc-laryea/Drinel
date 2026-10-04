@@ -1,4 +1,5 @@
 import { useState } from "react";
+import ProjectWorkspace from "./ProjectWorkspace";
 import {
   Activity, ArrowUpRight, Bot, Box, Calculator, CheckCircle2, ChevronRight,
   CircleHelp, ClipboardList, Code2, FolderKanban, Gauge, GitBranch,
@@ -38,6 +39,7 @@ const nav = [
 function App() {
   const [active, setActive] = useState("Dashboard");
   const [showNewProject, setShowNewProject] = useState(false);
+  const [selectedProject, setSelectedProject] = useState(null);
 
   return (
     <div className="app-shell">
@@ -54,7 +56,7 @@ function App() {
 
         <nav className="nav">
           {nav.map(([label, Icon]) => (
-            <button key={label} className={active === label ? "nav-item active" : "nav-item"} onClick={() => setActive(label)}>
+            <button key={label} className={active === label ? "nav-item active" : "nav-item"} onClick={() => { setActive(label); if (label === "My Projects") setSelectedProject("Smart Flood Detection System"); }}>
               <Icon size={18} /><span>{label}</span>
             </button>
           ))}
@@ -87,6 +89,7 @@ function App() {
         </header>
 
         <div className="content">
+          {selectedProject ? <ProjectWorkspace onBack={() => setSelectedProject(null)} /> : <>
           <section className="hero">
             <div>
               <p className="eyebrow"><Sparkles size={14} /> ENGINEERING WORKSPACE</p>
@@ -125,7 +128,7 @@ function App() {
             <div className="panel projects-panel">
               <PanelHeading title="Recent Projects" action="View all" />
               <div className="project-list">
-                {projects.map((p) => <ProjectRow key={p.name} {...p} />)}
+                {projects.map((p) => <ProjectRow key={p.name} {...p} onOpen={() => setSelectedProject(p.name)} />)}
               </div>
             </div>
           </section>
@@ -168,6 +171,7 @@ function App() {
               <button className="primary-button full"><Bot size={17} /> Open AI Assistant</button>
             </div>
           </section>
+          </>}
         </div>
       </main>
 
@@ -182,8 +186,8 @@ function Stat({ icon: Icon, label, value, note }) {
 function PanelHeading({ title, action }) {
   return <div className="panel-heading"><h2>{title}</h2><button>{action}<ChevronRight size={14} /></button></div>;
 }
-function ProjectRow({ name, type, progress, status, icon }) {
-  return <div className="project-row"><div className="project-icon">{icon}</div><div className="project-meta"><strong>{name}</strong><span>{type}</span><div className="progress-track"><i style={{width: progress+"%"}} /></div></div><div className="project-status"><span>{status}</span><strong>{progress}%</strong></div></div>;
+function ProjectRow({ name, type, progress, status, icon, onOpen }) {
+  return <button className="project-row project-row-button" onClick={onOpen}><div className="project-icon">{icon}</div><div className="project-meta"><strong>{name}</strong><span>{type}</span><div className="progress-track"><i style={{width: progress+"%"}} /></div></div><div className="project-status"><span>{status}</span><strong>{progress}%</strong></div></button>;
 }
 function NewProjectModal({ onClose }) {
   return <div className="modal-backdrop" onClick={onClose}><div className="modal" onClick={e => e.stopPropagation()}>
