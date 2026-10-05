@@ -10,7 +10,7 @@ const stages = [
   ["Defense", "Pending", ShieldCheck],
 ];
 
-export default function ProjectWorkspace({ onBack }) {
+export default function ProjectWorkspace({ project, onBack }) {
   return <div className="project-workspace">
     <div className="project-top">
       <button className="back-button" onClick={onBack}><ArrowLeft size={16}/> All projects</button>
@@ -19,8 +19,8 @@ export default function ProjectWorkspace({ onBack }) {
 
     <div className="project-title">
       <div className="project-title-icon">💧</div>
-      <div><p className="eyebrow">IOT / EMBEDDED SYSTEM</p><h1>Smart Flood Detection System</h1><p>Monitor rising water levels and send early flood alerts.</p></div>
-      <div className="project-live"><i/> In Progress <strong>42%</strong></div>
+      <div><p className="eyebrow">{(project?.engineering_domain || "ENGINEERING").toUpperCase()}</p><h1>{project?.title || "Untitled Project"}</h1><p>{project?.description || "Engineering project workspace."}</p></div>
+      <div className="project-live"><i/> {project?.status ? project.status.replace("_"," ") : "Idea"} <strong>{project?.progress || 0}%</strong></div>
     </div>
 
     <div className="project-tabs">{["Overview","Design","Components","Calculations","Simulations","Reports","Files"].map((tab,i)=><button className={i===0?"selected":""} key={tab}>{tab}</button>)}</div>
@@ -35,8 +35,8 @@ export default function ProjectWorkspace({ onBack }) {
     <div className="workspace-grid">
       <div className="panel project-summary">
         <PanelTitle title="Project Summary" action="Edit"/>
-        <p>An IoT-based monitoring system using an ultrasonic sensor and ESP32 to detect rising water levels and provide early flood warnings.</p>
-        <div className="info-grid"><Info label="Domain" value="IoT / Embedded Systems"/><Info label="Target" value="Urban drainage / gutters"/><Info label="Scope" value="MVP monitoring node"/><Info label="Next milestone" value="Prototype test"/></div>
+        <p>{project?.description || "No project description has been added yet. Use Drinel AI to turn this project into a detailed engineering blueprint."}</p>
+        <div className="info-grid"><Info label="Domain" value={project?.engineering_domain || "Not specified"}/><Info label="Project type" value={project?.project_type || "Not specified"}/><Info label="Scope" value="To be defined"/><Info label="Next milestone" value={project?.status === "idea" ? "Feasibility scan" : "Define next stage"}/></div>
       </div>
 
       <div className="panel quick-actions">
