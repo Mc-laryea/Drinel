@@ -1,4 +1,6 @@
 import { ArrowLeft, Bot, Box, Calculator, CheckCircle2, ChevronRight, ClipboardList, Code2, Component, FileText, FlaskConical, GitBranch, LineChart, Play, ShieldCheck, Sparkles, Wrench } from "lucide-react";
+import React from "react";
+import ProjectBlueprint from "./ProjectBlueprint";
 
 const stages = [
   ["Idea", "Complete", CheckCircle2],
@@ -11,10 +13,12 @@ const stages = [
 ];
 
 export default function ProjectWorkspace({ project, onBack }) {
+  const [view, setView] = React.useState("overview");
+  if (view === "blueprint") return <ProjectBlueprint project={project} onBack={() => setView("overview")} />;
   return <div className="project-workspace">
     <div className="project-top">
       <button className="back-button" onClick={onBack}><ArrowLeft size={16}/> All projects</button>
-      <div className="project-actions"><button className="secondary-button"><GitBranch size={15}/> Share</button><button className="primary-button"><Sparkles size={15}/> Ask Drinel</button></div>
+      <div className="project-actions"><button className="secondary-button"><GitBranch size={15}/> Share</button><button className="primary-button" onClick={() => setView("blueprint")}><Sparkles size={15}/> Build Blueprint</button></div>
     </div>
 
     <div className="project-title">
@@ -41,7 +45,7 @@ export default function ProjectWorkspace({ project, onBack }) {
 
       <div className="panel quick-actions">
         <PanelTitle title="Quick Actions"/>
-        <button><Bot/> Ask Drinel about this project</button>
+        <button onClick={() => setView("blueprint")}><Bot/> Build project blueprint</button>
         <button><Component/> Review components</button>
         <button><Calculator/> Run an engineering calculation</button>
         <button><Play/> Start a simulation</button>
