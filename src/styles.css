@@ -230,3 +230,34 @@ button { cursor: pointer; }
 .modal form .modal-head{align-items:flex-start;justify-content:space-between}
 .modal form textarea{min-height:130px;resize:vertical}
 .modal form select{appearance:auto}
+
+
+/* Project Blueprint */
+.blueprint-page{width:100%}
+.blueprint-badge{display:flex;align-items:center;gap:6px;border:1px solid #254b61;background:#092025;color:#5de0d4;border-radius:20px;padding:7px 11px;font-size:9px;font-weight:800;letter-spacing:.05em}
+.blueprint-hero{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:6px 0 18px}
+.blueprint-hero h1{margin:0;font-size:28px;letter-spacing:-.035em}
+.blueprint-hero p:not(.eyebrow){max-width:800px;color:#7f8da7;font-size:11px;line-height:1.6;margin:7px 0 0}
+.blueprint-score{min-width:180px;border:1px solid #27385a;background:#0b172a;border-radius:13px;padding:13px;display:grid;grid-template-columns:auto 1fr;gap:4px 8px;color:#7585a0}
+.blueprint-score svg{grid-row:1/3;color:#6576ff;margin-top:2px}.blueprint-score strong{font-size:10px;color:#dce5fa}.blueprint-score span{font-size:9px}
+.blueprint-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.blueprint-metric{border:1px solid var(--border);background:#0a1425;border-radius:11px;padding:13px;display:grid;grid-template-columns:34px 1fr;column-gap:9px}
+.blueprint-metric>div{grid-row:1/3;width:34px;height:34px;border-radius:9px;background:#111f38;color:#7080ff;display:grid;place-items:center}
+.blueprint-metric span{color:#71809b;font-size:8px}.blueprint-metric strong{font-size:11px;color:#e0e8fa;align-self:end}
+.blueprint-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+.blueprint-section{padding:17px}
+.blueprint-section-title{display:flex;align-items:center;gap:8px;margin-bottom:14px;color:#7182ff}
+.blueprint-section-title h2{font-size:13px;color:#edf2ff;margin:0}
+.blueprint-section h3{font-size:10px;color:#aebbd1;margin:14px 0 5px}.blueprint-section p{font-size:10px;line-height:1.7;color:#7f8da7;margin:0}
+.blueprint-list{display:grid;gap:7px}
+.blueprint-list>div{display:flex;align-items:flex-start;gap:8px;padding:9px;border:1px solid #172640;background:#091426;border-radius:8px;color:#aebbd1;font-size:9px;line-height:1.45}
+.blueprint-list svg{flex:0 0 auto;color:#6f80ff;margin-top:1px}.blueprint-list em{margin-left:auto;color:#687793;font-style:normal;font-size:8px}
+.full-width{grid-column:1/-1}
+.roadmap{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.roadmap-step{position:relative;min-height:72px;border:1px solid #172640;background:#091426;border-radius:9px;padding:10px}
+.roadmap-step>div{width:23px;height:23px;display:grid;place-items:center;border-radius:7px;background:#111f3a;color:#7c8cff;font-size:9px;font-weight:800;margin-bottom:8px}
+.roadmap-step strong{font-size:9px;line-height:1.4;color:#c9d4e8}.roadmap-step>svg{position:absolute;right:-10px;top:27px;color:#425272;z-index:2}
+.risk-list svg{color:#e9b95c}.ai-blueprint{background:radial-gradient(circle at 90% 0%,rgba(92,104,255,.18),transparent 45%),#0b1629}.ai-blueprint h2{font-size:16px;margin:0}.ai-blueprint p:not(.eyebrow){max-width:500px;margin:7px 0 15px}
+.calc-icon{display:block;color:#7080ff}
+@media(max-width:900px){.blueprint-metrics{grid-template-columns:repeat(2,1fr)}.blueprint-grid{grid-template-columns:1fr}.roadmap{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){.blueprint-hero{align-items:flex-start;flex-direction:column}.blueprint-score{width:100%}.blueprint-metrics{grid-template-columns:1fr 1fr}.roadmap{grid-template-columns:1fr 1fr}}
