@@ -286,3 +286,69 @@ button { cursor: pointer; }
   .feasibility-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .availability-field { grid-template-columns:1fr; gap:7px; }
 }
+
+/* Interactive engineering workbench */
+.engineering-tools { margin-top: 15px; }
+.engineering-heading { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:13px; }
+.engineering-heading h2 { margin:0; font-size:19px; }
+.engineering-heading p:not(.eyebrow) { margin:6px 0 0; color:#7f8da7; font-size:11px; line-height:1.6; }
+.engineering-tabs { display:flex; gap:5px; overflow-x:auto; padding:4px 0 12px; margin-bottom:13px; border-bottom:1px solid var(--border); }
+.engineering-tabs button { display:flex; align-items:center; gap:7px; flex:0 0 auto; border:1px solid #1b2b47; border-radius:8px; padding:9px 11px; background:#091426; color:#8997b0; font-size:10px; cursor:pointer; }
+.engineering-tabs button.selected,.engineering-tabs button:hover { border-color:#586bff; background:#121e3a; color:#edf2ff; }
+.tool-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.tool-panel { min-width:0; padding:17px; margin-bottom:14px; }
+.tool-title { display:flex; align-items:center; gap:8px; margin-bottom:12px; color:#7787ff; }
+.tool-title h3 { color:#edf2ff; font-size:13px; margin:0; }
+.tool-muted { color:#7f8da7; font-size:10px; line-height:1.6; margin:0 0 13px; }
+.tool-footnote { color:#697995; font-size:9px; line-height:1.6; margin:12px 0 0; }
+.tool-field { display:grid; gap:7px; color:#c8d3e6; font-size:10px; margin:11px 0; }
+.tool-field input,.tool-field select,.tool-field textarea,.add-part-form input { box-sizing:border-box; width:100%; border:1px solid #223654; background:#081222; color:#eef4ff; border-radius:8px; padding:10px 11px; font:inherit; outline:none; }
+.tool-field textarea { resize:vertical; line-height:1.55; }
+.tool-field input:focus,.tool-field select:focus,.tool-field textarea:focus,.add-part-form input:focus { border-color:#6475ff; }
+.architecture-flow { display:flex; align-items:stretch; gap:6px; overflow-x:auto; padding:10px 0 15px; }
+.architecture-node { flex:1 0 100px; border:1px solid #26385a; border-radius:9px; padding:11px 9px; background:#0a172b; display:flex; flex-direction:column; gap:8px; }
+.architecture-node small { color:#7383ff; font-size:9px; }
+.architecture-node strong { color:#dce5f8; font-size:10px; line-height:1.4; }
+.architecture-arrow { align-self:center; color:#6979ff; }
+.review-check { display:flex; gap:9px; align-items:flex-start; padding:10px 0; border-bottom:1px solid #172640; color:#aebbd1; font-size:10px; line-height:1.5; cursor:pointer; }
+.review-check:last-of-type { border-bottom:0; }
+.review-check input { accent-color:#6878ff; margin-top:2px; }
+.add-part-form { display:grid; grid-template-columns:minmax(0,1fr) 75px auto; gap:8px; margin:13px 0; }
+.add-part-form .primary-button { white-space:nowrap; }
+.bom-table { width:100%; overflow-x:auto; margin:12px 0; }
+.bom-row { display:grid; grid-template-columns:minmax(180px,1.6fr) minmax(55px,.45fr) minmax(125px,.9fr) 40px; gap:10px; align-items:center; padding:10px 8px; border-bottom:1px solid #172640; color:#aebbd1; font-size:10px; min-width:500px; }
+.bom-head { color:#6f7e99; font-size:9px; text-transform:uppercase; letter-spacing:.04em; }
+.bom-row strong,.bom-row small { display:block; }
+.bom-row strong { color:#dce5f8; font-size:10px; }
+.bom-row small { color:#6e7d98; font-size:9px; margin-top:4px; line-height:1.4; }
+.bom-row select { width:100%; background:#081222; color:#dce5f8; border:1px solid #223654; border-radius:7px; padding:8px; font-size:9px; }
+.tool-input-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 12px; }
+.calc-result { display:grid; gap:8px; padding:15px; margin:14px 0; background:#0b192d; border:1px solid #26385a; border-radius:10px; }
+.calc-result span { color:#7f8da7; font-size:10px; }
+.calc-result strong { color:#55ddd1; font-size:23px; overflow-wrap:anywhere; }
+.calc-result small { color:#71809b; font-size:9px; line-height:1.5; }
+.tool-list { color:#aebbd1; font-size:10px; line-height:1.9; padding-left:20px; }
+.simulation-results { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:15px 0; }
+.simulation-results > div { border:1px solid #203252; border-radius:9px; background:#091426; padding:11px; min-width:0; }
+.simulation-results span,.simulation-results strong { display:block; }
+.simulation-results span { color:#7786a0; font-size:9px; line-height:1.4; }
+.simulation-results strong { color:#e0e8fa; font-size:14px; margin-top:7px; overflow-wrap:anywhere; }
+.tool-error { border:1px solid #784c4c; background:#281718; border-radius:8px; padding:10px; color:#ffb4a9; font-size:10px; }
+.measurement-chart { margin:15px 0; padding:10px; border:1px solid #1b2b47; background:#091426; border-radius:10px; color:#6f809c; }
+.measurement-chart svg { display:block; width:100%; max-height:320px; }
+.chart-axis-labels { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; color:#75839e; font-size:9px; padding:6px 5px 0; }
+.code-preview,.report-preview { overflow:auto; max-height:480px; white-space:pre-wrap; overflow-wrap:anywhere; padding:14px; border:1px solid #1c2d4b; background:#050c17; border-radius:9px; color:#c8d7ef; font-size:10px; line-height:1.65; }
+.report-preview { max-height:560px; }
+.tool-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.tool-notice { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border:1px solid #265b56; border-radius:8px; background:#09201f; color:#75e2d8; font-size:10px; margin-bottom:12px; }
+.tool-notice button { background:transparent; border:0; color:#b7c4ff; cursor:pointer; }
+.panel-action-label { color:#75839e; font-size:10px; }
+@media(max-width:900px) { .tool-grid { grid-template-columns:1fr; } }
+@media(max-width:650px) {
+  .add-part-form { grid-template-columns:minmax(0,1fr) 65px; }
+  .add-part-form .primary-button { grid-column:1/-1; justify-content:center; }
+  .simulation-results { grid-template-columns:1fr; }
+  .tool-input-grid { grid-template-columns:1fr; }
+  .engineering-heading h2 { font-size:17px; }
+  .architecture-flow { padding-bottom:12px; }
+}
