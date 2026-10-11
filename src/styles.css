@@ -261,3 +261,28 @@ button { cursor: pointer; }
 .calc-icon{display:block;color:#7080ff}
 @media(max-width:900px){.blueprint-metrics{grid-template-columns:repeat(2,1fr)}.blueprint-grid{grid-template-columns:1fr}.roadmap{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:650px){.blueprint-hero{align-items:flex-start;flex-direction:column}.blueprint-score{width:100%}.blueprint-metrics{grid-template-columns:1fr 1fr}.roadmap{grid-template-columns:1fr 1fr}}
+
+
+/* Project budget and preliminary feasibility checklist */
+.budget-field { display:grid; gap:7px; color:#c8d3e6; font-size:12px; font-weight:600; }
+.budget-field > span { display:block; }
+.budget-field small { color:#73829d; font-size:10px; font-weight:400; line-height:1.5; }
+.section-note { color:#7f8da7; font-size:10px; line-height:1.6; margin:0 0 11px !important; }
+.component-row em { white-space:nowrap; }
+.feasibility-panel { grid-column:1 / -1; }
+.feasibility-summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; margin:14px 0; }
+.feasibility-summary > div { min-width:0; border:1px solid #172640; background:#091426; border-radius:9px; padding:11px; }
+.feasibility-summary span,.feasibility-summary strong { display:block; }
+.feasibility-summary span { color:#75839e; font-size:9px; }
+.feasibility-summary strong { color:#e0e8fa; font-size:12px; margin-top:5px; overflow-wrap:anywhere; }
+.feasibility-form { display:grid; gap:9px; }
+.availability-field { display:grid; grid-template-columns:minmax(0,1fr) minmax(150px,220px); gap:12px; align-items:center; padding:10px; border:1px solid #172640; background:#091426; border-radius:8px; color:#aebbd1; font-size:10px; }
+.availability-field select { width:100%; box-sizing:border-box; background:#081222; border:1px solid #223654; color:#eef4ff; border-radius:8px; padding:9px; font:inherit; }
+.scan-result { margin-top:14px; padding:13px; border:1px solid #2b4567; border-radius:10px; background:#0b192c; }
+.scan-result strong { color:#dce7ff; font-size:12px; }
+.scan-result p { margin:6px 0; }
+.scan-result small { color:#75839e; font-size:9px; line-height:1.5; }
+@media(max-width:650px) {
+  .feasibility-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .availability-field { grid-template-columns:1fr; gap:7px; }
+}

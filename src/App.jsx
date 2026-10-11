@@ -61,6 +61,7 @@ function App() {
       description: form.description,
       engineering_domain: form.domain || null,
       project_type: form.type || "student",
+      budget_ghs: form.budget === "" || form.budget == null ? null : Number(form.budget),
       status: "idea",
       progress: 0,
     }).select().single();
@@ -133,6 +134,80 @@ function PanelHeading({title,action}){return <div className="panel-heading"><h2>
 function ProjectRow({name,type,progress,status,icon,onOpen}){return <button className="project-row project-row-button" onClick={onOpen}><div className="project-icon">{icon}</div><div className="project-meta"><strong>{name}</strong><span>{type}</span><div className="progress-track"><i style={{width:progress+"%"}}/></div></div><div className="project-status"><span>{status}</span><strong>{progress}%</strong></div></button>}
 function EmptyProjects({onCreate}){return <div className="empty-projects"><strong>No projects yet</strong><span>Create your first engineering project.</span><button className="secondary-button" onClick={onCreate}><Plus size={15}/> New Project</button></div>}
 function formatStatus(s){return s?s.replace("_"," ").replace(/\b\w/g,c=>c.toUpperCase()):"Idea"}
-function NewProjectModal({onClose,onCreate}){const [title,setTitle]=useState("");const [description,setDescription]=useState("");const [domain,setDomain]=useState("");const [type,setType]=useState("student");const [busy,setBusy]=useState(false);const [error,setError]=useState("");async function submit(e){e.preventDefault();if(!title.trim()||!description.trim())return;setBusy(true);setError("");try{await onCreate({title:title.trim(),description:description.trim(),domain,type})}catch(err){setError(err.message);setBusy(false)}}return <div className="modal-backdrop" onClick={onClose}><form className="modal" onSubmit={submit} onClick={e=>e.stopPropagation()}><div className="modal-head"><div><p className="eyebrow"><Sparkles size={14}/> NEW PROJECT</p><h2>What do you want to build?</h2></div><button type="button" className="icon-button" onClick={onClose}><X size={18}/></button></div><p className="modal-copy">Start with the problem or outcome. Your project will become a persistent engineering workspace.</p><input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Project title" required/><input value={domain} onChange={e=>setDomain(e.target.value)} placeholder="Engineering domain (e.g. IoT, Mechanical, Power)"/><select value={type} onChange={e=>setType(e.target.value)}><option value="student">Student project</option><option value="prototype">Prototype</option><option value="research">Research</option><option value="professional">Professional</option></select><textarea value={description} onChange={e=>setDescription(e.target.value)} autoFocus placeholder="Describe the problem, outcome or rough idea..." required/>{error&&<div className="auth-message">{error}</div>}<div className="modal-footer"><span><Code2 size={15}/> Drinel will build the workspace around this project.</span><button className="primary-button" disabled={busy}>{busy?"Creating...":"Create Project"} <ArrowUpRight size={15}/></button></div></form></div>}
+function NewProjectModal({ onClose, onCreate }) {
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [domain, setDomain] = useState("");
+  const [budget, setBudget] = useState("");
+  const [type, setType] = useState("student");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submit(e) {
+    e.preventDefault();
+    if (!title.trim() || !description.trim()) return;
+    if (budget !== "" && (!Number.isFinite(Number(budget)) || Number(budget) < 0)) {
+      setError("Enter a valid non-negative budget in Ghana cedis.");
+      return;
+    }
+
+    setBusy(true);
+    setError("");
+    try {
+      await onCreate({
+        title: title.trim(),
+        description: description.trim(),
+        domain,
+        type,
+        budget: budget === "" ? null : Number(budget),
+      });
+    } catch (err) {
+      setError(err.message || "The project could not be created.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <form className="modal" onSubmit={submit} onClick={(e) => e.stopPropagation()}>
+        <div className="modal-head">
+          <div>
+            <p className="eyebrow"><Sparkles size={14}/> NEW PROJECT</p>
+            <h2>What do you want to build?</h2>
+          </div>
+          <button type="button" className="icon-button" onClick={onClose} aria-label="Close project form"><X size={18}/></button>
+        </div>
+        <p className="modal-copy">Start with the problem or outcome. Your project will become a persistent engineering workspace.</p>
+        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Project title" required />
+        <input value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="Engineering domain (e.g. IoT, Mechanical, Power)" />
+        <label className="budget-field">
+          <span>Maximum project budget (GHS, optional)</span>
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            inputMode="decimal"
+            value={budget}
+            onChange={(e) => setBudget(e.target.value)}
+            placeholder="e.g. 1500.00"
+          />
+          <small>Use your available budget. Drinel will not assume component prices have been verified.</small>
+        </label>
+        <select value={type} onChange={(e) => setType(e.target.value)}>
+          <option value="student">Student project</option>
+          <option value="prototype">Prototype</option>
+          <option value="research">Research</option>
+          <option value="professional">Professional</option>
+        </select>
+        <textarea value={description} onChange={(e) => setDescription(e.target.value)} autoFocus placeholder="Describe the problem, outcome or rough idea..." required />
+        {error && <div className="auth-message">{error}</div>}
+        <div className="modal-footer">
+          <span><Code2 size={15}/> Drinel will build the workspace around this project.</span>
+          <button className="primary-button" disabled={busy}>{busy ? "Creating..." : "Create Project"} <ArrowUpRight size={15}/></button>
+        </div>
+      </form>
+    </div>
+  );
+}
 
 export default App;

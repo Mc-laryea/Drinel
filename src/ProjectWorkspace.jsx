@@ -30,8 +30,8 @@ export default function ProjectWorkspace({ project, onBack }) {
     <div className="project-tabs">{["Overview","Design","Components","Calculations","Simulations","Reports","Files"].map((tab,i)=><button className={i===0?"selected":""} key={tab}>{tab}</button>)}</div>
 
     <div className="workspace-stats">
-      <Metric label="Technical feasibility" value="87%" tone="good"/>
-      <Metric label="Estimated budget" value="₵2,450" />
+      <Metric label="Technical feasibility" value="Not assessed" />
+      <Metric label="Project budget" value={formatBudget(project?.budget_ghs)} />
       <Metric label="Components" value="12" />
       <Metric label="Test readiness" value="34%" tone="warn"/>
     </div>
@@ -84,3 +84,14 @@ function Metric({label,value,tone}){return <div className="metric"><span>{label}
 function PanelTitle({title,action}){return <div className="panel-heading"><h2>{title}</h2>{action&&<button>{action}<ChevronRight size={14}/></button>}</div>}
 function Info({label,value}){return <div className="info"><span>{label}</span><strong>{value}</strong></div>}
 function ActivityRow({icon:Icon,title,time}){return <div className="activity-row"><div><Icon size={15}/></div><span>{title}</span><small>{time}</small></div>}
+
+function formatBudget(value) {
+  if (value === null || value === undefined || value === "") return "Not set";
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return "Not set";
+  return new Intl.NumberFormat("en-GH", {
+    style: "currency",
+    currency: "GHS",
+    maximumFractionDigits: 2,
+  }).format(amount);
+}
