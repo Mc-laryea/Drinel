@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { supabase } from "./lib/supabase";
 import { Activity, Box, Calculator, CheckCircle2, Code2, Copy, FileText, FlaskConical, GitBranch, LineChart, Plus, Trash2, Wrench } from "lucide-react";
 
 const starterParts = [
@@ -49,6 +50,73 @@ export default function EngineeringTools({ project, initialTab = "Design" }) {
   const [measurements, setMeasurements] = useState("0,0\n1,1.2\n2,2.1\n3,2.8\n4,3.1");
   const [fileNotes, setFileNotes] = useState("");
   const [copiedMessage, setCopiedMessage] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [loadingSavedData, setLoadingSavedData] = useState(true);
+  const [saveMessage, setSaveMessage] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    async function loadWorkspaceData() {
+      if (!project?.id) {
+        setLoadingSavedData(false);
+        return;
+      }
+      const { data, error } = await supabase
+        .from("project_workspace_data")
+        .select("workspace_data")
+        .eq("project_id", project.id)
+        .maybeSingle();
+      if (!active) return;
+      if (error) {
+        setSaveMessage("Saved workspace data could not be loaded. Check that the Supabase migration has been run.");
+      } else if (data?.workspace_data) {
+        const saved = data.workspace_data;
+        if (Array.isArray(saved.parts)) setParts(saved.parts);
+        if (typeof saved.calcType === "string") setCalcType(saved.calcType);
+        if (saved.a != null) setA(String(saved.a));
+        if (saved.b != null) setB(String(saved.b));
+        if (saved.c != null) setC(String(saved.c));
+        if (saved.simVoltage != null) setSimVoltage(String(saved.simVoltage));
+        if (saved.simCurrent != null) setSimCurrent(String(saved.simCurrent));
+        if (saved.simHours != null) setSimHours(String(saved.simHours));
+        if (saved.simEfficiency != null) setSimEfficiency(String(saved.simEfficiency));
+        if (typeof saved.observations === "string") setObservations(saved.observations);
+        if (typeof saved.measurements === "string") setMeasurements(saved.measurements);
+        if (typeof saved.fileNotes === "string") setFileNotes(saved.fileNotes);
+        setSaveMessage("Saved workspace data loaded.");
+      }
+      setLoadingSavedData(false);
+    }
+    loadWorkspaceData();
+    return () => { active = false; };
+  }, [project?.id]);
+
+  async function saveWorkspaceData() {
+    if (!project?.id) {
+      setSaveMessage("This project has no database ID, so its workspace data cannot be saved.");
+      return;
+    }
+    setSaving(true);
+    setSaveMessage("");
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData?.user) {
+      setSaving(false);
+      setSaveMessage("Please sign in again before saving your workspace.");
+      return;
+    }
+    const workspaceData = {
+      parts, calcType, a, b, c, simVoltage, simCurrent, simHours, simEfficiency,
+      observations, measurements, fileNotes, savedAt: new Date().toISOString(),
+    };
+    const { error } = await supabase.from("project_workspace_data").upsert({
+      project_id: project.id,
+      user_id: authData.user.id,
+      workspace_data: workspaceData,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "project_id" });
+    setSaving(false);
+    setSaveMessage(error ? `Save failed: ${error.message}` : "Workspace saved to Supabase.");
+  }
 
   const calc = useMemo(() => {
     const x = Number(a), y = Number(b), z = Number(c);
@@ -137,7 +205,8 @@ Summarise only what the evidence supports, then list remaining tests and actions
   ];
 
   return <div className="engineering-tools">
-    <div className="engineering-heading"><div><p className="eyebrow"><Activity size={14}/> ENGINEERING WORKBENCH</p><h2>Build, calculate, test and document</h2><p>Practical starter tools for this project. Review assumptions and validate results before using them in a real build.</p></div></div>
+    <div className="engineering-heading"><div><p className="eyebrow"><Activity size={14}/> ENGINEERING WORKBENCH</p><h2>Build, calculate, test and document</h2><p>Practical starter tools for this project. Review assumptions and validate results before using them in a real build.</p></div><button className="primary-button" onClick={saveWorkspaceData} disabled={saving || loadingSavedData}>{saving ? "Saving..." : loadingSavedData ? "Loading saved work..." : "Save workspace"}</button></div>
+    {saveMessage && <div className="tool-notice" role="status">{saveMessage}<button onClick={() => setSaveMessage("")}>Dismiss</button></div>
     <div className="engineering-tabs" role="tablist">{tabs.map(([name, Icon]) => <button key={name} className={tab === name ? "selected" : ""} onClick={() => setTab(name)} role="tab" aria-selected={tab === name}><Icon size={15}/>{name}</button>)}</div>
     {copiedMessage && <div className="tool-notice" role="status">{copiedMessage}<button onClick={() => setCopiedMessage("")}>Dismiss</button></div>}
 
