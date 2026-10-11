@@ -21,7 +21,6 @@ export default function ProjectWorkspace({ project, onBack }) {
   if (view !== "Overview") return <div className="project-workspace">
     <div className="project-top"><button className="back-button" onClick={() => setView("Overview")}><ArrowLeft size={16}/> Project overview</button><div className="project-actions"><button className="secondary-button" onClick={() => setView("Blueprint")}><Sparkles size={15}/> Project Blueprint</button></div></div>
     <div className="project-title"><div className="project-title-icon">⚙️</div><div><p className="eyebrow">{(project?.engineering_domain || "ENGINEERING").toUpperCase()} / WORKBENCH</p><h1>{project?.title || "Untitled Project"}</h1><p>{project?.description || "Engineering project workspace."}</p></div></div>
-    <div className="project-tabs">{workspaceTabs.map((tab) => <button className={view === tab ? "selected" : ""} key={tab} onClick={() => setView(tab)}>{tab}</button>)}</div>
     <EngineeringTools project={project} initialTab={view} />
   </div>;
 
