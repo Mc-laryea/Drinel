@@ -32,8 +32,8 @@ void loop() {
   }
 }`;
 
-export default function EngineeringTools({ project }) {
-  const [tab, setTab] = useState("Design");
+export default function EngineeringTools({ project, initialTab = "Design" }) {
+  const [tab, setTab] = useState(initialTab);
   const [parts, setParts] = useState(starterParts);
   const [partName, setPartName] = useState("");
   const [partQty, setPartQty] = useState("1");
