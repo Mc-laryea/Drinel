@@ -215,7 +215,7 @@ Summarise only what the evidence supports, then list remaining tests and actions
 
   return <div className="engineering-tools">
     <div className="engineering-heading"><div><p className="eyebrow"><Activity size={14}/> ENGINEERING WORKBENCH</p><h2>Build, calculate, test and document</h2><p>Practical starter tools for this project. Review assumptions and validate results before using them in a real build.</p></div><button className="primary-button" onClick={saveWorkspaceData} disabled={saving || loadingSavedData}>{saving ? "Saving..." : loadingSavedData ? "Loading saved work..." : "Save workspace"}</button></div>
-    {saveMessage && <div className="tool-notice" role="status">{saveMessage}<button onClick={() => setSaveMessage("")}>Dismiss</button></div>
+    {saveMessage && <div className="tool-notice" role="status">{saveMessage}<button onClick={() => setSaveMessage("")}>Dismiss</button></div>}
     <div className="engineering-tabs" role="tablist">{tabs.map(([name, Icon]) => <button key={name} className={tab === name ? "selected" : ""} onClick={() => setTab(name)} role="tab" aria-selected={tab === name}><Icon size={15}/>{name}</button>)}</div>
     {copiedMessage && <div className="tool-notice" role="status">{copiedMessage}<button onClick={() => setCopiedMessage("")}>Dismiss</button></div>}
 
