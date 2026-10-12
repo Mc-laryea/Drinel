@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import ProjectWorkspace from "./ProjectWorkspace";
+import DrinelIntelligence from "./DrinelIntelligence";
 import { supabase } from "./lib/supabase";
 import {
-  Activity, ArrowUpRight, Bot, Box, Calculator, CheckCircle2, ChevronRight,
+  Activity, ArrowUpRight, Bot, Box, Calculator, CalendarClock, CheckCircle2, ChevronRight,
   CircleHelp, ClipboardList, Code2, FolderKanban, LayoutDashboard, Library,
   LineChart, MoreHorizontal, Package, Plus, Search, Settings2, ShieldCheck,
   Sparkles, TestTube2, Wrench, X, LogOut
@@ -18,7 +19,7 @@ const chartData = [
 const nav = [
   ["Dashboard", LayoutDashboard], ["My Projects", FolderKanban], ["AI Assistant", Bot],
   ["Components", Package], ["Calculations", Calculator], ["Simulations", Activity],
-  ["Reports", ClipboardList], ["Graphs", LineChart], ["Knowledge Base", Library],
+  ["Reports", ClipboardList], ["Graphs", LineChart], ["Knowledge Base", Library], ["Project Planner", CalendarClock],
 ];
 
 function App() {
@@ -100,7 +101,7 @@ function App() {
           <div className="top-actions"><div className="top-search"><Search size={16}/><span>Ask Drinel anything...</span></div><button className="icon-button"><CircleHelp size={18}/></button><button className="icon-button"><Settings2 size={18}/></button><div className="avatar small">G</div></div>
         </header>
         <div className="content">
-          {selectedProject ? <ProjectWorkspace project={selectedProject} onBack={() => setSelectedProject(null)} /> : <>
+          {selectedProject ? <ProjectWorkspace project={selectedProject} onBack={() => setSelectedProject(null)} /> : ["AI Assistant", "Knowledge Base", "Project Planner"].includes(active) ? <DrinelIntelligence mode={active === "AI Assistant" ? "assistant" : active === "Knowledge Base" ? "knowledge" : "planner"} projects={projects} userId={session.user.id} /> : active === "My Projects" ? <section className="my-projects-page"><div className="hero"><div><p className="eyebrow"><FolderKanban size={14}/> YOUR WORKSPACE</p><h1>My Projects</h1><p>Open a project to continue building, testing and documenting it.</p></div><button className="primary-button" onClick={() => setShowNewProject(true)}><Plus size={16}/> New project</button></div><div className="my-projects-grid">{projects.map((p) => <button className="panel my-project-card" key={p.id} onClick={() => setSelectedProject(p)}><div className="project-icon">⚙️</div><h2>{p.title}</h2><p>{p.description || "No description yet."}</p><div className="my-project-meta"><span>{p.engineering_domain || "Engineering"}</span><span>{formatStatus(p.status)}</span></div><div className="progress-track"><i style={{width:(p.progress || 0) + "%"}}/></div><strong>{p.progress || 0}% complete <ChevronRight size={14}/></strong></button>)}{!projects.length && <div className="panel my-project-empty"><FolderKanban size={25}/><h2>No projects yet</h2><p>Create your first engineering project to get started.</p><button className="primary-button" onClick={() => setShowNewProject(true)}>Create project</button></div>}</div></section> : <>
             {error && <div className="error-banner">{error}</div>}
             <section className="hero"><div><p className="eyebrow"><Sparkles size={14}/> ENGINEERING WORKSPACE</p><h1>Good morning, Engineer <span>👋</span></h1><p>Everything you need to move an engineering idea from concept to build.</p></div><button className="primary-button" onClick={() => setShowNewProject(true)}><Plus size={18}/> New Project</button></section>
             <section className="stat-grid">
@@ -114,7 +115,7 @@ function App() {
               <div className="panel projects-panel"><PanelHeading title="Recent Projects" action="View all"/><div className="project-list">{projects.length ? projects.slice(0,5).map((p) => <ProjectRow key={p.id} name={p.title} type={p.engineering_domain || "Engineering project"} progress={p.progress || 0} status={formatStatus(p.status)} icon="⚙️" onOpen={() => setSelectedProject(p)}/>) : <EmptyProjects onCreate={() => setShowNewProject(true)}/>}</div></div>
             </section>
             <section className="workspace-banner"><div className="banner-icon"><Box size={28}/></div><div className="banner-copy"><strong>Have an engineering idea?</strong><span>Tell Drinel what you want to build and get a complete project blueprint.</span></div><button className="secondary-button" onClick={() => setShowNewProject(true)}>Start a new project <ChevronRight size={15}/></button></section>
-            <section className="bottom-grid"><div className="panel workflow-panel"><PanelHeading title="Your engineering workflow" action="How it works"/><div className="workflow">{[[Sparkles,"Idea","Describe the problem"],[ShieldCheck,"Feasibility","Check before spending"],[Wrench,"Design","Plan the solution"],[TestTube2,"Build & Test","Validate the prototype"],[LineChart,"Analyze","Turn data into evidence"],[ClipboardList,"Document","Report & defend"]].map(([Icon,title,text],i)=><div className="workflow-step" key={title}><div className="step-icon"><Icon size={17}/></div><div><strong>{title}</strong><span>{text}</span></div>{i<5&&<ChevronRight className="step-arrow" size={15}/>}</div>)}</div></div><div className="ai-card"><div className="ai-orb"><Bot size={25}/></div><p className="eyebrow">DRINEL AI</p><h2>Your project has a question.</h2><p>Ask about calculations, components, code, design decisions, testing or your next step.</p><button className="primary-button full"><Bot size={17}/> Open AI Assistant</button></div></section>
+            <section className="bottom-grid"><div className="panel workflow-panel"><PanelHeading title="Your engineering workflow" action="How it works"/><div className="workflow">{[[Sparkles,"Idea","Describe the problem"],[ShieldCheck,"Feasibility","Check before spending"],[Wrench,"Design","Plan the solution"],[TestTube2,"Build & Test","Validate the prototype"],[LineChart,"Analyze","Turn data into evidence"],[ClipboardList,"Document","Report & defend"]].map(([Icon,title,text],i)=><div className="workflow-step" key={title}><div className="step-icon"><Icon size={17}/></div><div><strong>{title}</strong><span>{text}</span></div>{i<5&&<ChevronRight className="step-arrow" size={15}/>}</div>)}</div></div><div className="ai-card"><div className="ai-orb"><Bot size={25}/></div><p className="eyebrow">DRINEL AI</p><h2>Your project has a question.</h2><p>Ask about calculations, components, code, design decisions, testing or your next step.</p><button className="primary-button full" onClick={() => setActive("AI Assistant")}><Bot size={17}/> Open AI Assistant</button></div></section>
           </>}
         </div>
       </main>
