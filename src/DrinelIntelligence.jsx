@@ -111,8 +111,22 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
       if (!answer) throw new Error("The assistant returned an empty response.");
       setMessages((current) => [...current, { role: "assistant", content: answer }]);
     } catch (error) {
-      setMessages((current) => [...current, { role: "assistant", content: "I couldn't reach the configured AI service. Your question is still here. Check that the Drinel assistant Edge Function is deployed and its server-side AI secrets are configured, then try again.\n\nFor now, break the problem into: (1) measurable requirements, (2) constraints and budget, (3) possible architectures, (4) calculations and assumptions, (5) parts and ratings, (6) test plan and safety checks.\n\nTechnical detail: " + (error?.message || "AI service unavailable") }]);
-      setNotice("AI connection needs setup or troubleshooting. No secret key is needed in the browser.");
+      // Supabase FunctionsHttpError stores the non-2xx Response in error.context.
+      // Read its JSON body so the user sees the real server/provider error instead
+      // of the generic "non-2xx status code" message.
+      let detail = error?.message || "AI service unavailable";
+      try {
+        const response = error?.context;
+        if (response && typeof response.clone === "function") {
+          const payload = await response.clone().json().catch(() => null);
+          if (typeof payload?.error === "string" && payload.error.trim()) detail = payload.error;
+          else if (typeof payload?.message === "string" && payload.message.trim()) detail = payload.message;
+        }
+      } catch {
+        // Keep the safe generic detail if the response body is unavailable.
+      }
+      setMessages((current) => [...current, { role: "assistant", content: "I couldn't get an AI answer for that request. Your question is still in the chat.\n\nYou can use the engineering checklist below while we troubleshoot: (1) measurable requirements, (2) constraints and budget, (3) possible architectures, (4) calculations and assumptions, (5) parts and ratings, (6) test plan and safety checks.\n\nTechnical detail: " + detail }]);
+      setNotice("AI request failed. The technical detail above should help identify the cause. No secret key is needed in the browser.");
     } finally { setBusy(false); }
   }
 
