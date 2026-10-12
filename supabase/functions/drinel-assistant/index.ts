@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
   const model = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
 
   if (!supabaseUrl || !supabaseAnonKey) return json({ error: "Supabase function environment is incomplete." }, 500);
-  if (!apiKey) return json({ error: "AI service is not configured. Set DRINEL_AI_API_KEY as a Supabase Edge Function secret." }, 503);
+  if (!apiKey) return json({ error: "AI service is not configured. Set GEMINI_API_KEY as a Supabase Edge Function secret." }, 503);
 
   const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     global: { headers: { Authorization: authorization } },
@@ -85,7 +85,7 @@ Current project context (user-provided, not independently verified): ${projectCo
       : "";
     if (!answer.trim()) return json({ error: "Gemini returned no answer. Try rephrasing the question." }, 502);
     return json({ answer: answer.trim() });
-  } catch (error) {  } catch (error) {
+  } catch (error) {
     return json({ error: error instanceof Error ? error.message : "Could not contact the AI provider." }, 502);
   }
 });
