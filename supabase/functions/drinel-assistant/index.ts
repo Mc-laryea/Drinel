@@ -83,13 +83,22 @@ Current project context (user-provided, not independently verified): ${projectCo
     }
     const answer = typeof payload?.output_text === "string"
       ? payload.output_text
-      : Array.isArray(payload?.outputs)
-        ? payload.outputs.map((item: { text?: unknown; content?: unknown }) =>
-            typeof item.text === "string" ? item.text :
-            Array.isArray(item.content) ? item.content.map((part: { text?: unknown }) => typeof part.text === "string" ? part.text : "").join("") : ""
-          ).join("")
-        : "";
-    if (!answer.trim()) return json({ error: "Gemini returned no answer. Try rephrasing the question." }, 502);
+      : Array.isArray(payload?.steps)
+        ? payload.steps
+            .filter((step: { type?: unknown }) => step.type === "model_output")
+            .flatMap((step: { content?: unknown }) => Array.isArray(step.content) ? step.content : [])
+            .map((part: { type?: unknown; text?: unknown }) => part.type === "text" && typeof part.text === "string" ? part.text : "")
+            .join("")
+        : Array.isArray(payload?.outputs)
+          ? payload.outputs.map((item: { text?: unknown; content?: unknown }) =>
+              typeof item.text === "string" ? item.text :
+              Array.isArray(item.content) ? item.content.map((part: { text?: unknown }) => typeof part.text === "string" ? part.text : "").join("") : ""
+            ).join("")
+          : "";
+    if (!answer.trim()) {
+      const status = typeof payload?.status === "string" ? payload.status : "unknown";
+      return json({ error: `Gemini returned no text answer (interaction status: ${status}). Please retry. ` }, 502);
+    }
     return json({ answer: answer.trim() });
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : "Could not contact the AI provider." }, 502);
