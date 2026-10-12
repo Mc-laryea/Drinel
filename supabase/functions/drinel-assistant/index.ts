@@ -21,9 +21,8 @@ Deno.serve(async (req) => {
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const apiKey = Deno.env.get("DRINEL_AI_API_KEY");
-  const apiUrl = Deno.env.get("DRINEL_AI_API_URL") || "https://api.openai.com/v1/chat/completions";
-  const model = Deno.env.get("DRINEL_AI_MODEL") || "gpt-4o-mini";
+  const apiKey = Deno.env.get("GEMINI_API_KEY");
+  const model = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
 
   if (!supabaseUrl || !supabaseAnonKey) return json({ error: "Supabase function environment is incomplete." }, 500);
   if (!apiKey) return json({ error: "AI service is not configured. Set DRINEL_AI_API_KEY as a Supabase Edge Function secret." }, 503);
@@ -61,28 +60,32 @@ For safety-critical electrical, mechanical, chemical, medical, vehicle, or high-
 Current project context (user-provided, not independently verified): ${projectContext}`;
 
   try {
-    const response = await fetch(apiUrl, {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
-        model,
-        temperature: 0.3,
-        messages: [
-          { role: "system", content: systemPrompt },
-          ...safeHistory,
-          { role: "user", content: message },
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [
+          ...safeHistory.map((item) => ({
+            role: item.role === "assistant" ? "model" : "user",
+            parts: [{ text: item.content }],
+          })),
+          { role: "user", parts: [{ text: message }] },
         ],
+        generationConfig: { temperature: 0.3, maxOutputTokens: 4096 },
       }),
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) {
-      const detail = typeof payload?.error?.message === "string" ? payload.error.message : `AI provider returned HTTP ${response.status}.`;
+      const detail = typeof payload?.error?.message === "string" ? payload.error.message : `Gemini API returned HTTP ${response.status}.`;
       return json({ error: detail }, 502);
     }
-    const answer = payload?.choices?.[0]?.message?.content;
-    if (typeof answer !== "string" || !answer.trim()) return json({ error: "AI provider returned no answer." }, 502);
+    const answer = Array.isArray(payload?.candidates?.[0]?.content?.parts)
+      ? payload.candidates[0].content.parts.map((part: { text?: unknown }) => typeof part.text === "string" ? part.text : "").join("")
+      : "";
+    if (!answer.trim()) return json({ error: "Gemini returned no answer. Try rephrasing the question." }, 502);
     return json({ answer: answer.trim() });
-  } catch (error) {
+  } catch (error) {  } catch (error) {
     return json({ error: error instanceof Error ? error.message : "Could not contact the AI provider." }, 502);
   }
 });
