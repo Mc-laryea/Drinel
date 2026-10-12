@@ -63,7 +63,7 @@ Current project context (user-provided, not independently verified): ${projectCo
     const conversation = [
       ...safeHistory.map((item) => `${item.role === "assistant" ? "Drinel" : "User"}: ${item.content}`),
       `User: ${message}`,
-    ].join("\\n\\n");
+    ].join("\n\n");
 
     const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
       method: "POST",
