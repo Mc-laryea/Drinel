@@ -91,7 +91,7 @@ Current project context (user-provided, not independently verified): ${projectCo
         : "";
     if (!answer.trim()) return json({ error: "Gemini returned no answer. Try rephrasing the question." }, 502);
     return json({ answer: answer.trim() });
-  } catch (error) {  } catch (error) {
+  } catch (error) {
     return json({ error: error instanceof Error ? error.message : "Could not contact the AI provider." }, 502);
   }
 });
