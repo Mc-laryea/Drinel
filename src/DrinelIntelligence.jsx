@@ -130,6 +130,58 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
     } finally { setBusy(false); }
   }
 
+  async function generatePlan() {
+    const title = planTitle.trim() || project?.title || "";
+    const description = project?.description || "";
+    if (!title && !description) {
+      setNotice("Enter a plan title or select a project with a description before generating an AI roadmap.");
+      return;
+    }
+
+    setBusy(true);
+    setNotice("");
+    try {
+      const request = `Create a realistic engineering project roadmap for a student. Return ONLY a valid JSON array with 6 to 12 task objects, no Markdown and no commentary. Each object must have exactly these fields: "title" (short actionable task), "stage" (short phase name), and "days" (integer from 1 to 30). Order tasks logically from problem definition and research through feasibility, requirements, design, calculations, component sourcing, implementation, testing, analysis, and report/defense. Adapt the roadmap to the actual project; do not claim that components are available or prices are verified. Avoid generic duplicate tasks. Project title: ${title}. Description: ${description || "Not supplied"}. Engineering domain: ${domain || project?.engineering_domain || "Not specified"}. Budget ceiling in GHS: ${budget || project?.budget_ghs || "Not specified"}. Target date: ${targetDate || "Not specified"}. Keep it feasible for a student project and include risk/safety review where relevant.`;
+      const { data, error } = await supabase.functions.invoke("drinel-assistant", {
+        body: {
+          message: request,
+          history: [],
+          project: project ? {
+            title: project.title,
+            description: project.description,
+            engineering_domain: project.engineering_domain,
+            project_type: project.project_type,
+            budget_ghs: project.budget_ghs,
+            status: project.status
+          } : null,
+        },
+      });
+      if (error) throw error;
+      const answer = data?.answer || data?.message || "";
+      const fenced = answer.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+      const candidate = fenced ? fenced[1] : answer.slice(answer.indexOf("["), answer.lastIndexOf("]") + 1);
+      const parsed = JSON.parse(candidate);
+      if (!Array.isArray(parsed)) throw new Error("The AI response was not a task list. Try again.");
+      const tasks = parsed
+        .filter((item) => item && typeof item.title === "string" && item.title.trim())
+        .slice(0, 20)
+        .map((item) => ({
+          title: item.title.trim().slice(0, 180),
+          stage: typeof item.stage === "string" && item.stage.trim() ? item.stage.trim().slice(0, 60) : "Project",
+          days: Math.min(30, Math.max(1, Math.round(Number(item.days) || 1))),
+          done: false,
+        }));
+      if (tasks.length < 4) throw new Error("The AI returned too few usable tasks. Try again.");
+      setPlan(tasks);
+      if (!planTitle.trim() && title) setPlanTitle(title);
+      setNotice("AI roadmap generated. Review task durations and technical steps, then save it to this project's workspace.");
+    } catch (error) {
+      setNotice("Could not generate the AI roadmap: " + (error?.message || "Unknown error") + " Your current task list has been kept.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function savePlan() {
     if (!projectId || !userId) { setNotice("Choose a project to save its planner to Supabase."); return; }
     setBusy(true); setNotice("");
@@ -177,7 +229,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
     </section>}
     {section === "planner" && <div className="planner-layout">
       <section className="panel planner-main">
-        <div className="planner-title-row"><div><p className="eyebrow"><Target size={14}/> PROJECT ROADMAP</p><h2>Build a realistic plan</h2></div><button className="secondary-button" onClick={addStep}><Plus size={15}/> Add task</button></div>
+        <div className="planner-title-row"><div><p className="eyebrow"><Target size={14}/> PROJECT ROADMAP</p><h2>Build a realistic plan</h2></div><div className="planner-title-actions"><button className="secondary-button" onClick={addStep} disabled={busy}><Plus size={15}/> Add task</button><button className="primary-button" onClick={generatePlan} disabled={busy || !loadedPlan}><Sparkles size={15}/>{busy ? "Working…" : "Generate with AI"}</button></div></div>
         <div className="planner-fields"><label>Plan title<input value={planTitle} onChange={(e) => setPlanTitle(e.target.value)} placeholder={project?.title || "Project roadmap"}/></label><label>Engineering domain<input value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="e.g. Robotics, IoT, energy"/></label><label>Budget ceiling (GHS)<input type="number" min="0" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="Optional"/></label><label>Target completion date<input type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)}/></label></div>
         <div className="planner-progress"><div><strong>{completeCount} of {plan.length} tasks complete</strong><span>{plan.length ? Math.round(completeCount / plan.length * 100) : 0}%</span></div><div className="progress-track"><i style={{ width: (plan.length ? completeCount / plan.length * 100 : 0) + "%" }}/></div></div>
         <div className="planner-steps">{plan.map((step, index) => <div className={"planner-step " + (step.done ? "done" : "")} key={index}><button className="planner-check" onClick={() => updateStep(index, { done: !step.done })} aria-label={step.done ? "Mark incomplete" : "Mark complete"}>{step.done && <CheckCircle2 size={18}/>}</button><div className="planner-step-fields"><input value={step.title} onChange={(e) => updateStep(index, { title: e.target.value })} aria-label="Task title"/><div><span>{step.stage}</span><label>Days <input type="number" min="1" max="365" value={step.days} onChange={(e) => updateStep(index, { days: Math.max(1, Number(e.target.value) || 1) })}/></label></div></div><button className="icon-button danger-button" onClick={() => removeStep(index)} aria-label="Remove task"><Trash2 size={15}/></button></div>)}</div>
