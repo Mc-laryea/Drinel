@@ -452,3 +452,7 @@ button { cursor: pointer; }
 .planner-title-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .planner-title-actions button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:600px){.planner-title-actions{width:100%;justify-content:flex-start}.planner-title-row{align-items:flex-start;gap:12px;flex-wrap:wrap}}
+
+
+/* Worked calculation steps */
+.calc-working{margin:10px 0 0;padding:11px 12px;border:1px solid #203252;border-radius:9px;background:#081222;color:#c4d0e6;font-size:12px;line-height:1.65;white-space:normal}
