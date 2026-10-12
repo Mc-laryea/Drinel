@@ -1,0 +1,176 @@
+import { useEffect, useMemo, useState } from "react";
+import { supabase } from "./lib/supabase";
+import {
+  Bot, BookOpen, CalendarClock, CheckCircle2, ChevronRight, ExternalLink,
+  FileText, Lightbulb, LoaderCircle, Plus, Search, Send, ShieldAlert,
+  Sparkles, Target, Trash2, Save, RefreshCw
+} from "lucide-react";
+
+const RESOURCES = [
+  { title: "NASA Systems Engineering Handbook", category: "Systems engineering", level: "Intermediate", summary: "Requirements, architecture, verification, validation, risk and lifecycle thinking for complex engineering systems.", url: "https://www.nasa.gov/reference/systems-engineering-handbook/", tags: ["requirements", "design", "testing", "risk"] },
+  { title: "Arduino Language Reference", category: "Embedded systems", level: "Beginner", summary: "Reference for sketch structure, digital and analog I/O, timing, and common Arduino functions.", url: "https://docs.arduino.cc/language-reference/", tags: ["arduino", "firmware", "sensors", "code"] },
+  { title: "ESP32 Documentation", category: "Embedded systems", level: "Intermediate", summary: "Official ESP-IDF documentation for ESP32 peripherals, networking, power management and development.", url: "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/", tags: ["esp32", "iot", "wifi", "hardware"] },
+  { title: "NIST Guide to the SI", category: "Measurements", level: "Reference", summary: "Authoritative guidance on SI units, symbols, prefixes and measurement conventions.", url: "https://www.nist.gov/pml/special-publication-811", tags: ["units", "measurement", "calculations"] },
+  { title: "MIT OpenCourseWare", category: "Engineering fundamentals", level: "All levels", summary: "Open course materials covering circuits, mechanics, control, energy, mathematics and more.", url: "https://ocw.mit.edu/", tags: ["circuits", "mechanics", "control", "energy"] },
+  { title: "OpenStax University Physics", category: "Engineering fundamentals", level: "Beginner", summary: "Free textbook material useful for checking foundational physics concepts and worked examples.", url: "https://openstax.org/subjects/science", tags: ["physics", "mechanics", "energy", "electricity"] },
+  { title: "All About Circuits Textbook", category: "Electrical engineering", level: "Beginner", summary: "Free educational reference for circuit theory, electronics, digital systems and instrumentation.", url: "https://www.allaboutcircuits.com/textbook/", tags: ["circuits", "electronics", "ohms law", "power"] },
+  { title: "Supabase Documentation", category: "Software and data", level: "Intermediate", summary: "Official guidance for authentication, Postgres, Row Level Security, Edge Functions and data access.", url: "https://supabase.com/docs", tags: ["database", "security", "api", "backend"] },
+  { title: "MDN Web Docs", category: "Software and data", level: "Beginner", summary: "Reference for JavaScript, HTML, CSS and browser platform features used in web dashboards.", url: "https://developer.mozilla.org/", tags: ["javascript", "react", "web", "frontend"] },
+  { title: "Engineering Ethics and Risk", category: "Safety and validation", level: "All levels", summary: "Start with documented hazards, safe operating limits, test plans and evidence before real-world deployment.", url: "https://www.nspe.org/resources/ethics/code-ethics", tags: ["safety", "ethics", "risk", "testing"] },
+];
+
+const DEFAULT_STEPS = [
+  { title: "Define the problem and measurable objectives", stage: "Idea", days: 2, done: false },
+  { title: "Research existing solutions and cite sources", stage: "Research", days: 4, done: false },
+  { title: "Write requirements, constraints and success criteria", stage: "Feasibility", days: 2, done: false },
+  { title: "Check component availability and cost estimates", stage: "Budget & BOM", days: 3, done: false },
+  { title: "Create architecture and detailed design", stage: "Design", days: 5, done: false },
+  { title: "Complete calculations and risk review", stage: "Analysis", days: 3, done: false },
+  { title: "Build a minimum viable prototype", stage: "Build", days: 7, done: false },
+  { title: "Test against requirements and record raw data", stage: "Test", days: 4, done: false },
+  { title: "Analyze results, graphs and limitations", stage: "Analyze", days: 3, done: false },
+  { title: "Prepare report, presentation and defense notes", stage: "Report", days: 4, done: false },
+];
+
+export default function DrinelIntelligence({ mode = "assistant", projects = [], userId }) {
+  const [section, setSection] = useState(mode);
+  const [projectId, setProjectId] = useState(projects[0]?.id || "");
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("All");
+  const [messages, setMessages] = useState([{ role: "assistant", content: "Welcome to Drinel AI. Tell me what you want to build, the problem it should solve, your budget, and any parts or tools you already have. I will help structure the next engineering steps. Verify calculations and safety-critical decisions before building." }]);
+  const [prompt, setPrompt] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [plan, setPlan] = useState(DEFAULT_STEPS);
+  const [planTitle, setPlanTitle] = useState("");
+  const [targetDate, setTargetDate] = useState("");
+  const [budget, setBudget] = useState("");
+  const [domain, setDomain] = useState("");
+  const [loadedPlan, setLoadedPlan] = useState(false);
+  const project = projects.find((p) => p.id === projectId) || null;
+
+  useEffect(() => { setSection(mode); }, [mode]);
+  useEffect(() => {
+    if (!projectId && projects[0]?.id) setProjectId(projects[0].id);
+  }, [projects, projectId]);
+  useEffect(() => {
+    let alive = true;
+    async function loadPlan() {
+      setLoadedPlan(false);
+      if (!projectId || !userId) { setPlan(DEFAULT_STEPS); setLoadedPlan(true); return; }
+      const { data, error } = await supabase.from("project_workspace_data").select("workspace_data").eq("project_id", projectId).maybeSingle();
+      if (!alive) return;
+      if (error) setNotice("Planner could not load saved data: " + error.message);
+      const saved = data?.workspace_data?.drinelPlanner;
+      if (saved) {
+        setPlan(saved.steps || DEFAULT_STEPS);
+        setPlanTitle(saved.title || "");
+        setTargetDate(saved.targetDate || "");
+        setBudget(saved.budget || "");
+        setDomain(saved.domain || "");
+      } else {
+        setPlan(DEFAULT_STEPS.map((step) => ({ ...step })));
+        setPlanTitle(project?.title || "");
+        setBudget(project?.budget_ghs == null ? "" : String(project.budget_ghs));
+        setDomain(project?.engineering_domain || "");
+        setTargetDate("");
+      }
+      setLoadedPlan(true);
+    }
+    loadPlan();
+    return () => { alive = false; };
+  }, [projectId, userId]);
+
+  const categories = useMemo(() => ["All", ...new Set(RESOURCES.map((item) => item.category))], []);
+  const filteredResources = useMemo(() => RESOURCES.filter((item) => {
+    const matchesCategory = category === "All" || item.category === category;
+    const haystack = [item.title, item.category, item.summary, ...item.tags].join(" ").toLowerCase();
+    return matchesCategory && haystack.includes(query.toLowerCase());
+  }), [category, query]);
+  const completeCount = plan.filter((step) => step.done).length;
+
+  async function sendPrompt(event) {
+    event?.preventDefault();
+    const text = prompt.trim();
+    if (!text || busy) return;
+    const nextMessages = [...messages, { role: "user", content: text }];
+    setMessages(nextMessages);
+    setPrompt("");
+    setBusy(true);
+    setNotice("");
+    try {
+      const { data, error } = await supabase.functions.invoke("drinel-assistant", {
+        body: {
+          message: text,
+          history: nextMessages.slice(-10),
+          project: project ? { title: project.title, description: project.description, engineering_domain: project.engineering_domain, project_type: project.project_type, budget_ghs: project.budget_ghs, status: project.status } : null,
+        },
+      });
+      if (error) throw error;
+      const answer = data?.answer || data?.message;
+      if (!answer) throw new Error("The assistant returned an empty response.");
+      setMessages((current) => [...current, { role: "assistant", content: answer }]);
+    } catch (error) {
+      setMessages((current) => [...current, { role: "assistant", content: "I couldn't reach the configured AI service. Your question is still here. Check that the Drinel assistant Edge Function is deployed and its server-side AI secrets are configured, then try again.\n\nFor now, break the problem into: (1) measurable requirements, (2) constraints and budget, (3) possible architectures, (4) calculations and assumptions, (5) parts and ratings, (6) test plan and safety checks.\n\nTechnical detail: " + (error?.message || "AI service unavailable") }]);
+      setNotice("AI connection needs setup or troubleshooting. No secret key is needed in the browser.");
+    } finally { setBusy(false); }
+  }
+
+  async function savePlan() {
+    if (!projectId || !userId) { setNotice("Choose a project to save its planner to Supabase."); return; }
+    setBusy(true); setNotice("");
+    try {
+      const { data, error } = await supabase.from("project_workspace_data").select("workspace_data").eq("project_id", projectId).maybeSingle();
+      if (error) throw error;
+      const workspaceData = { ...(data?.workspace_data || {}), drinelPlanner: { title: planTitle, targetDate, budget, domain, steps: plan, updatedAt: new Date().toISOString() } };
+      const { error: saveError } = await supabase.from("project_workspace_data").upsert({ project_id: projectId, user_id: userId, workspace_data: workspaceData, updated_at: new Date().toISOString() }, { onConflict: "project_id" });
+      if (saveError) throw saveError;
+      setNotice("Planner saved to this project's Supabase workspace.");
+    } catch (error) {
+      setNotice("Could not save planner: " + (error?.message || "Unknown error"));
+    } finally { setBusy(false); }
+  }
+
+  function addStep() { setPlan((current) => [...current, { title: "New project task", stage: "Custom", days: 1, done: false }]); }
+  function updateStep(index, patch) { setPlan((current) => current.map((step, i) => i === index ? { ...step, ...patch } : step)); }
+  function removeStep(index) { setPlan((current) => current.filter((_, i) => i !== index)); }
+
+  return <div className="intel-page">
+    <div className="intel-heading">
+      <div><p className="eyebrow"><Sparkles size={14}/> DRINEL INTELLIGENCE</p><h1>{section === "assistant" ? "AI Engineering Assistant" : section === "knowledge" ? "Engineering Knowledge Base" : "Smart Project Planner"}</h1><p>Research, plan and work through your engineering lifecycle with traceable assumptions.</p></div>
+      <div className="intel-project-select"><label>Project context<select value={projectId} onChange={(e) => setProjectId(e.target.value)}><option value="">General engineering question</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</select></label></div>
+    </div>
+    <div className="intel-tabs">
+      <button className={section === "assistant" ? "selected" : ""} onClick={() => setSection("assistant")}><Bot size={16}/> AI Assistant</button>
+      <button className={section === "knowledge" ? "selected" : ""} onClick={() => setSection("knowledge")}><BookOpen size={16}/> Knowledge Base</button>
+      <button className={section === "planner" ? "selected" : ""} onClick={() => setSection("planner")}><CalendarClock size={16}/> Smart Planner</button>
+    </div>
+    {section === "assistant" && <div className="intel-assistant-grid">
+      <section className="panel intel-chat">
+        <div className="intel-panel-head"><div className="intel-icon"><Bot size={19}/></div><div><strong>Drinel AI</strong><span>{project ? "Context: " + project.title : "General engineering support"}</span></div><span className="status-pill">AI service</span></div>
+        <div className="chat-messages">{messages.map((item, index) => <div className={"chat-message " + item.role} key={index}><div className="chat-avatar">{item.role === "assistant" ? <Bot size={15}/> : "You"}</div><div className="chat-bubble">{item.content}</div></div>)}{busy && <div className="chat-message assistant"><div className="chat-avatar"><Bot size={15}/></div><div className="chat-bubble"><LoaderCircle className="spin" size={16}/> Thinking…</div></div>}</div>
+        <form className="chat-composer" onSubmit={sendPrompt}><textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="Describe your engineering question or project idea…" rows={3}/><button className="primary-button" disabled={busy || !prompt.trim()}><Send size={16}/> Send</button></form>
+        <p className="intel-disclaimer"><ShieldAlert size={14}/> Treat generated answers as starting points. Verify sources, equations, component ratings and safety before implementation.</p>
+      </section>
+      <aside className="panel intel-side"><h2><Lightbulb size={17}/> Good prompts to start with</h2>{["Help me turn this problem into a feasible student project.", "Compare two possible designs and list their trade-offs.", "Derive the equations I need and define every variable.", "Create a test plan with measurable pass/fail criteria.", "Review this bill of materials for missing ratings and risks."].map((item) => <button className="prompt-suggestion" key={item} onClick={() => setPrompt(item)}>{item}<ChevronRight size={15}/></button>)}<div className="intel-note"><strong>Transparent by design</strong><p>Ask Drinel to state assumptions, show units, separate estimates from measured data, and flag anything that needs a verified source.</p></div></aside>
+    </div>}
+    {section === "knowledge" && <section className="panel knowledge-panel">
+      <div className="knowledge-toolbar"><div className="knowledge-search"><Search size={17}/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search topics, tools, units, electronics…"/></div><select value={category} onChange={(e) => setCategory(e.target.value)}>{categories.map((item) => <option key={item}>{item}</option>)}</select></div>
+      <p className="knowledge-count">{filteredResources.length} curated resources · External links open the original publisher's site.</p>
+      <div className="knowledge-grid">{filteredResources.map((item) => <article className="knowledge-card" key={item.title}><div className="knowledge-card-top"><span>{item.category}</span><span>{item.level}</span></div><h2>{item.title}</h2><p>{item.summary}</p><div className="knowledge-tags">{item.tags.map((tag) => <span key={tag}>{tag}</span>)}</div><a href={item.url} target="_blank" rel="noreferrer">Open source <ExternalLink size={14}/></a></article>)}</div>
+      {filteredResources.length === 0 && <div className="intel-empty">No matching resources. Try a broader term.</div>}
+      <div className="intel-note"><strong>Source integrity</strong><p>This starter library links to public technical references. It does not claim to have retrieved or verified a live passage for every answer. Check the linked source and record the exact edition or page you use in your report.</p></div>
+    </section>}
+    {section === "planner" && <div className="planner-layout">
+      <section className="panel planner-main">
+        <div className="planner-title-row"><div><p className="eyebrow"><Target size={14}/> PROJECT ROADMAP</p><h2>Build a realistic plan</h2></div><button className="secondary-button" onClick={addStep}><Plus size={15}/> Add task</button></div>
+        <div className="planner-fields"><label>Plan title<input value={planTitle} onChange={(e) => setPlanTitle(e.target.value)} placeholder={project?.title || "Project roadmap"}/></label><label>Engineering domain<input value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="e.g. Robotics, IoT, energy"/></label><label>Budget ceiling (GHS)<input type="number" min="0" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="Optional"/></label><label>Target completion date<input type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)}/></label></div>
+        <div className="planner-progress"><div><strong>{completeCount} of {plan.length} tasks complete</strong><span>{plan.length ? Math.round(completeCount / plan.length * 100) : 0}%</span></div><div className="progress-track"><i style={{ width: (plan.length ? completeCount / plan.length * 100 : 0) + "%" }}/></div></div>
+        <div className="planner-steps">{plan.map((step, index) => <div className={"planner-step " + (step.done ? "done" : "")} key={index}><button className="planner-check" onClick={() => updateStep(index, { done: !step.done })} aria-label={step.done ? "Mark incomplete" : "Mark complete"}>{step.done && <CheckCircle2 size={18}/>}</button><div className="planner-step-fields"><input value={step.title} onChange={(e) => updateStep(index, { title: e.target.value })} aria-label="Task title"/><div><span>{step.stage}</span><label>Days <input type="number" min="1" max="365" value={step.days} onChange={(e) => updateStep(index, { days: Math.max(1, Number(e.target.value) || 1) })}/></label></div></div><button className="icon-button danger-button" onClick={() => removeStep(index)} aria-label="Remove task"><Trash2 size={15}/></button></div>)}</div>
+        <div className="planner-actions"><button className="primary-button" onClick={savePlan} disabled={busy || !loadedPlan}><Save size={16}/>{busy ? "Saving…" : "Save planner"}</button><button className="secondary-button" onClick={() => { setPlan(DEFAULT_STEPS.map((step) => ({ ...step }))); setNotice("Default roadmap restored. Save to keep this version."); }}><RefreshCw size={15}/> Reset tasks</button></div>
+        {notice && <div className="intel-notice">{notice}</div>}
+      </section>
+      <aside className="panel planner-summary"><div className="intel-icon"><CalendarClock size={19}/></div><h2>Plan summary</h2><div className="summary-metric"><span>Total tasks</span><strong>{plan.length}</strong></div><div className="summary-metric"><span>Estimated task-days</span><strong>{plan.reduce((sum, step) => sum + (Number(step.days) || 0), 0)}</strong></div><div className="summary-metric"><span>Remaining tasks</span><strong>{plan.length - completeCount}</strong></div><div className="summary-metric"><span>Target date</span><strong>{targetDate || "Not set"}</strong></div><div className="intel-note"><strong>Planning reminder</strong><p>Task-days are rough planning estimates, not a guaranteed calendar duration. Add procurement lead time, access to lab equipment, reviews and contingency.</p></div></aside>
+    </div>}
+  </div>;
+}
