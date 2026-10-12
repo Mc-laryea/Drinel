@@ -102,7 +102,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
       const { data, error } = await supabase.functions.invoke("drinel-assistant", {
         body: {
           message: text,
-          history: nextMessages.slice(-10),
+          history: nextMessages.slice(0, -1).slice(-10),
           project: project ? { title: project.title, description: project.description, engineering_domain: project.engineering_domain, project_type: project.project_type, budget_ghs: project.budget_ghs, status: project.status } : null,
         },
       });
