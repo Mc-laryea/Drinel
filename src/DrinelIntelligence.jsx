@@ -152,7 +152,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
     } catch { setNotice("That file could not be read in the browser."); }
   }
   useEffect(() => {
-    if (!projectId && projects[0]?.id) setProjectId(projects[0].id);
+    if (projectId && !projects.some((item) => item.id === projectId) && projects[0]?.id) setProjectId(projects[0].id);
   }, [projects, projectId]);
   useEffect(() => {
     let alive = true;
