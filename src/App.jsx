@@ -6,7 +6,7 @@ import {
   Activity, ArrowUpRight, Bot, Box, Calculator, CalendarClock, CheckCircle2, ChevronRight,
   CircleHelp, ClipboardList, Code2, FolderKanban, LayoutDashboard, Library,
   LineChart, MoreHorizontal, Package, Plus, Search, Settings2, ShieldCheck,
-  Sparkles, TestTube2, Wrench, X, LogOut
+  Sparkles, TestTube2, Wrench, X, LogOut, UserRound, Sun, Moon, ArrowLeft, CalendarDays
 } from "lucide-react";
 import { AreaChart, Area, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
@@ -30,6 +30,9 @@ function App() {
   const [showNewProject, setShowNewProject] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
   const [error, setError] = useState("");
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem("drinel-theme") || "dark");
+  const userMeta = session?.user?.user_metadata || {};
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -39,6 +42,11 @@ function App() {
     const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
     return () => listener.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("drinel-theme", theme);
+  }, [theme]);
 
   useEffect(() => {
     if (session?.user) loadProjects();
@@ -92,13 +100,19 @@ function App() {
         ))}</nav>
         <div className="sidebar-spacer"/>
         <div className="upgrade-card"><Sparkles size={18}/><strong>Build smarter with Drinel AI</strong><span>Turn engineering ideas into complete, buildable projects.</span><button onClick={() => setShowNewProject(true)}>Start a project <ArrowUpRight size={14}/></button></div>
-        <div className="user-row"><div className="avatar">G</div><div><strong>{session.user.email?.split("@")[0] || "Engineer"}</strong><span>Student workspace</span></div><button className="icon-button" onClick={() => supabase.auth.signOut()} title="Sign out"><LogOut size={16}/></button></div>
+        <button className="user-row user-profile-trigger" onClick={() => setProfileOpen((open) => !open)} aria-expanded={profileOpen}>
+          <Avatar user={session.user} size="regular"/><div><strong>{userMeta.full_name || userMeta.username || session.user.email?.split("@")[0] || "Engineer"}</strong><span>{userMeta.user_type || "Engineering workspace"}</span></div><MoreHorizontal size={18}/>
+        </button>
       </aside>
 
       <main className="main">
         <header className="topbar">
           <div className="breadcrumbs"><span>Workspace</span><ChevronRight size={14}/><strong>{active}</strong></div>
-          <div className="top-actions"><div className="top-search"><Search size={16}/><span>Ask Drinel anything...</span></div><button className="icon-button"><CircleHelp size={18}/></button><button className="icon-button"><Settings2 size={18}/></button><div className="avatar small">G</div></div>
+          <div className="top-actions">
+            {(selectedProject || active !== "Dashboard") && <button className="icon-button back-arrow-top" title="Go back" aria-label="Go back" onClick={() => { if (selectedProject) setSelectedProject(null); else setActive("Dashboard"); }}><ArrowLeft size={18}/></button>}
+            <div className="top-search"><Search size={16}/><span>Ask Drinel anything...</span></div><button className="icon-button" title="Help"><CircleHelp size={18}/></button>
+            <button className="profile-top-trigger" onClick={() => setProfileOpen((open) => !open)} aria-label="Open profile menu"><Avatar user={session.user} size="small"/></button>
+          </div>
         </header>
         <div className="content">
           {selectedProject ? <ProjectWorkspace project={selectedProject} onBack={() => setSelectedProject(null)} /> : ["AI Assistant", "Knowledge Base", "Project Planner"].includes(active) ? <DrinelIntelligence mode={active === "AI Assistant" ? "assistant" : active === "Knowledge Base" ? "knowledge" : "planner"} projects={projects} userId={session.user.id} /> : active === "My Projects" ? <section className="my-projects-page"><div className="hero"><div><p className="eyebrow"><FolderKanban size={14}/> YOUR WORKSPACE</p><h1>My Projects</h1><p>Open a project to continue building, testing and documenting it.</p></div><button className="primary-button" onClick={() => setShowNewProject(true)}><Plus size={16}/> New project</button></div><div className="my-projects-grid">{projects.map((p) => <button className="panel my-project-card" key={p.id} onClick={() => setSelectedProject(p)}><div className="project-icon">⚙️</div><h2>{p.title}</h2><p>{p.description || "No description yet."}</p><div className="my-project-meta"><span>{p.engineering_domain || "Engineering"}</span><span>{formatStatus(p.status)}</span></div><div className="progress-track"><i style={{width:(p.progress || 0) + "%"}}/></div><strong>{p.progress || 0}% complete <ChevronRight size={14}/></strong></button>)}{!projects.length && <div className="panel my-project-empty"><FolderKanban size={25}/><h2>No projects yet</h2><p>Create your first engineering project to get started.</p><button className="primary-button" onClick={() => setShowNewProject(true)}>Create project</button></div>}</div></section> : <>
@@ -119,15 +133,96 @@ function App() {
           </>}
         </div>
       </main>
+      {profileOpen && <div className="profile-menu-backdrop" onClick={() => setProfileOpen(false)}><section className="profile-menu" onClick={(e) => e.stopPropagation()}>
+        <div className="profile-menu-head"><Avatar user={session.user} size="large"/><div><strong>{userMeta.full_name || userMeta.username || "Engineer"}</strong><span>@{userMeta.username || session.user.email?.split("@")[0] || "engineer"}</span><small>{session.user.email}</small></div><button className="icon-button" onClick={() => setProfileOpen(false)} aria-label="Close profile menu"><X size={16}/></button></div>
+        <div className="profile-details">{userMeta.user_type && <span>{userMeta.user_type}</span>}{userMeta.institution && <span>{userMeta.institution}</span>}{userMeta.location && <span>{userMeta.location}</span>}</div>
+        <div className="profile-stats"><div><strong>{projects.length}</strong><span>Total projects</span></div><div><strong>{inProgress}</strong><span>In progress</span></div><div><strong>{completed}</strong><span>Completed</span></div></div>
+        <button className="profile-menu-item" onClick={() => { setActive("Dashboard"); setSelectedProject(null); setProfileOpen(false); }}><Activity size={16}/> View progress & stats <ChevronRight size={15}/></button>
+        <button className="profile-menu-item" onClick={() => setTheme((value) => value === "dark" ? "light" : "dark")}>{theme === "dark" ? <Sun size={16}/> : <Moon size={16}/>} Switch to {theme === "dark" ? "light" : "dark"} mode <span className="theme-status">{theme === "dark" ? "Dark" : "Light"}</span></button>
+        <button className="profile-menu-item danger" onClick={() => supabase.auth.signOut()}><LogOut size={16}/> Log out <ChevronRight size={15}/></button>
+      </section></div>}
       {showNewProject && <NewProjectModal onClose={() => setShowNewProject(false)} onCreate={createProject}/>}
     </div>
   );
 }
 
+function Avatar({ user, size = "regular" }) {
+  const meta = user?.user_metadata || {};
+  const label = meta.full_name || meta.username || user?.email || "Engineer";
+  return <div className={`avatar ${size === "small" ? "small" : ""} ${size === "large" ? "large" : ""}`}>{meta.avatar_url ? <img src={meta.avatar_url} alt="" /> : label.trim().charAt(0).toUpperCase()}</div>;
+}
+
+function resizeAvatar(file) {
+  return new Promise((resolve, reject) => {
+    if (!file) return resolve("");
+    if (!file.type.startsWith("image/")) return reject(new Error("Choose an image file."));
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read the selected image."));
+    reader.onload = () => {
+      const image = new Image();
+      image.onerror = () => reject(new Error("That image could not be opened."));
+      image.onload = () => {
+        const canvas = document.createElement("canvas");
+        const scale = Math.min(1, 256 / Math.max(image.width, image.height));
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.72));
+      };
+      image.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 function AuthScreen() {
-  const [mode,setMode]=useState("signin"); const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [busy,setBusy]=useState(false); const [message,setMessage]=useState("");
-  async function submit(e){e.preventDefault();setBusy(true);setMessage("");const result=mode==="signin"?await supabase.auth.signInWithPassword({email,password}):await supabase.auth.signUp({email,password});setBusy(false);if(result.error)setMessage(result.error.message);else setMessage(mode==="signin"?"Welcome back to Drinel.":"Account created. If email confirmation is enabled, check your inbox before signing in.");}
-  return <div className="auth-screen"><div className="auth-card"><div className="brand auth-brand"><div className="brand-mark">D</div><div><strong>DRINEL</strong><span>From Idea to Build.</span></div></div><p className="eyebrow">ENGINEERING WORKSPACE</p><h1>{mode==="signin"?"Welcome back":"Create your Drinel account"}</h1><p>{mode==="signin"?"Continue building your engineering projects.":"Start turning engineering ideas into buildable projects."}</p><form onSubmit={submit}><label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required placeholder="you@example.com"/></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={6} placeholder="At least 6 characters"/></label>{message&&<div className="auth-message">{message}</div>}<button className="primary-button full" disabled={busy}>{busy?"Please wait...":mode==="signin"?"Sign in":"Create account"}</button></form><button className="auth-switch" onClick={()=>{setMode(mode==="signin"?"signup":"signin");setMessage("");}}>{mode==="signin"?"Need an account? Create one":"Already have an account? Sign in"}</button></div></div>;
+  const [mode,setMode]=useState("signin");
+  const [form,setForm]=useState({full_name:"",username:"",date_of_birth:"",user_type:"student",institution:"",programme:"",phone:"",location:"",email:"",password:""});
+  const [avatarFile,setAvatarFile]=useState(null);
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState("");
+  const update=(key,value)=>setForm((current)=>({...current,[key]:value}));
+  async function submit(e) {
+    e.preventDefault(); setBusy(true); setMessage("");
+    try {
+      if (mode === "signup") {
+        const avatar_url = avatarFile ? await resizeAvatar(avatarFile) : "";
+        const { email, password, ...profile } = form;
+        const result = await supabase.auth.signUp({ email, password, options: { data: { ...profile, avatar_url } } });
+        if (result.error) throw result.error;
+        setMessage("Account created. If email confirmation is enabled, check your inbox before signing in.");
+      } else {
+        const result = await supabase.auth.signInWithPassword({ email: form.email, password: form.password });
+        if (result.error) throw result.error;
+      }
+    } catch (error) { setMessage(error?.message || "We could not complete that request."); }
+    finally { setBusy(false); }
+  }
+  return <div className="auth-screen"><div className={`auth-card ${mode === "signup" ? "auth-card-wide" : ""}`}>
+    <div className="brand auth-brand"><div className="brand-mark">D</div><div><strong>DRINEL</strong><span>From Idea to Build.</span></div></div>
+    <p className="eyebrow">ENGINEERING WORKSPACE</p><h1>{mode==="signin"?"Welcome back":"Create your Drinel account"}</h1>
+    <p>{mode==="signin"?"Continue building your engineering projects.":"Set up your profile so Drinel can tailor plans to your studies, location and resources."}</p>
+    <form onSubmit={submit} className="auth-form">
+      {mode === "signup" && <>
+        <label className="avatar-upload"><span className="avatar-preview">{avatarFile ? avatarFile.name : "Add a profile picture (optional)"}</span><input type="file" accept="image/*" onChange={(e)=>setAvatarFile(e.target.files?.[0] || null)}/></label>
+        <div className="auth-fields">
+          <label>Full name<input value={form.full_name} onChange={e=>update("full_name",e.target.value)} required placeholder="Your full name"/></label>
+          <label>Username<input value={form.username} onChange={e=>update("username",e.target.value.trim().replace(/\\s+/g,"").toLowerCase())} required minLength={3} maxLength={24} pattern="[a-zA-Z0-9_.-]+" placeholder="e.g. godwin_laryea"/></label>
+          <label>Date of birth<input type="date" value={form.date_of_birth} onChange={e=>update("date_of_birth",e.target.value)} required max={new Date().toISOString().slice(0,10)}/></label>
+          <label>Account type<select value={form.user_type} onChange={e=>update("user_type",e.target.value)}><option value="student">Student</option><option value="graduate">Graduate</option><option value="professional">Professional engineer</option><option value="hobbyist">Hobbyist / self-learner</option><option value="educator">Educator</option></select></label>
+          <label>School / institution<input value={form.institution} onChange={e=>update("institution",e.target.value)} placeholder="University or institution"/></label>
+          <label>Programme / field<input value={form.programme} onChange={e=>update("programme",e.target.value)} placeholder="e.g. Robotics and Automation"/></label>
+          <label>Phone number<input type="tel" value={form.phone} onChange={e=>update("phone",e.target.value)} required placeholder="+233…"/></label>
+          <label>Area / city / region<input value={form.location} onChange={e=>update("location",e.target.value)} required placeholder="e.g. Accra, Greater Accra"/></label>
+        </div>
+      </>}
+      <label>Email address<input type="email" value={form.email} onChange={e=>update("email",e.target.value)} required placeholder="you@example.com" autoComplete="email"/></label>
+      <label>Password<input type="password" value={form.password} onChange={e=>update("password",e.target.value)} required minLength={8} placeholder="At least 8 characters" autoComplete={mode==="signin"?"current-password":"new-password"}/></label>
+      {message&&<div className="auth-message" role="status">{message}</div>}
+      <button className="primary-button full" disabled={busy}>{busy?"Please wait...":mode==="signin"?"Sign in":"Create account"}</button>
+    </form>
+    <button className="auth-switch" onClick={()=>{setMode(mode==="signin"?"signup":"signin");setMessage("");}}>{mode==="signin"?"Need an account? Create one":"Already have an account? Sign in"}</button>
+  </div></div>;
 }
 
 function Stat({icon:Icon,label,value,note}){return <div className="stat-card"><div className="stat-icon"><Icon size={18}/></div><div><span>{label}</span><strong>{value}</strong><small>{note}</small></div></div>}
