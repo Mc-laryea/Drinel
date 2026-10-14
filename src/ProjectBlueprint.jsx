@@ -52,7 +52,7 @@ function detectDomain(project) {
     if (/power|energy|battery|solar|charger|converter|ev/.test(text)) return domains.power;
     return domains.electrical;
   }
-  if (/software|web app|website|mobile app|android app|ios app|desktop app|saas|dashboard|api|database|machine learning|ai model|software platform|application/.test(text)) return domains.software;
+  if (/software|web app|website|mobile app|android app|ios app|desktop app|chatbot|frontend|backend|cloud|saas|dashboard|api|database|machine learning|ai model|software platform|application|digital platform|\\bapp\\b/.test(text)) return domains.software;
   return domains.iot;
 }
 
