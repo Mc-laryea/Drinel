@@ -33,6 +33,12 @@ const nav = [
   ["Dashboard", LayoutDashboard], ["My Projects", FolderKanban], ["AI Assistant", Bot],
   ["Engineering Lab", Sparkles], ["Knowledge Base", Library], ["Project Planner", CalendarClock],
 ];
+const UI_LABELS = {
+  en: { "Dashboard":"Dashboard", "My Projects":"My Projects", "AI Assistant":"AI Assistant", "Engineering Lab":"Engineering Lab", "Knowledge Base":"Knowledge Base", "Project Planner":"Project Planner", "Settings":"Settings", "Preferred language":"Preferred language", "Country":"Country", "Ghana local options":"Ghana local options" },
+  fr: { "Dashboard":"Tableau de bord", "My Projects":"Mes projets", "AI Assistant":"Assistant IA", "Engineering Lab":"Laboratoire d’ingénierie", "Knowledge Base":"Base de connaissances", "Project Planner":"Planificateur de projet", "Settings":"Paramètres", "Preferred language":"Langue préférée", "Country":"Pays", "Ghana local options":"Options locales au Ghana" },
+  es: { "Dashboard":"Panel", "My Projects":"Mis proyectos", "AI Assistant":"Asistente de IA", "Engineering Lab":"Laboratorio de ingeniería", "Knowledge Base":"Base de conocimientos", "Project Planner":"Planificador de proyectos", "Settings":"Configuración", "Preferred language":"Idioma preferido", "Country":"País", "Ghana local options":"Opciones locales de Ghana" },
+  tw: { "Dashboard":"Ɛho nhyehyɛe", "My Projects":"Me Nnwuma", "AI Assistant":"AI Boafo", "Engineering Lab":"Mfiridwuma Lab", "Knowledge Base":"Nimdeɛ Kora", "Project Planner":"Dwumadi Nhyehyɛe", "Settings":"Nhyehyɛe", "Preferred language":"Kasa a wopɛ", "Country":"Ɔman", "Ghana local options":"Ghana mu nneɛma" },
+};
 
 function App() {
   const [session, setSession] = useState(null);
@@ -47,7 +53,30 @@ function App() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [pageLoading, setPageLoading] = useState(false);
   const [theme, setTheme] = useState(() => localStorage.getItem("drinel-theme") || "dark");
+  const [language, setLanguage] = useState(() => localStorage.getItem("drinel-language") || "en");
+  const [languageNotice, setLanguageNotice] = useState("");
   const userMeta = session?.user?.user_metadata || {};
+  const t = (label) => UI_LABELS[language]?.[label] || label;
+
+  useEffect(() => {
+    if (session?.user?.user_metadata?.language) {
+      const savedLanguage = session.user.user_metadata.language;
+      setLanguage(savedLanguage);
+      localStorage.setItem("drinel-language", savedLanguage);
+    }
+  }, [session?.user?.id]);
+
+  async function changeLanguage(nextLanguage) {
+    setLanguage(nextLanguage);
+    localStorage.setItem("drinel-language", nextLanguage);
+    setLanguageNotice("Saving preference…");
+    if (session?.user) {
+      const { error: updateError } = await supabase.auth.updateUser({ data: { language: nextLanguage } });
+      setLanguageNotice(updateError ? "Saved on this device; cloud profile update failed." : "Language preference saved.");
+    } else {
+      setLanguageNotice("Language preference saved on this device.");
+    }
+  }
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -125,7 +154,7 @@ function App() {
         <nav className="nav">{nav.map(([label, Icon]) => (
           <button key={label} className={active === label ? "nav-item active" : "nav-item"} onClick={() => {
             navigateTo(label);
-          }}><Icon size={18}/><span>{label}</span></button>
+          }}><Icon size={18}/><span>{t(label)}</span></button>
         ))}</nav>
         <div className="sidebar-spacer"/>
         <div className="upgrade-card"><Sparkles size={18}/><strong>Build smarter with Drinel AI</strong><span>Turn engineering ideas into complete, buildable projects.</span><button onClick={() => setShowNewProject(true)}>Start a project <ArrowUpRight size={14}/></button></div>
@@ -136,7 +165,7 @@ function App() {
 
       <main className="main">
         <header className="topbar">
-          <div className="breadcrumbs"><span>Workspace</span><ChevronRight size={14}/><strong>{active}</strong></div>
+          <div className="breadcrumbs"><span>Workspace</span><ChevronRight size={14}/><strong>{t(active)}</strong></div>
           <div className="top-actions">
             <button className="icon-button mobile-menu-trigger" title="Open navigation" aria-label="Open navigation" onClick={() => setMobileNavOpen(true)}><Menu size={19}/></button>
             {(selectedProject || active !== "Dashboard") && <button className="icon-button back-arrow-top" title="Go back" aria-label="Go back" onClick={() => { if (selectedProject) { setSelectedProject(null); setPageLoading(true); window.setTimeout(() => setPageLoading(false), 320); } else navigateTo("Dashboard"); }}><ArrowLeft size={18}/></button>}
@@ -145,7 +174,7 @@ function App() {
           </div>
         </header>
         <div className="content">
-          {pageLoading || (projectsLoading && !selectedProject && ["Dashboard", "My Projects"].includes(active)) ? <WorkspaceLoading title={active} /> : selectedProject ? <ProjectWorkspace project={selectedProject} onBack={() => setSelectedProject(null)} /> : active === "Engineering Lab" ? <EngineeringLab projects={projects} userId={session.user.id} /> : ["AI Assistant", "Knowledge Base", "Project Planner"].includes(active) ? <DrinelIntelligence mode={active === "AI Assistant" ? "assistant" : active === "Knowledge Base" ? "knowledge" : "planner"} projects={projects} userId={session.user.id} /> : active === "My Projects" ? <section className="my-projects-page"><div className="hero"><div><p className="eyebrow"><FolderKanban size={14}/> YOUR WORKSPACE</p><h1>My Projects</h1><p>Open a project to continue building, testing and documenting it.</p></div><button className="primary-button" onClick={() => setShowNewProject(true)}><Plus size={16}/> New project</button></div><div className="my-projects-grid">{projects.map((p) => <button className="panel my-project-card" key={p.id} onClick={() => setSelectedProject(p)}><div className="project-icon">⚙️</div><h2>{p.title}</h2><p>{p.description || "No description yet."}</p><div className="my-project-meta"><span>{p.engineering_domain || "Engineering"}</span><span>{formatStatus(p.status)}</span></div><div className="progress-track"><i style={{width:(p.progress || 0) + "%"}}/></div><strong>{p.progress || 0}% complete <ChevronRight size={14}/></strong></button>)}{!projects.length && <div className="panel my-project-empty"><FolderKanban size={25}/><h2>No projects yet</h2><p>Create your first engineering project to get started.</p><button className="primary-button" onClick={() => setShowNewProject(true)}>Create project</button></div>}</div></section> : <>
+          {pageLoading || (projectsLoading && !selectedProject && ["Dashboard", "My Projects"].includes(active)) ? <WorkspaceLoading title={active} /> : selectedProject ? <ProjectWorkspace project={selectedProject} onBack={() => setSelectedProject(null)} /> : active === "Engineering Lab" ? <EngineeringLab projects={projects} userId={session.user.id} userCountry={userMeta.country || ""} userLocation={userMeta.location || ""} language={language} /> : ["AI Assistant", "Knowledge Base", "Project Planner"].includes(active) ? <DrinelIntelligence mode={active === "AI Assistant" ? "assistant" : active === "Knowledge Base" ? "knowledge" : "planner"} projects={projects} userId={session.user.id} /> : active === "My Projects" ? <section className="my-projects-page"><div className="hero"><div><p className="eyebrow"><FolderKanban size={14}/> YOUR WORKSPACE</p><h1>My Projects</h1><p>Open a project to continue building, testing and documenting it.</p></div><button className="primary-button" onClick={() => setShowNewProject(true)}><Plus size={16}/> New project</button></div><div className="my-projects-grid">{projects.map((p) => <button className="panel my-project-card" key={p.id} onClick={() => setSelectedProject(p)}><div className="project-icon">⚙️</div><h2>{p.title}</h2><p>{p.description || "No description yet."}</p><div className="my-project-meta"><span>{p.engineering_domain || "Engineering"}</span><span>{formatStatus(p.status)}</span></div><div className="progress-track"><i style={{width:(p.progress || 0) + "%"}}/></div><strong>{p.progress || 0}% complete <ChevronRight size={14}/></strong></button>)}{!projects.length && <div className="panel my-project-empty"><FolderKanban size={25}/><h2>No projects yet</h2><p>Create your first engineering project to get started.</p><button className="primary-button" onClick={() => setShowNewProject(true)}>Create project</button></div>}</div></section> : <>
             {error && <div className="error-banner">{error}</div>}
             <section className="hero"><div><p className="eyebrow"><Sparkles size={14}/> ENGINEERING WORKSPACE</p><h1>Good morning, {userMeta.full_name || userMeta.username || "Engineer"} <span>👋</span></h1><p>Everything you need to move an engineering idea from concept to build.</p></div><button className="primary-button" onClick={() => setShowNewProject(true)}><Plus size={18}/> New Project</button></section>
             <section className="stat-grid">
@@ -165,8 +194,18 @@ function App() {
       </main>
       {profileOpen && <div className="profile-menu-backdrop" onClick={() => setProfileOpen(false)}><section className="profile-menu" onClick={(e) => e.stopPropagation()}>
         <div className="profile-menu-head"><Avatar user={session.user} size="large"/><div><strong>{userMeta.full_name || userMeta.username || "Engineer"}</strong><span>@{userMeta.username || session.user.email?.split("@")[0] || "engineer"}</span><small>{session.user.email}</small></div><button className="icon-button" onClick={() => setProfileOpen(false)} aria-label="Close profile menu"><X size={16}/></button></div>
-        <div className="profile-details">{userMeta.user_type && <span>{userMeta.user_type}</span>}{userMeta.institution && <span>{userMeta.institution}</span>}{userMeta.location && <span>{userMeta.location}</span>}</div>
+        <div className="profile-details">{userMeta.user_type && <span>{userMeta.user_type}</span>}{userMeta.institution && <span>{userMeta.institution}</span>}{userMeta.country && <span>{userMeta.country}</span>}{userMeta.location && <span>{userMeta.location}</span>}</div>
         <div className="profile-stats"><div><strong>{projects.length}</strong><span>Total projects</span></div><div><strong>{inProgress}</strong><span>In progress</span></div><div><strong>{completed}</strong><span>Completed</span></div></div>
+        <div className="profile-settings">
+          <strong>{t("Settings")}</strong>
+          <label>{t("Preferred language")}
+            <select value={language} onChange={(e) => changeLanguage(e.target.value)}>
+              <option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="tw">Twi (Akan)</option><option value="ha">Hausa</option><option value="pt">Português</option><option value="ar">العربية</option>
+            </select>
+          </label>
+          <small>Used for Drinel AI responses and supported interface labels.</small>
+          {languageNotice && <small role="status">{languageNotice}</small>}
+        </div>
         <button className="profile-menu-item" onClick={() => { setActive("Dashboard"); setSelectedProject(null); setProfileOpen(false); }}><Activity size={16}/> View progress & stats <ChevronRight size={15}/></button>
         <button className="profile-menu-item" onClick={() => setTheme((value) => value === "dark" ? "light" : "dark")}>{theme === "dark" ? <Sun size={16}/> : <Moon size={16}/>} Switch to {theme === "dark" ? "light" : "dark"} mode <span className="theme-status">{theme === "dark" ? "Dark" : "Light"}</span></button>
         <button className="profile-menu-item danger" onClick={() => supabase.auth.signOut()}><LogOut size={16}/> Log out <ChevronRight size={15}/></button>
@@ -211,7 +250,7 @@ function resizeAvatar(file) {
 
 function AuthScreen() {
   const [mode,setMode]=useState("signin");
-  const [form,setForm]=useState({full_name:"",username:"",date_of_birth:"",user_type:"student",institution:"",programme:"",phone:"",location:"",email:"",password:""});
+  const [form,setForm]=useState({full_name:"",username:"",date_of_birth:"",user_type:"student",institution:"",programme:"",phone:"",country:"Ghana",location:"",email:"",password:""});
   const [avatarFile,setAvatarFile]=useState(null);
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
@@ -247,6 +286,9 @@ function AuthScreen() {
           <label>School / institution<input value={form.institution} onChange={e=>update("institution",e.target.value)} placeholder="University or institution"/></label>
           <label>Programme / field<input value={form.programme} onChange={e=>update("programme",e.target.value)} placeholder="e.g. Robotics and Automation"/></label>
           <label>Phone number<input type="tel" value={form.phone} onChange={e=>update("phone",e.target.value)} required placeholder="+233…"/></label>
+          <label>Country<select value={form.country} onChange={e=>update("country",e.target.value)} required>
+            <option value="Ghana">Ghana</option><option value="Nigeria">Nigeria</option><option value="Kenya">Kenya</option><option value="South Africa">South Africa</option><option value="Uganda">Uganda</option><option value="Tanzania">Tanzania</option><option value="Rwanda">Rwanda</option><option value="Côte d’Ivoire">Côte d’Ivoire</option><option value="Senegal">Senegal</option><option value="Cameroon">Cameroon</option><option value="United Kingdom">United Kingdom</option><option value="United States">United States</option><option value="Canada">Canada</option><option value="India">India</option><option value="China">China</option><option value="Germany">Germany</option><option value="France">France</option><option value="Spain">Spain</option><option value="Portugal">Portugal</option><option value="Australia">Australia</option><option value="Other">Other</option>
+          </select></label>
           <label>Area / city / region<input value={form.location} onChange={e=>update("location",e.target.value)} required placeholder="e.g. Accra, Greater Accra"/></label>
         </div>
       </>}
