@@ -10,11 +10,23 @@ import {
 } from "lucide-react";
 import { AreaChart, Area, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-const chartData = [
-  { month: "May", active: 28, completed: 12 }, { month: "Jun", active: 35, completed: 18 },
-  { month: "Jul", active: 31, completed: 25 }, { month: "Aug", active: 48, completed: 32 },
-  { month: "Sep", active: 44, completed: 39 }, { month: "Oct", active: 62, completed: 51 },
-];
+function buildProjectChartData(projects) {
+  const now = new Date();
+  return Array.from({ length: 6 }, (_, index) => {
+    const monthDate = new Date(now.getFullYear(), now.getMonth() - (5 - index), 1);
+    const month = monthDate.toLocaleDateString("en", { month: "short" });
+    const monthProjects = projects.filter((project) => {
+      if (!project.created_at) return false;
+      const created = new Date(project.created_at);
+      return created.getFullYear() === monthDate.getFullYear() && created.getMonth() === monthDate.getMonth();
+    });
+    return {
+      month,
+      active: monthProjects.filter((project) => !["completed", "paused"].includes(project.status)).length,
+      completed: monthProjects.filter((project) => project.status === "completed").length,
+    };
+  });
+}
 
 const nav = [
   ["Dashboard", LayoutDashboard], ["My Projects", FolderKanban], ["AI Assistant", Bot],
@@ -87,6 +99,8 @@ function App() {
 
   const inProgress = projects.filter((p) => !["completed", "paused"].includes(p.status)).length;
   const completed = projects.filter((p) => p.status === "completed").length;
+  const chartData = buildProjectChartData(projects);
+  const averageProgress = projects.length ? Math.round(projects.reduce((sum, project) => sum + (Number(project.progress) || 0), 0) / projects.length) : 0;
 
   return (
     <div className="app-shell">
@@ -122,7 +136,7 @@ function App() {
               <Stat icon={FolderKanban} label="Total Projects" value={projects.length} note="Your workspace"/>
               <Stat icon={Activity} label="In Progress" value={inProgress} note="Active projects"/>
               <Stat icon={CheckCircle2} label="Completed" value={completed} note="Finished projects"/>
-              <Stat icon={ClipboardList} label="Technical Reports" value="—" note="Coming next"/>
+              <Stat icon={LineChart} label="Average Progress" value={averageProgress + "%"} note="Across your projects"/>
             </section>
             <section className="dashboard-grid">
               <div className="panel chart-panel"><PanelHeading title="Project Progress" action="Last 6 months"/><div className="legend"><span><i className="dot primary"/> Active</span><span><i className="dot cyan"/> Completed</span></div><div className="chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData}><defs><linearGradient id="activeFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#6475ff" stopOpacity=".35"/><stop offset="100%" stopColor="#6475ff" stopOpacity="0"/></linearGradient><linearGradient id="completedFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#23d9cf" stopOpacity=".2"/><stop offset="100%" stopColor="#23d9cf" stopOpacity="0"/></linearGradient></defs><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill:"#72809c",fontSize:11}}/><YAxis axisLine={false} tickLine={false} tick={{fill:"#72809c",fontSize:11}}/><Tooltip contentStyle={{background:"#0c1628",border:"1px solid #203252",borderRadius:12}}/><Area type="monotone" dataKey="active" stroke="#6475ff" fill="url(#activeFill)" strokeWidth={2}/><Area type="monotone" dataKey="completed" stroke="#23d9cf" fill="url(#completedFill)" strokeWidth={2}/></AreaChart></ResponsiveContainer></div></div>
