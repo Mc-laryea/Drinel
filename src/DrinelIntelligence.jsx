@@ -143,7 +143,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
   async function readAttachment(file) {
     if (!file) { setAttachment(null); return; }
     const allowed = /\.(txt|md|csv|json)$/i.test(file.name);
-    if (!allowed) { setNotice("For now, attach .txt, .md, .csv or .json files. PDF and image understanding will be added separately."); return; }
+    if (!allowed) { setNotice("For text/data files, attach .txt, .md, .csv or .json. For PDFs and engineering images, open Engineering Lab → PDF & images."); return; }
     if (file.size > 8000) { setNotice("Keep each text or data attachment under 8 KB for this first version so it fits the AI request limit."); return; }
     try {
       const content = await file.text();
