@@ -1,0 +1,218 @@
+import { useEffect, useMemo, useState } from "react";
+import { supabase } from "./lib/supabase";
+import {
+  Activity, BookOpen, Bot, Check, ChevronRight, Clipboard, Code2, FileSearch,
+  FileText, GitCompareArrows, History, LoaderCircle, Mic, MicOff, PackageSearch,
+  Play, Save, Search, Send, Sparkles, Volume2, Wrench, X
+} from "lucide-react";
+
+const MODES = [
+  { id: "research", label: "Web research", icon: Search },
+  { id: "suppliers", label: "Suppliers", icon: PackageSearch },
+  { id: "documents", label: "PDF & images", icon: FileSearch },
+  { id: "editor", label: "Editor", icon: Code2 },
+  { id: "calculations", label: "Calculations", icon: Activity },
+  { id: "simulation", label: "Simulation", icon: GitCompareArrows },
+  { id: "voice", label: "Voice", icon: Volume2 },
+  { id: "autopilot", label: "Autopilot", icon: Sparkles },
+];
+
+const STARTER_DOC = "# Engineering working document\n\n## Objective\nDescribe the problem and measurable success criteria.\n\n## Design decisions\n- Decision:\n- Reason / evidence:\n- Risks and trade-offs:\n\n## Verification plan\n- Test:\n- Expected result:\n- Measured result:\n";
+
+function toBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function parsePairs(value) {
+  return value.split(/\r?\n/).map(line => line.trim()).filter(Boolean).map(line => {
+    const cells = line.split(/[;,\t]/).map(part => Number(part.trim()));
+    return cells.length >= 2 && cells.slice(0, 2).every(Number.isFinite) ? [cells[0], cells[1]] : null;
+  }).filter(Boolean);
+}
+
+export default function EngineeringLab({ projects = [], userId }) {
+  const [mode, setMode] = useState("research");
+  const [projectId, setProjectId] = useState(projects[0]?.id || "");
+  const [question, setQuestion] = useState("");
+  const [location, setLocation] = useState("");
+  const [files, setFiles] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState("");
+  const [citations, setCitations] = useState([]);
+  const [notice, setNotice] = useState("");
+  const [docText, setDocText] = useState(STARTER_DOC);
+  const [versions, setVersions] = useState([]);
+  const [selectedVersion, setSelectedVersion] = useState("");
+  const [decision, setDecision] = useState("");
+  const [calcName, setCalcName] = useState("Power from voltage and current");
+  const [voltage, setVoltage] = useState("12");
+  const [current, setCurrent] = useState("2");
+  const [efficiency, setEfficiency] = useState("90");
+  const [measured, setMeasured] = useState("0,0\n1,1\n2,2");
+  const [predicted, setPredicted] = useState("0,0\n1,0.9\n2,1.8");
+  const [voiceSupported, setVoiceSupported] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [speakAnswer, setSpeakAnswer] = useState(false);
+  const project = projects.find(p => p.id === projectId) || null;
+  const storageKey = `drinel-lab-${userId || "guest"}-${projectId || "general"}`;
+  const measuredPairs = useMemo(() => parsePairs(measured), [measured]);
+  const predictedPairs = useMemo(() => parsePairs(predicted), [predicted]);
+  const compare = useMemo(() => {
+    const map = new Map(predictedPairs.map(([x, y]) => [x, y]));
+    const pairs = measuredPairs.filter(([x]) => map.has(x)).map(([x, actual]) => ({ x, actual, predicted: map.get(x), error: map.get(x) - actual }));
+    if (!pairs.length) return null;
+    const mae = pairs.reduce((sum, p) => sum + Math.abs(p.error), 0) / pairs.length;
+    const bias = pairs.reduce((sum, p) => sum + p.error, 0) / pairs.length;
+    const nonZero = pairs.filter(p => p.actual !== 0);
+    const mape = nonZero.length ? nonZero.reduce((sum, p) => sum + Math.abs(p.error / p.actual) * 100, 0) / nonZero.length : null;
+    return { pairs, mae, bias, mape };
+  }, [measuredPairs, predictedPairs]);
+  const validCalc = Number.isFinite(Number(voltage)) && Number.isFinite(Number(current)) && Number.isFinite(Number(efficiency)) && Number(voltage) >= 0 && Number(current) >= 0 && Number(efficiency) >= 0 && Number(efficiency) <= 100;
+  const inputPower = validCalc ? Number(voltage) * Number(current) : null;
+  const outputPower = inputPower == null ? null : inputPower * Number(efficiency) / 100;
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+      setDocText(saved.docText || STARTER_DOC);
+      setVersions(Array.isArray(saved.versions) ? saved.versions : []);
+      setDecision(saved.decision || "");
+    } catch { setDocText(STARTER_DOC); setVersions([]); }
+  }, [storageKey]);
+
+  useEffect(() => {
+    const w = window;
+    setVoiceSupported(Boolean(w.SpeechRecognition || w.webkitSpeechRecognition));
+  }, []);
+
+  function saveLab(next = {}) {
+    const state = {
+      docText: next.docText ?? docText,
+      versions: next.versions ?? versions,
+      decision: next.decision ?? decision,
+      updatedAt: new Date().toISOString()
+    };
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      setNotice("Saved on this device.");
+    } catch { setNotice("Could not save in this browser. Export your work to keep a copy."); }
+  }
+
+  function saveVersion() {
+    const version = { id: Date.now(), date: new Date().toISOString(), text: docText, label: docText.split("\n").find(line => line.trim())?.replace(/^#+\s*/, "").slice(0, 70) || "Untitled version" };
+    const next = [version, ...versions].slice(0, 20);
+    setVersions(next);
+    saveLab({ versions: next });
+    setSelectedVersion(String(version.id));
+  }
+
+  function restoreVersion(id) {
+    const found = versions.find(v => String(v.id) === id);
+    if (!found) return;
+    setDocText(found.text);
+    setNotice("Version loaded into the editor. Save a new version after making changes.");
+  }
+
+  async function runAssistant() {
+    if (!question.trim() || busy) return;
+    setBusy(true); setNotice(""); setResult(""); setCitations([]);
+    try {
+      const { data: auth } = await supabase.auth.getUser();
+      const meta = auth?.user?.user_metadata || {};
+      const attachments = [];
+      for (const file of files) {
+        attachments.push({
+          type: file.type === "application/pdf" ? "document" : "image",
+          data: await toBase64(file),
+          mime_type: file.type || "application/octet-stream"
+        });
+      }
+      const prompts = {
+        research: "WEB RESEARCH MODE. Research the engineering question using live web search. Provide concise findings, explain relevance and limitations, and cite sources with direct links. Prefer official standards bodies, manufacturer datasheets, university sources, and peer-reviewed work. Never invent citations.",
+        suppliers: `SUPPLIER DISCOVERY MODE. Use live web search to find actual product listings and shops for this bill of materials or request. User's location: ${location || meta.location || "not provided"}. Project budget: ${project?.budget_ghs == null ? "not specified" : "GHS " + project.budget_ghs}. Give listing name, supplier, displayed price and URL only when the source supports it. Clearly distinguish a live listing from confirmed stock; do not claim stock is confirmed unless the page explicitly confirms it. Quote GHS where appropriate and flag shipping, taxes, and price/date uncertainty.`,
+        documents: "TECHNICAL DOCUMENT / IMAGE ANALYSIS MODE. Analyze the attached PDF or engineering image. Extract visible specifications, diagrams, equations and warnings; explain symbols and units; distinguish what is visible from inference; cite page/figure/section when possible. If no file is attached, ask the user to attach one.",
+        autopilot: "ENGINEERING AUTOPILOT MODE. Create a practical end-to-end project workflow from problem definition through literature research, feasibility, budget, BOM, design, calculations, implementation, code, testing, data analysis, report, presentation and defense. Tailor to the selected project, budget, location and available resources. Return a sequenced checklist with dependencies, acceptance criteria, risks, and a sensible next action. Do not claim any task was executed or saved unless it actually was."
+      };
+      const modePrompt = prompts[mode] || prompts.research;
+      const workspace_memory = JSON.stringify({ editor_document: docText.slice(0, 5000), linked_design_decision: decision, simulation_comparison: compare ? { MAE: compare.mae, bias: compare.bias, MAPE_percent: compare.mape, matched_points: compare.pairs.length } : null });
+      const { data, error } = await supabase.functions.invoke("drinel-assistant", {
+        body: {
+          mode: mode === "research" || mode === "suppliers" ? "research" : "standard",
+          attachments,
+          profile: { user_type: meta.user_type, institution: meta.institution, programme: meta.programme, location: location || meta.location },
+          project: project ? { title: project.title, description: project.description, engineering_domain: project.engineering_domain, project_type: project.project_type, budget_ghs: project.budget_ghs } : null,
+          workspace_memory,
+          message: modePrompt + "\n\nUser request: " + question,
+          history: []
+        }
+      });
+      if (error) throw error;
+      setResult(data?.answer || "No answer was returned.");
+      setCitations(Array.isArray(data?.citations) ? data.citations : []);
+      if (speakAnswer && data?.answer && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(data.answer.slice(0, 5000)));
+      }
+      setFiles([]);
+    } catch (error) {
+      let detail = error?.message || "The request failed.";
+      try { const response = error?.context; const body = response?.clone ? await response.clone().json() : null; detail = body?.error || body?.message || detail; } catch {}
+      setNotice("Drinel could not complete the request: " + detail);
+    } finally { setBusy(false); }
+  }
+
+  function startVoice() {
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Recognition) { setNotice("Voice input is not supported by this browser. Try a recent Chrome or Edge version."); return; }
+    const recognition = new Recognition();
+    recognition.lang = "en-GH";
+    recognition.interimResults = false;
+    recognition.onresult = event => { setQuestion(current => (current ? current + " " : "") + event.results[0][0].transcript); setListening(false); };
+    recognition.onerror = () => { setListening(false); setNotice("Voice input stopped. Check microphone permission and try again."); };
+    recognition.onend = () => setListening(false);
+    setListening(true);
+    try { recognition.start(); } catch { setListening(false); setNotice("The microphone could not start. Check browser permissions."); }
+  }
+
+  const aiMode = ["research", "suppliers", "documents", "autopilot", "voice"].includes(mode);
+  const activeMeta = MODES.find(item => item.id === mode) || MODES[0];
+
+  return <section className="engineering-lab">
+    <div className="lab-hero">
+      <div className="lab-orb"><Bot size={27}/><span/></div>
+      <div className="lab-hero-copy"><p className="eyebrow"><Sparkles size={13}/> DRINEL ENGINEERING LAB</p><h1>One workspace. Every engineering stage.</h1><p>Research, design, verify and document — with your project context close at hand.</p></div>
+      <div className="lab-project-select"><label htmlFor="lab-project">Project context</label><select id="lab-project" value={projectId} onChange={e => setProjectId(e.target.value)}><option value="">General workspace</option>{projects.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</select></div>
+    </div>
+    <div className="lab-layout">
+      <nav className="lab-nav" aria-label="Engineering Lab tools">{MODES.map(item => { const Icon = item.icon; return <button key={item.id} className={mode === item.id ? "lab-nav-item active" : "lab-nav-item"} onClick={() => { setMode(item.id); setResult(""); setNotice(""); }}><Icon size={17}/><span>{item.label}</span><ChevronRight size={14}/></button>; })}</nav>
+      <div className="lab-workspace">
+        <div className="lab-section-heading"><div className="lab-section-icon"><activeMeta.icon size={19}/></div><div><h2>{activeMeta.label}</h2><p>{mode === "editor" ? "Drafts and version history are stored in this browser." : mode === "calculations" ? "Record a calculation and the design decision it supports." : mode === "simulation" ? "Compare predicted values against measured results." : "Grounded engineering help, with uncertainty made explicit."}</p></div></div>
+        {notice && <div className="lab-notice" role="status">{notice}<button onClick={() => setNotice("")} aria-label="Dismiss message"><X size={14}/></button></div>}
+
+        {aiMode && <div className="lab-ai-panel">
+          {(mode === "suppliers") && <label className="lab-field">Search area / city<input value={location} onChange={e => setLocation(e.target.value)} placeholder="e.g. Accra, Ghana"/></label>}
+          {mode === "documents" && <label className="lab-file-drop"><FileSearch size={22}/><strong>Attach a technical PDF or image</strong><span>PDF, PNG, JPG, WEBP · up to 5 MB per file</span><input type="file" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp" multiple onChange={e => { const selected = Array.from(e.target.files || []); const valid = selected.filter(f => (f.type === "application/pdf" || f.type.startsWith("image/")) && f.size <= 5 * 1024 * 1024); setFiles(valid); setNotice(valid.length === selected.length ? valid.length + " file(s) ready for analysis." : "Only PDF/image files up to 5 MB each are accepted."); }}/></label>}
+          {files.length > 0 && <div className="lab-file-list">{files.map(f => <span key={f.name}>{f.name}<button onClick={() => setFiles(current => current.filter(item => item !== f))} aria-label={"Remove " + f.name}><X size={13}/></button></span>)}</div>}
+          {mode === "voice" && <div className="voice-controls"><button className={listening ? "secondary-button listening" : "secondary-button"} onClick={startVoice}>{listening ? <MicOff size={16}/> : <Mic size={16}/>} {listening ? "Listening…" : "Speak your question"}</button><label><input type="checkbox" checked={speakAnswer} onChange={e => setSpeakAnswer(e.target.checked)}/> Read Drinel's answer aloud</label><span>{voiceSupported ? "Voice input available in this browser" : "Voice input support varies by browser"}</span></div>}
+          <label className="lab-field">{mode === "autopilot" ? "Project goal and constraints" : mode === "documents" ? "What should Drinel look for?" : mode === "suppliers" ? "Parts or products to source" : mode === "voice" ? "Question (you can type or speak)" : "Research question"}<textarea rows={4} value={question} onChange={e => setQuestion(e.target.value)} placeholder={mode === "autopilot" ? "Describe your goal, deadline, budget, what you already have, and what is complete…" : mode === "suppliers" ? "List parts, specs, quantities, budget and preferred brands…" : mode === "documents" ? "Summarise this datasheet, explain the schematic, check my calculations…" : "Ask a specific engineering question…"}/></label>
+          <div className="lab-ai-actions"><button className="primary-button" onClick={runAssistant} disabled={busy || !question.trim()}>{busy ? <><LoaderCircle className="spin" size={16}/> Working…</> : <><Sparkles size={16}/> {mode === "autopilot" ? "Build my project roadmap" : mode === "suppliers" ? "Find supplier listings" : mode === "documents" ? "Analyze files" : "Research with Drinel"}</>}</button><span>Web search and AI response time depend on your connection and the provider.</span></div>
+          {busy && <div className="lab-progress" aria-live="polite"><div className="lab-progress-orb"><Bot size={20}/></div><div><strong>Drinel is working through your request</strong><span>Checking context, preparing analysis and gathering sources…</span><div className="lab-progress-track"><i/></div></div></div>}
+          {result && <article className="lab-result"><div className="lab-result-head"><h3><Sparkles size={16}/> Drinel's findings</h3><button className="secondary-button" onClick={() => navigator.clipboard?.writeText(result)}><Clipboard size={14}/> Copy</button></div><div className="lab-result-text">{result}</div>{citations.length > 0 && <div className="lab-citations"><strong>Sources returned by search</strong>{citations.map((cite, i) => <a key={cite.url || i} href={cite.url} target="_blank" rel="noreferrer"><ExternalLinkFallback/> {cite.title || cite.url}</a>)}</div>}</article>}
+        </div>}
+
+        {mode === "editor" && <div className="lab-editor-panel"><div className="lab-editor-toolbar"><span><FileText size={15}/> Markdown / code / report draft</span><div><button className="secondary-button" onClick={saveVersion}><History size={14}/> Save version</button><button className="secondary-button" onClick={() => { const blob = new Blob([docText], {type:"text/markdown;charset=utf-8"}); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "drinel-working-document.md"; a.click(); URL.revokeObjectURL(url); }}><Clipboard size={14}/> Export</button></div></div><textarea className="lab-editor" spellCheck="false" value={docText} onChange={e => { setDocText(e.target.value); setVersions(current => current.map(v => ({...v, stale: true}))); }} /><div className="lab-editor-footer"><span>Autosave is manual · local to this browser</span><button className="primary-button" onClick={() => saveLab({docText})}><Save size={15}/> Save draft</button></div><div className="lab-version-row"><label>Version history<select value={selectedVersion} onChange={e => setSelectedVersion(e.target.value)}><option value="">Choose a saved version</option>{versions.map(v => <option key={v.id} value={v.id}>{v.label} — {new Date(v.date).toLocaleString()}</option>)}</select></label><button className="secondary-button" disabled={!selectedVersion} onClick={() => restoreVersion(selectedVersion)}>Restore selected</button><span>{versions.length} saved version(s)</span></div></div>}
+
+        {mode === "calculations" && <div className="lab-calc-panel"><p className="lab-muted">Example: electrical power with a stated efficiency. Verify assumptions and component ratings before using a result in a real design.</p><div className="lab-form-grid"><label className="lab-field">Calculation name<input value={calcName} onChange={e => setCalcName(e.target.value)}/></label><label className="lab-field">Voltage (V)<input type="number" min="0" value={voltage} onChange={e => setVoltage(e.target.value)}/></label><label className="lab-field">Current (A)<input type="number" min="0" value={current} onChange={e => setCurrent(e.target.value)}/></label><label className="lab-field">Efficiency (%)<input type="number" min="0" max="100" value={efficiency} onChange={e => setEfficiency(e.target.value)}/></label></div>{validCalc ? <div className="lab-result-metrics"><div><span>Input power</span><strong>{inputPower.toFixed(3)} W</strong><small>P = V × I = {voltage} × {current}</small></div><div><span>Estimated useful output</span><strong>{outputPower.toFixed(3)} W</strong><small>Pout = Pin × η = {inputPower.toFixed(3)} × {Number(efficiency)/100}</small></div></div> : <p className="lab-warning">Enter valid non-negative values and efficiency from 0 to 100%.</p>}<label className="lab-field">Design decision supported<textarea rows={3} value={decision} onChange={e => setDecision(e.target.value)} placeholder="Which design choice uses this result? E.g. select a converter rated above…"/></label><div className="lab-ai-actions"><button className="primary-button" onClick={() => { saveLab({decision}); setNotice("Calculation context and linked design decision saved in this browser. If the decision changes, review dependent calculations."); }}><Save size={15}/> Save calculation link</button><button className="secondary-button" onClick={() => { setMode("autopilot"); setQuestion(`Use this calculation in the design review: ${calcName}; V=${voltage} V; I=${current} A; efficiency=${efficiency}%; input power=${inputPower} W; estimated useful output=${outputPower} W. Linked design decision: ${decision || "not specified"}. Identify downstream design decisions that need review.`); }}><ChevronRight size={15}/> Review dependencies with AI</button></div><p className="lab-muted">This first version stores the link locally; it does not yet automatically discover every dependent calculation elsewhere in the project.</p></div>}
+
+        {mode === "simulation" && <div className="lab-simulation-panel"><p className="lab-muted">Enter X,Y pairs with matching X values. The comparison reports error metrics; it does not prove that the model is physically valid.</p><div className="lab-form-grid two"><label className="lab-field">Measured data (x,y)<textarea rows={7} value={measured} onChange={e => setMeasured(e.target.value)}/></label><label className="lab-field">Predicted / simulated data (x,y)<textarea rows={7} value={predicted} onChange={e => setPredicted(e.target.value)}/></label></div>{compare ? <><div className="lab-result-metrics three"><div><span>Matched points</span><strong>{compare.pairs.length}</strong></div><div><span>Mean absolute error</span><strong>{compare.mae.toFixed(5)}</strong></div><div><span>Mean bias (predicted − measured)</span><strong>{compare.bias.toFixed(5)}</strong></div>{compare.mape != null && <div><span>MAPE (non-zero measured only)</span><strong>{compare.mape.toFixed(2)}%</strong></div>}</div><div className="lab-table-wrap"><table className="lab-table"><thead><tr><th>X</th><th>Measured Y</th><th>Predicted Y</th><th>Error</th></tr></thead><tbody>{compare.pairs.map(p => <tr key={p.x}><td>{p.x}</td><td>{p.actual}</td><td>{p.predicted}</td><td>{p.error.toFixed(5)}</td></tr>)}</tbody></table></div></> : <p className="lab-warning">No matching numeric X values found. Use one X,Y pair per line; commas, semicolons or tabs are accepted.</p>}<p className="lab-muted">Always confirm that the two data sets use identical units, coordinate definitions and operating conditions.</p></div>}
+      </div>
+    </div>
+  </section>;
+}
+
+function ExternalLinkFallback() { return <BookOpen size={13}/>; }
