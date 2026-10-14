@@ -874,3 +874,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .lab-loading-orbit { width:62px; height:62px; position:relative; display:grid; place-items:center; margin-bottom:9px; }
 .lab-loading-orbit::before { content:""; position:absolute; inset:0; border:2px solid rgba(100,117,255,.22); border-top-color:var(--primary); border-right-color:var(--cyan); border-radius:50%; animation:drinel-spin .9s linear infinite; }
 .lab-loading-orbit > div { width:39px; height:39px; display:grid; place-items:center; border-radius:13px; color:white; font-size:23px; font-weight:900; background:linear-gradient(145deg,#6876ff,#20cfc9); }
+
+.loading-screen { gap:16px; }
+.loading-screen .brand-mark { animation:drinel-float 1.8s ease-in-out infinite; }
+.loading-screen strong { font-size:13px; letter-spacing:.02em; }
+.loading-screen::after { content:""; display:block; width:136px; height:3px; border-radius:8px; background:linear-gradient(90deg,var(--primary),var(--cyan)); transform-origin:left center; animation:drinel-loading-line 1.35s ease-in-out infinite alternate; }
+@keyframes drinel-float { 0%,100% { transform:translateY(0); box-shadow:0 8px 24px rgba(78,100,255,.2); } 50% { transform:translateY(-4px); box-shadow:0 14px 34px rgba(78,100,255,.34); } }
+@keyframes drinel-loading-line { 0% { transform:scaleX(.2); opacity:.55; } 100% { transform:scaleX(1); opacity:1; } }
