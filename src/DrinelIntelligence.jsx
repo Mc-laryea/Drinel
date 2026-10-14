@@ -37,7 +37,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
   const [projectId, setProjectId] = useState(projects[0]?.id || "");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
-  const [messages, setMessages] = useState([{ role: "assistant", content: "Welcome to Drinel AI. Tell me what you want to build, the problem it should solve, your budget, and any parts or tools you already have. I will help structure the next engineering steps. Verify calculations and safety-critical decisions before building." }]);
+  const [messages, setMessages] = useState([{ role: "assistant", content: "Welcome to Drinel AI. Tell me what you want to build, your budget, your area, and what you already have. I can adapt the software tools or hardware BOM, remove unnecessary items, suggest lower-cost alternatives and plan a realistic minimum version. Supplier stock and current prices must still be verified before purchase." }]);
   const [prompt, setPrompt] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -99,8 +99,12 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
     setBusy(true);
     setNotice("");
     try {
+      const { data: authData } = await supabase.auth.getUser();
+      const meta = authData?.user?.user_metadata || {};
+      const profile = { user_type: meta.user_type, institution: meta.institution, programme: meta.programme, location: meta.location };
       const { data, error } = await supabase.functions.invoke("drinel-assistant", {
         body: {
+          profile,
           message: text,
           history: nextMessages.slice(0, -1).slice(-10),
           project: project ? { title: project.title, description: project.description, engineering_domain: project.engineering_domain, project_type: project.project_type, budget_ghs: project.budget_ghs, status: project.status } : null,
@@ -142,8 +146,12 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
     setNotice("");
     try {
       const request = `Create a realistic engineering project roadmap for a student. Return ONLY a valid JSON array with 6 to 12 task objects, no Markdown and no commentary. Each object must have exactly these fields: "title" (short actionable task), "stage" (short phase name), and "days" (integer from 1 to 30). Order tasks logically from problem definition and research through feasibility, requirements, design, calculations, component sourcing, implementation, testing, analysis, and report/defense. Adapt the roadmap to the actual project; do not claim that components are available or prices are verified. Avoid generic duplicate tasks. Project title: ${title}. Description: ${description || "Not supplied"}. Engineering domain: ${domain || project?.engineering_domain || "Not specified"}. Budget ceiling in GHS: ${budget || project?.budget_ghs || "Not specified"}. Target date: ${targetDate || "Not specified"}. Keep it feasible for a student project and include risk/safety review where relevant.`;
+      const { data: authData } = await supabase.auth.getUser();
+      const meta = authData?.user?.user_metadata || {};
+      const profile = { user_type: meta.user_type, institution: meta.institution, programme: meta.programme, location: meta.location };
       const { data, error } = await supabase.functions.invoke("drinel-assistant", {
         body: {
+          profile,
           message: request,
           history: [],
           project: project ? {
@@ -218,7 +226,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
         <form className="chat-composer" onSubmit={sendPrompt}><textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="Describe your engineering question or project idea…" rows={3}/><button className="primary-button" disabled={busy || !prompt.trim()}><Send size={16}/> Send</button></form>
         <p className="intel-disclaimer"><ShieldAlert size={14}/> Treat generated answers as starting points. Verify sources, equations, component ratings and safety before implementation.</p>
       </section>
-      <aside className="panel intel-side"><h2><Lightbulb size={17}/> Good prompts to start with</h2>{["Help me turn this problem into a feasible student project.", "Compare two possible designs and list their trade-offs.", "Derive the equations I need and define every variable.", "Create a test plan with measurable pass/fail criteria.", "Review this bill of materials for missing ratings and risks."].map((item) => <button className="prompt-suggestion" key={item} onClick={() => setPrompt(item)}>{item}<ChevronRight size={15}/></button>)}<div className="intel-note"><strong>Transparent by design</strong><p>Ask Drinel to state assumptions, show units, separate estimates from measured data, and flag anything that needs a verified source.</p></div></aside>
+      <aside className="panel intel-side"><h2><Lightbulb size={17}/> Good prompts to start with</h2>{["Help me turn this problem into a feasible student project.", "Compare two possible designs and list their trade-offs.", "Derive the equations I need and define every variable.", "Create a test plan with measurable pass/fail criteria.", "Adapt my bill of materials to my budget and remove anything unnecessary.", "Make a software-only plan with free tools and no physical components.", "Make a hardware-only BOM with quantities, budget estimates and sourcing options for my area.", "Review this bill of materials for missing ratings and risks."].map((item) => <button className="prompt-suggestion" key={item} onClick={() => setPrompt(item)}>{item}<ChevronRight size={15}/></button>)}<div className="intel-note"><strong>Transparent by design</strong><p>Ask Drinel to state assumptions, show units, separate estimates from measured data, and flag anything that needs a verified source.</p></div></aside>
     </div>}
     {section === "knowledge" && <section className="panel knowledge-panel">
       <div className="knowledge-toolbar"><div className="knowledge-search"><Search size={17}/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search topics, tools, units, electronics…"/></div><select value={category} onChange={(e) => setCategory(e.target.value)}>{categories.map((item) => <option key={item}>{item}</option>)}</select></div>
