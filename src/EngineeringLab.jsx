@@ -218,7 +218,7 @@ export default function EngineeringLab({ projects = [], userId }) {
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Recognition) { setNotice("Voice input is not supported by this browser. Try a recent Chrome or Edge version."); return; }
     const recognition = new Recognition();
-    recognition.lang = "en-GH";
+    recognition.lang = "en-GB";
     recognition.interimResults = false;
     recognition.onresult = event => { setQuestion(current => (current ? current + " " : "") + event.results[0][0].transcript); setListening(false); };
     recognition.onerror = () => { setListening(false); setNotice("Voice input stopped. Check microphone permission and try again."); };
