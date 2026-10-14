@@ -122,7 +122,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
     if (!file) { setAttachment(null); return; }
     const allowed = /\.(txt|md|csv|json)$/i.test(file.name);
     if (!allowed) { setNotice("For now, attach .txt, .md, .csv or .json files. PDF and image understanding will be added separately."); return; }
-    if (file.size > 150000) { setNotice("Keep each text or data attachment under 150 KB for this first version."); return; }
+    if (file.size > 8000) { setNotice("Keep each text or data attachment under 8 KB for this first version so it fits the AI request limit."); return; }
     try {
       const content = await file.text();
       setAttachment({ name: file.name, type: file.type || "text/plain", content });
@@ -172,14 +172,14 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
     event?.preventDefault();
     const typedText = prompt.trim();
     const text = [typedText, attachment ? "\n\n[Attached file: " + attachment.name + "]\n" + attachment.content : ""].filter(Boolean).join("");
-    if (!text || busy) return;
+    if (!text || busy || !chatLoaded) return;
     const nextMessages = [...messages, { role: "user", content: text }];
     setMessages(nextMessages);
     setPrompt("");
     setAttachment(null);
     setBusy(true);
-    await persistConversation(nextMessages);
     setNotice("");
+    await persistConversation(nextMessages);
     try {
       const { data: authData } = await supabase.auth.getUser();
       const meta = authData?.user?.user_metadata || {};
@@ -187,7 +187,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
       const { data, error } = await supabase.functions.invoke("drinel-assistant", {
         body: {
           profile,
-          message: (learningMode ? "LEARNING MODE: Teach step by step at the user's level, explain concepts and units, ask short comprehension questions, and do not skip the reasoning.\\n\\n" : "") + text,
+          message: (learningMode ? "LEARNING MODE: Teach step by step at the user's level, explain concepts and units, ask short comprehension questions, and do not skip the reasoning.\n\n" : "") + text,
           history: nextMessages.slice(0, -1).slice(-10),
           project: project ? { title: project.title, description: project.description, engineering_domain: project.engineering_domain, project_type: project.project_type, budget_ghs: project.budget_ghs, status: project.status } : null,
         },
@@ -309,7 +309,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
       <section className="panel intel-chat">
         <div className="intel-panel-head"><div className="intel-icon"><Bot size={19}/></div><div><strong>Drinel AI</strong><span>{project ? "Project memory: " + project.title : "General engineering support"}</span></div><div className="chat-header-actions"><button className={learningMode ? "chat-tool-button active" : "chat-tool-button"} onClick={() => setLearningMode((value) => !value)} title="Toggle step-by-step learning mode"><Lightbulb size={14}/>{learningMode ? "Learning on" : "Learn"}</button><button className="chat-tool-button" onClick={downloadConversation} title="Export conversation"><Download size={14}/></button><button className="chat-tool-button" onClick={clearConversation} title="Clear conversation"><Trash2 size={14}/></button></div></div>
         <div className="chat-messages">{!chatLoaded && <div className="intel-note">Loading saved project conversation…</div>}{messages.map((item, index) => <div className={"chat-message " + item.role} key={index}><div className="chat-avatar">{item.role === "assistant" ? <Bot size={15}/> : "You"}</div><div className="chat-bubble">{item.content}</div></div>)}{busy && <div className="chat-message assistant"><div className="chat-avatar"><Bot size={15}/></div><div className="chat-bubble"><LoaderCircle className="spin" size={16}/> Thinking…</div></div>}</div>
-        <form className="chat-composer" onSubmit={sendPrompt}><textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={learningMode ? "Ask to learn a concept step by step…" : "Ask about your design, code, calculations, budget or data…"} rows={3}/><div className="chat-composer-actions"><label className="chat-tool-button attach-button"><Paperclip size={15}/> Attach text/data<input type="file" accept=".txt,.md,.csv,.json,text/plain,text/csv,application/json" onChange={(e) => readAttachment(e.target.files?.[0])}/></label>{attachment && <span className="attachment-chip">{attachment.name}<button type="button" onClick={() => setAttachment(null)} aria-label="Remove attachment"><X size={12}/></button></span>}<button className="primary-button" disabled={busy || (!prompt.trim() && !attachment)}><Send size={16}/> Send</button></div></form>
+        <form className="chat-composer" onSubmit={sendPrompt}><textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={learningMode ? "Ask to learn a concept step by step…" : "Ask about your design, code, calculations, budget or data…"} rows={3}/><div className="chat-composer-actions"><label className="chat-tool-button attach-button"><Paperclip size={15}/> Attach text/data<input type="file" accept=".txt,.md,.csv,.json,text/plain,text/csv,application/json" onChange={(e) => readAttachment(e.target.files?.[0])}/></label>{attachment && <span className="attachment-chip">{attachment.name}<button type="button" onClick={() => setAttachment(null)} aria-label="Remove attachment"><X size={12}/></button></span>}<button className="primary-button" disabled={busy || !chatLoaded || (!prompt.trim() && !attachment)}><Send size={16}/> Send</button></div></form>
         <p className="intel-disclaimer"><ShieldAlert size={14}/> Treat generated answers as starting points. Verify sources, equations, component ratings and safety before implementation.</p>
       </section>
       <aside className="panel intel-side"><h2><Lightbulb size={17}/> Good prompts to start with</h2>{["Help me turn this problem into a feasible student project.", "Compare two possible designs and list their trade-offs.", "Derive the equations I need and define every variable.", "Create a test plan with measurable pass/fail criteria.", "Adapt my bill of materials to my budget and remove anything unnecessary.", "Make a software-only plan with free tools and no physical components.", "Make a hardware-only BOM with quantities, budget estimates and sourcing options for my area.", "Review this bill of materials for missing ratings and risks."].map((item) => <button className="prompt-suggestion" key={item} onClick={() => setPrompt(item)}>{item}<ChevronRight size={15}/></button>)}<div className="intel-note"><strong>Transparent by design</strong><p>Ask Drinel to state assumptions, show units, separate estimates from measured data, and flag anything that needs a verified source.</p></div></aside>
