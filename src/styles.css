@@ -906,3 +906,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .lab-feasibility-intro { flex-direction:column; }
   .lab-readiness-score { width:100%; min-width:0; }
 }
+
+
+/* Profile preferences */
+.profile-settings { margin: 12px 0; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); display: grid; gap: 10px; }
+.profile-settings > strong { color: var(--text); font-size: 12px; }
+.profile-settings label { display: grid; gap: 6px; color: var(--muted); font-size: 11px; }
+.profile-settings select { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; color: var(--text); background: var(--panel); }
+.profile-settings small { color: var(--muted); font-size: 10px; line-height: 1.45; }
