@@ -86,10 +86,11 @@ export default function EngineeringTools({ project, initialTab = "Design" }) {
         .maybeSingle();
       if (!active) return;
       if (error) {
+        setParts(isSoftwareProject(project) ? starterSoftwareTools : starterParts);
         setSaveMessage("Saved workspace data could not be loaded. Check that the Supabase migration has been run.");
       } else if (data?.workspace_data) {
         const saved = data.workspace_data;
-        if (Array.isArray(saved.parts)) setParts(saved.parts);
+        setParts(Array.isArray(saved.parts) ? saved.parts : (isSoftwareProject(project) ? starterSoftwareTools : starterParts));
         if (typeof saved.calcType === "string") setCalcType(saved.calcType);
         if (saved.a != null) setA(String(saved.a));
         if (saved.b != null) setB(String(saved.b));
@@ -106,6 +107,8 @@ export default function EngineeringTools({ project, initialTab = "Design" }) {
         if (Array.isArray(saved.hardwareChecks)) setHardwareChecks(saved.hardwareChecks);
         if (Array.isArray(saved.evidenceChecks)) setEvidenceChecks(saved.evidenceChecks);
         setSaveMessage("Saved workspace data loaded.");
+      } else {
+        setParts(isSoftwareProject(project) ? starterSoftwareTools : starterParts);
       }
       setLoadingSavedData(false);
     }
