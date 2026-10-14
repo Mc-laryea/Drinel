@@ -251,7 +251,7 @@ function resizeAvatar(file) {
 
 function AuthScreen() {
   const [mode,setMode]=useState("signin");
-  const [form,setForm]=useState({full_name:"",username:"",date_of_birth:"",user_type:"student",institution:"",programme:"",phone:"",country:"Ghana",location:"",email:"",password:""});
+  const [form,setForm]=useState({full_name:"",username:"",date_of_birth:"",user_type:"student",institution:"",programme:"",phone:"",country:"Ghana",location:"",language:"en",email:"",password:""});
   const [avatarFile,setAvatarFile]=useState(null);
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
@@ -289,6 +289,9 @@ function AuthScreen() {
           <label>Phone number<input type="tel" value={form.phone} onChange={e=>update("phone",e.target.value)} required placeholder="+233…"/></label>
           <label>Country<select value={form.country} onChange={e=>update("country",e.target.value)} required>
             {COUNTRIES.map(country => <option key={country} value={country}>{country}</option>)}
+          </select></label>
+          <label>Preferred language<select value={form.language} onChange={e=>update("language",e.target.value)} required>
+            <option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="tw">Twi (Akan)</option><option value="ha">Hausa</option><option value="pt">Português</option><option value="ar">العربية</option>
           </select></label>
           <label>Area / city / region<input value={form.location} onChange={e=>update("location",e.target.value)} required placeholder="e.g. Accra, Greater Accra"/></label>
         </div>
