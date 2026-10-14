@@ -566,3 +566,23 @@ button { cursor: pointer; }
 :root[data-theme="light"] .hero p:not(.eyebrow),
 :root[data-theme="light"] .profile-menu-head span,
 :root[data-theme="light"] .profile-menu-head small { color:#63718a; }
+
+
+/* Drinel AI: persistent conversation, learning mode and file context */
+.chat-header-actions { margin-left:auto; display:flex; align-items:center; gap:6px; }
+.chat-tool-button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:32px; padding:7px 9px; border:1px solid var(--border); border-radius:8px; background:var(--panel-2); color:var(--text); font-size:10px; cursor:pointer; white-space:nowrap; }
+.chat-tool-button:hover,.chat-tool-button.active { border-color:var(--primary); color:var(--primary); }
+.chat-composer-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; }
+.attach-button { position:relative; overflow:hidden; cursor:pointer; }
+.attach-button input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+.attachment-chip { display:inline-flex; align-items:center; gap:6px; max-width:180px; padding:6px 8px; border:1px solid var(--border); border-radius:7px; color:var(--muted); font-size:10px; }
+.attachment-chip button { display:inline-flex; border:0; background:transparent; color:inherit; cursor:pointer; }
+.chat-header-actions .chat-tool-button { min-width:32px; }
+@media(max-width:560px) {
+  .intel-panel-head { flex-wrap:wrap; }
+  .chat-header-actions { width:100%; margin-left:0; justify-content:flex-end; }
+  .chat-composer-actions { justify-content:stretch; }
+  .chat-composer-actions > .primary-button { margin-left:auto; }
+}
+:root[data-theme="light"] .chat-tool-button,
+:root[data-theme="light"] .attachment-chip { background:#f5f8fd; color:#24334d; border-color:#dce4f0; }
