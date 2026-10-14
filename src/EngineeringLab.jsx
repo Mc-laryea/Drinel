@@ -88,31 +88,61 @@ export default function EngineeringLab({ projects = [], userId }) {
   const outputPower = inputPower == null ? null : inputPower * Number(efficiency) / 100;
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    let alive = true;
+    async function loadSavedLab() {
+      let saved = null;
+      if (projectId && userId) {
+        try {
+          const { data, error } = await supabase.from("project_workspace_data").select("workspace_data").eq("project_id", projectId).maybeSingle();
+          if (!error) saved = data?.workspace_data?.drinelEngineeringLab || null;
+        } catch {}
+      }
+      if (!saved) {
+        try { saved = JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch { saved = {}; }
+      }
+      if (!alive) return;
       setDocText(saved.docText || STARTER_DOC);
       setVersions(Array.isArray(saved.versions) ? saved.versions : []);
       setDecision(saved.decision || "");
       setSavedDecision(saved.decision || "");
-    } catch { setDocText(STARTER_DOC); setVersions([]); }
-  }, [storageKey]);
+    }
+    loadSavedLab();
+    return () => { alive = false; };
+  }, [storageKey, projectId, userId]);
 
   useEffect(() => {
     const w = window;
     setVoiceSupported(Boolean(w.SpeechRecognition || w.webkitSpeechRecognition));
   }, []);
 
-  function saveLab(next = {}) {
+  async function saveLab(next = {}) {
     const state = {
       docText: next.docText ?? docText,
       versions: next.versions ?? versions,
       decision: next.decision ?? decision,
       updatedAt: new Date().toISOString()
     };
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(state));
-      setNotice("Saved on this device.");
-    } catch { setNotice("Could not save in this browser. Export your work to keep a copy."); }
+    try { localStorage.setItem(storageKey, JSON.stringify(state)); }
+    catch { setNotice("Browser storage is full. Export your work to keep a copy."); return; }
+    if (projectId && userId) {
+      try {
+        const { data, error } = await supabase.from("project_workspace_data").select("workspace_data").eq("project_id", projectId).maybeSingle();
+        if (error) throw error;
+        const current = data?.workspace_data || {};
+        const { error: saveError } = await supabase.from("project_workspace_data").upsert({
+          project_id: projectId, user_id: userId,
+          workspace_data: { ...current, drinelEngineeringLab: state },
+          updated_at: new Date().toISOString()
+        }, { onConflict: "project_id" });
+        if (saveError) throw saveError;
+        setNotice("Saved to this project and synced to your other signed-in devices.");
+        return;
+      } catch {
+        setNotice("Saved in this browser. Cloud sync failed; check project workspace permissions.");
+        return;
+      }
+    }
+    setNotice("Saved on this device. Select a project to sync work across devices.");
   }
 
   function saveVersion() {
