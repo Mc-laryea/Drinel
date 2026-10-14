@@ -42,6 +42,7 @@ export default function EngineeringLab({ projects = [], userId }) {
   const [location, setLocation] = useState("");
   const [files, setFiles] = useState([]);
   const [busy, setBusy] = useState(false);
+  const [labLoading, setLabLoading] = useState(true);
   const [result, setResult] = useState("");
   const [citations, setCitations] = useState([]);
   const [notice, setNotice] = useState("");
@@ -90,6 +91,7 @@ export default function EngineeringLab({ projects = [], userId }) {
 
   useEffect(() => {
     let alive = true;
+    setLabLoading(true);
     async function loadSavedLab() {
       let saved = null;
       if (projectId && userId) {
@@ -107,6 +109,7 @@ export default function EngineeringLab({ projects = [], userId }) {
       setDecision(saved.decision || "");
       setSavedDecision(saved.decision || "");
       setCalcRecords(Array.isArray(saved.calcRecords) ? saved.calcRecords : []);
+      setLabLoading(false);
     }
     loadSavedLab();
     return () => { alive = false; };
@@ -226,6 +229,8 @@ export default function EngineeringLab({ projects = [], userId }) {
 
   const aiMode = ["research", "suppliers", "documents", "autopilot", "voice"].includes(mode);
   const activeMeta = MODES.find(item => item.id === mode) || MODES[0];
+
+  if (labLoading) return <section className="engineering-lab"><div className="lab-loading-screen" role="status" aria-live="polite"><div className="lab-loading-orbit"><div>D</div></div><strong>Preparing your Engineering Lab</strong><span>Loading saved drafts and project context…</span><div className="lab-progress-track"><i/></div></div></section>;
 
   return <section className="engineering-lab">
     <div className="lab-hero">
