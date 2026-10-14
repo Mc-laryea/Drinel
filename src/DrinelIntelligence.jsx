@@ -3,7 +3,7 @@ import { supabase } from "./lib/supabase";
 import {
   Bot, BookOpen, CalendarClock, CheckCircle2, ChevronRight, ExternalLink,
   FileText, Lightbulb, LoaderCircle, Plus, Search, Send, ShieldAlert,
-  Sparkles, Target, Trash2, Save, RefreshCw
+  Sparkles, Target, Trash2, Save, RefreshCw, Paperclip, Download, MessageSquare, X
 } from "lucide-react";
 
 const RESOURCES = [
@@ -39,6 +39,9 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
   const [category, setCategory] = useState("All");
   const [messages, setMessages] = useState([{ role: "assistant", content: "Welcome to Drinel AI. Tell me what you want to build, your budget, your area, and what you already have. I can adapt the software tools or hardware BOM, remove unnecessary items, suggest lower-cost alternatives and plan a realistic minimum version. Supplier stock and current prices must still be verified before purchase." }]);
   const [prompt, setPrompt] = useState("");
+  const [attachment, setAttachment] = useState(null);
+  const [learningMode, setLearningMode] = useState(false);
+  const [chatLoaded, setChatLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [plan, setPlan] = useState(DEFAULT_STEPS);
@@ -50,6 +53,82 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
   const project = projects.find((p) => p.id === projectId) || null;
 
   useEffect(() => { setSection(mode); }, [mode]);
+
+  useEffect(() => {
+    let alive = true;
+    async function loadConversation() {
+      setChatLoaded(false);
+      const fallback = [{ role: "assistant", content: "Welcome to Drinel AI. Tell me what you want to build, your budget, your area, and what you already have. I can adapt the software tools or hardware BOM, remove unnecessary items, suggest lower-cost alternatives and plan a realistic minimum version. Supplier stock and current prices must still be verified before purchase." }];
+      try {
+        if (!userId) { if (alive) setMessages(fallback); return; }
+        if (!projectId) {
+          const saved = localStorage.getItem("drinel-chat-" + userId + "-general");
+          if (alive) setMessages(saved ? JSON.parse(saved) : fallback);
+          return;
+        }
+        const { data, error } = await supabase.from("project_workspace_data").select("workspace_data").eq("project_id", projectId).maybeSingle();
+        if (error) throw error;
+        const saved = data?.workspace_data?.drinelChats?.[projectId];
+        if (alive) setMessages(Array.isArray(saved) && saved.length ? saved : fallback);
+      } catch (error) {
+        if (alive) {
+          const saved = localStorage.getItem("drinel-chat-" + userId + "-" + (projectId || "general"));
+          if (saved) setMessages(JSON.parse(saved));
+          else setNotice("Chat history could not be loaded from the project workspace. This session can still continue.");
+        }
+      } finally { if (alive) setChatLoaded(true); }
+    }
+    loadConversation();
+    return () => { alive = false; };
+  }, [projectId, userId]);
+
+  async function persistConversation(nextMessages, targetProjectId = projectId) {
+    const safeMessages = nextMessages.slice(-40);
+    const storageKey = "drinel-chat-" + userId + "-" + (targetProjectId || "general");
+    try { localStorage.setItem(storageKey, JSON.stringify(safeMessages)); } catch {}
+    if (!userId || !targetProjectId) return;
+    try {
+      const { data, error } = await supabase.from("project_workspace_data").select("workspace_data").eq("project_id", targetProjectId).maybeSingle();
+      if (error) throw error;
+      const current = data?.workspace_data || {};
+      const chats = current.drinelChats || {};
+      const { error: saveError } = await supabase.from("project_workspace_data").upsert({
+        project_id: targetProjectId, user_id: userId,
+        workspace_data: { ...current, drinelChats: { ...chats, [targetProjectId]: safeMessages } },
+        updated_at: new Date().toISOString()
+      }, { onConflict: "project_id" });
+      if (saveError) throw saveError;
+    } catch {
+      setNotice("Conversation kept in this browser, but cloud chat history could not be saved. Check the project workspace migration and permissions.");
+    }
+  }
+
+  function clearConversation() {
+    const welcome = [{ role: "assistant", content: "New conversation. I have the selected project's saved details, but please tell me any new constraints or decisions that should guide this session." }];
+    setMessages(welcome);
+    persistConversation(welcome);
+    setNotice("Conversation cleared. The new conversation is ready.");
+  }
+
+  function downloadConversation() {
+    const content = messages.map((item) => (item.role === "user" ? "YOU" : "DRINEL AI") + "\\n" + item.content).join("\\n\\n--------------------\\n\\n");
+    const url = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url; link.download = (project?.title || "drinel-general-chat").toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-conversation.txt";
+    link.click(); URL.revokeObjectURL(url);
+  }
+
+  async function readAttachment(file) {
+    if (!file) { setAttachment(null); return; }
+    const allowed = /\\.(txt|md|csv|json)$/i.test(file.name);
+    if (!allowed) { setNotice("For now, attach .txt, .md, .csv or .json files. PDF and image understanding will be added separately."); return; }
+    if (file.size > 150000) { setNotice("Keep each text or data attachment under 150 KB for this first version."); return; }
+    try {
+      const content = await file.text();
+      setAttachment({ name: file.name, type: file.type || "text/plain", content });
+      setNotice("Attached " + file.name + ". Its text will be included with your next AI message.");
+    } catch { setNotice("That file could not be read in the browser."); }
+  }
   useEffect(() => {
     if (!projectId && projects[0]?.id) setProjectId(projects[0].id);
   }, [projects, projectId]);
@@ -91,12 +170,15 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
 
   async function sendPrompt(event) {
     event?.preventDefault();
-    const text = prompt.trim();
+    const typedText = prompt.trim();
+    const text = [typedText, attachment ? "\\n\\n[Attached file: " + attachment.name + "]\\n" + attachment.content : ""].filter(Boolean).join("");
     if (!text || busy) return;
     const nextMessages = [...messages, { role: "user", content: text }];
     setMessages(nextMessages);
     setPrompt("");
+    setAttachment(null);
     setBusy(true);
+    await persistConversation(nextMessages);
     setNotice("");
     try {
       const { data: authData } = await supabase.auth.getUser();
@@ -105,7 +187,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
       const { data, error } = await supabase.functions.invoke("drinel-assistant", {
         body: {
           profile,
-          message: text,
+          message: (learningMode ? "LEARNING MODE: Teach step by step at the user's level, explain concepts and units, ask short comprehension questions, and do not skip the reasoning.\\n\\n" : "") + text,
           history: nextMessages.slice(0, -1).slice(-10),
           project: project ? { title: project.title, description: project.description, engineering_domain: project.engineering_domain, project_type: project.project_type, budget_ghs: project.budget_ghs, status: project.status } : null,
         },
@@ -113,7 +195,9 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
       if (error) throw error;
       const answer = data?.answer || data?.message;
       if (!answer) throw new Error("The assistant returned an empty response.");
-      setMessages((current) => [...current, { role: "assistant", content: answer }]);
+      const finalMessages = [...nextMessages, { role: "assistant", content: answer }];
+      setMessages(finalMessages);
+      await persistConversation(finalMessages);
     } catch (error) {
       // Supabase FunctionsHttpError stores the non-2xx Response in error.context.
       // Read its JSON body so the user sees the real server/provider error instead
@@ -221,9 +305,9 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
     </div>
     {section === "assistant" && <div className="intel-assistant-grid">
       <section className="panel intel-chat">
-        <div className="intel-panel-head"><div className="intel-icon"><Bot size={19}/></div><div><strong>Drinel AI</strong><span>{project ? "Context: " + project.title : "General engineering support"}</span></div><span className="status-pill">AI service</span></div>
-        <div className="chat-messages">{messages.map((item, index) => <div className={"chat-message " + item.role} key={index}><div className="chat-avatar">{item.role === "assistant" ? <Bot size={15}/> : "You"}</div><div className="chat-bubble">{item.content}</div></div>)}{busy && <div className="chat-message assistant"><div className="chat-avatar"><Bot size={15}/></div><div className="chat-bubble"><LoaderCircle className="spin" size={16}/> Thinking…</div></div>}</div>
-        <form className="chat-composer" onSubmit={sendPrompt}><textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="Describe your engineering question or project idea…" rows={3}/><button className="primary-button" disabled={busy || !prompt.trim()}><Send size={16}/> Send</button></form>
+        <div className="intel-panel-head"><div className="intel-icon"><Bot size={19}/></div><div><strong>Drinel AI</strong><span>{project ? "Project memory: " + project.title : "General engineering support"}</span></div><div className="chat-header-actions"><button className={learningMode ? "chat-tool-button active" : "chat-tool-button"} onClick={() => setLearningMode((value) => !value)} title="Toggle step-by-step learning mode"><Lightbulb size={14}/>{learningMode ? "Learning on" : "Learn"}</button><button className="chat-tool-button" onClick={downloadConversation} title="Export conversation"><Download size={14}/></button><button className="chat-tool-button" onClick={clearConversation} title="Clear conversation"><Trash2 size={14}/></button></div></div>
+        <div className="chat-messages">{!chatLoaded && <div className="intel-note">Loading saved project conversation…</div>}{messages.map((item, index) => <div className={"chat-message " + item.role} key={index}><div className="chat-avatar">{item.role === "assistant" ? <Bot size={15}/> : "You"}</div><div className="chat-bubble">{item.content}</div></div>)}{busy && <div className="chat-message assistant"><div className="chat-avatar"><Bot size={15}/></div><div className="chat-bubble"><LoaderCircle className="spin" size={16}/> Thinking…</div></div>}</div>
+        <form className="chat-composer" onSubmit={sendPrompt}><textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={learningMode ? "Ask to learn a concept step by step…" : "Ask about your design, code, calculations, budget or data…"} rows={3}/><div className="chat-composer-actions"><label className="chat-tool-button attach-button"><Paperclip size={15}/> Attach text/data<input type="file" accept=".txt,.md,.csv,.json,text/plain,text/csv,application/json" onChange={(e) => readAttachment(e.target.files?.[0])}/></label>{attachment && <span className="attachment-chip">{attachment.name}<button type="button" onClick={() => setAttachment(null)} aria-label="Remove attachment"><X size={12}/></button></span>}<button className="primary-button" disabled={busy || (!prompt.trim() && !attachment)}><Send size={16}/> Send</button></div></form>
         <p className="intel-disclaimer"><ShieldAlert size={14}/> Treat generated answers as starting points. Verify sources, equations, component ratings and safety before implementation.</p>
       </section>
       <aside className="panel intel-side"><h2><Lightbulb size={17}/> Good prompts to start with</h2>{["Help me turn this problem into a feasible student project.", "Compare two possible designs and list their trade-offs.", "Derive the equations I need and define every variable.", "Create a test plan with measurable pass/fail criteria.", "Adapt my bill of materials to my budget and remove anything unnecessary.", "Make a software-only plan with free tools and no physical components.", "Make a hardware-only BOM with quantities, budget estimates and sourcing options for my area.", "Review this bill of materials for missing ratings and risks."].map((item) => <button className="prompt-suggestion" key={item} onClick={() => setPrompt(item)}>{item}<ChevronRight size={15}/></button>)}<div className="intel-note"><strong>Transparent by design</strong><p>Ask Drinel to state assumptions, show units, separate estimates from measured data, and flag anything that needs a verified source.</p></div></aside>
