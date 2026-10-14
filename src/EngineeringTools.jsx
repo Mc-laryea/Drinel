@@ -93,7 +93,12 @@ export default function EngineeringTools({ project, initialTab = "Design" }) {
         setSaveMessage("Saved workspace data could not be loaded. Check that the Supabase migration has been run.");
       } else if (data?.workspace_data) {
         const saved = data.workspace_data;
-        setParts(Array.isArray(saved.parts) ? saved.parts : (isSoftwareProject(project) ? starterSoftwareTools : starterParts));
+        const savedParts = Array.isArray(saved.parts) ? saved.parts : null;
+        const savedLooksHardware = savedParts?.some((item) => /controller board|sensor|power supply|battery|wiring|enclosure|motor|actuator/i.test(item.name || "")) || false;
+        const savedLooksSoftware = savedParts?.some((item) => /code editor|language runtime|framework|version control|testing.*debugging/i.test(item.name || "")) || false;
+        if (isSoftwareProject(project) && savedLooksHardware && !savedLooksSoftware) setParts(starterSoftwareTools);
+        else if (!isSoftwareProject(project) && savedLooksSoftware && !savedLooksHardware) setParts(starterParts);
+        else setParts(savedParts || (isSoftwareProject(project) ? starterSoftwareTools : starterParts));
         if (typeof saved.calcType === "string") setCalcType(saved.calcType);
         if (saved.a != null) setA(String(saved.a));
         if (saved.b != null) setB(String(saved.b));
