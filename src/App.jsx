@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import ProjectWorkspace from "./ProjectWorkspace";
+import EngineeringLab from "./EngineeringLab";
 import DrinelIntelligence from "./DrinelIntelligence";
 import { supabase } from "./lib/supabase";
 import {
   Activity, ArrowUpRight, Bot, Box, Calculator, CalendarClock, CheckCircle2, ChevronRight,
   CircleHelp, ClipboardList, Code2, FolderKanban, LayoutDashboard, Library,
   LineChart, MoreHorizontal, Package, Plus, Search, ShieldCheck,
-  Sparkles, TestTube2, Wrench, X, LogOut, Sun, Moon, ArrowLeft
+  Sparkles, TestTube2, Wrench, X, LogOut, Sun, Moon, ArrowLeft, Menu
 } from "lucide-react";
 import { AreaChart, Area, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
@@ -29,7 +30,7 @@ function buildProjectChartData(projects) {
 }
 
 const nav = [
-  ["Dashboard", LayoutDashboard], ["My Projects", FolderKanban], ["AI Assistant", Bot],
+  ["Dashboard", LayoutDashboard], ["My Projects", FolderKanban], ["AI Assistant", Bot], ["Engineering Lab", Sparkles],
   ["Components", Package], ["Calculations", Calculator], ["Simulations", Activity],
   ["Reports", ClipboardList], ["Graphs", LineChart], ["Knowledge Base", Library], ["Project Planner", CalendarClock],
 ];
@@ -43,6 +44,8 @@ function App() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [error, setError] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [pageLoading, setPageLoading] = useState(false);
   const [theme, setTheme] = useState(() => localStorage.getItem("drinel-theme") || "dark");
   const userMeta = session?.user?.user_metadata || {};
 
@@ -75,6 +78,14 @@ function App() {
     else setProjects(data || []);
   }
 
+  function navigateTo(label) {
+    setActive(label);
+    if (label === "My Projects") setSelectedProject(null);
+    setMobileNavOpen(false);
+    setPageLoading(true);
+    window.setTimeout(() => setPageLoading(false), 320);
+  }
+
   async function createProject(form) {
     const { data, error: insertError } = await supabase.from("projects").insert({
       user_id: session.user.id,
@@ -104,12 +115,13 @@ function App() {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
+      {mobileNavOpen && <button className="sidebar-scrim" aria-label="Close navigation" onClick={() => setMobileNavOpen(false)} />}
+      <aside className={mobileNavOpen ? "sidebar mobile-open" : "sidebar"}>
         <div className="brand"><div className="brand-mark">D</div><div><strong>DRINEL</strong><span>From Idea to Build.</span></div></div>
         <div className="sidebar-search"><Search size={16}/><span>Search...</span><kbd>⌘ K</kbd></div>
         <nav className="nav">{nav.map(([label, Icon]) => (
           <button key={label} className={active === label ? "nav-item active" : "nav-item"} onClick={() => {
-            setActive(label); if (label === "My Projects") setSelectedProject(null);
+            navigateTo(label);
           }}><Icon size={18}/><span>{label}</span></button>
         ))}</nav>
         <div className="sidebar-spacer"/>
@@ -123,13 +135,14 @@ function App() {
         <header className="topbar">
           <div className="breadcrumbs"><span>Workspace</span><ChevronRight size={14}/><strong>{active}</strong></div>
           <div className="top-actions">
-            {(selectedProject || active !== "Dashboard") && <button className="icon-button back-arrow-top" title="Go back" aria-label="Go back" onClick={() => { if (selectedProject) setSelectedProject(null); else setActive("Dashboard"); }}><ArrowLeft size={18}/></button>}
+            <button className="icon-button mobile-menu-trigger" title="Open navigation" aria-label="Open navigation" onClick={() => setMobileNavOpen(true)}><Menu size={19}/></button>
+            {(selectedProject || active !== "Dashboard") && <button className="icon-button back-arrow-top" title="Go back" aria-label="Go back" onClick={() => { if (selectedProject) { setSelectedProject(null); setPageLoading(true); window.setTimeout(() => setPageLoading(false), 320); } else navigateTo("Dashboard"); }}><ArrowLeft size={18}/></button>}
             <div className="top-search"><Search size={16}/><span>Ask Drinel anything...</span></div><button className="icon-button" title="Help"><CircleHelp size={18}/></button>
             <button className="profile-top-trigger" onClick={() => setProfileOpen((open) => !open)} aria-label="Open profile menu"><Avatar user={session.user} size="small"/></button>
           </div>
         </header>
         <div className="content">
-          {selectedProject ? <ProjectWorkspace project={selectedProject} onBack={() => setSelectedProject(null)} /> : ["AI Assistant", "Knowledge Base", "Project Planner"].includes(active) ? <DrinelIntelligence mode={active === "AI Assistant" ? "assistant" : active === "Knowledge Base" ? "knowledge" : "planner"} projects={projects} userId={session.user.id} /> : active === "My Projects" ? <section className="my-projects-page"><div className="hero"><div><p className="eyebrow"><FolderKanban size={14}/> YOUR WORKSPACE</p><h1>My Projects</h1><p>Open a project to continue building, testing and documenting it.</p></div><button className="primary-button" onClick={() => setShowNewProject(true)}><Plus size={16}/> New project</button></div><div className="my-projects-grid">{projects.map((p) => <button className="panel my-project-card" key={p.id} onClick={() => setSelectedProject(p)}><div className="project-icon">⚙️</div><h2>{p.title}</h2><p>{p.description || "No description yet."}</p><div className="my-project-meta"><span>{p.engineering_domain || "Engineering"}</span><span>{formatStatus(p.status)}</span></div><div className="progress-track"><i style={{width:(p.progress || 0) + "%"}}/></div><strong>{p.progress || 0}% complete <ChevronRight size={14}/></strong></button>)}{!projects.length && <div className="panel my-project-empty"><FolderKanban size={25}/><h2>No projects yet</h2><p>Create your first engineering project to get started.</p><button className="primary-button" onClick={() => setShowNewProject(true)}>Create project</button></div>}</div></section> : <>
+          {pageLoading ? <WorkspaceLoading title={active} /> : selectedProject ? <ProjectWorkspace project={selectedProject} onBack={() => setSelectedProject(null)} /> : active === "Engineering Lab" ? <EngineeringLab projects={projects} userId={session.user.id} /> : ["AI Assistant", "Knowledge Base", "Project Planner"].includes(active) ? <DrinelIntelligence mode={active === "AI Assistant" ? "assistant" : active === "Knowledge Base" ? "knowledge" : "planner"} projects={projects} userId={session.user.id} /> : active === "My Projects" ? <section className="my-projects-page"><div className="hero"><div><p className="eyebrow"><FolderKanban size={14}/> YOUR WORKSPACE</p><h1>My Projects</h1><p>Open a project to continue building, testing and documenting it.</p></div><button className="primary-button" onClick={() => setShowNewProject(true)}><Plus size={16}/> New project</button></div><div className="my-projects-grid">{projects.map((p) => <button className="panel my-project-card" key={p.id} onClick={() => setSelectedProject(p)}><div className="project-icon">⚙️</div><h2>{p.title}</h2><p>{p.description || "No description yet."}</p><div className="my-project-meta"><span>{p.engineering_domain || "Engineering"}</span><span>{formatStatus(p.status)}</span></div><div className="progress-track"><i style={{width:(p.progress || 0) + "%"}}/></div><strong>{p.progress || 0}% complete <ChevronRight size={14}/></strong></button>)}{!projects.length && <div className="panel my-project-empty"><FolderKanban size={25}/><h2>No projects yet</h2><p>Create your first engineering project to get started.</p><button className="primary-button" onClick={() => setShowNewProject(true)}>Create project</button></div>}</div></section> : <>
             {error && <div className="error-banner">{error}</div>}
             <section className="hero"><div><p className="eyebrow"><Sparkles size={14}/> ENGINEERING WORKSPACE</p><h1>Good morning, {userMeta.full_name || userMeta.username || "Engineer"} <span>👋</span></h1><p>Everything you need to move an engineering idea from concept to build.</p></div><button className="primary-button" onClick={() => setShowNewProject(true)}><Plus size={18}/> New Project</button></section>
             <section className="stat-grid">
@@ -158,6 +171,10 @@ function App() {
       {showNewProject && <NewProjectModal onClose={() => setShowNewProject(false)} onCreate={createProject}/>}
     </div>
   );
+}
+
+function WorkspaceLoading({ title }) {
+  return <div className="workspace-loading" role="status" aria-live="polite"><div className="loading-visual"><div className="loading-ring"/><div className="loading-mark">D</div></div><p className="eyebrow">PREPARING YOUR WORKSPACE</p><h2>{title}</h2><p>Arranging your tools and loading the next view…</p><div className="loading-bars"><i/><i/><i/></div></div>;
 }
 
 function Avatar({ user, size = "regular" }) {
