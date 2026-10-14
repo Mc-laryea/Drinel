@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const apiKey = Deno.env.get("GEMINI_API_KEY");
-  const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
+  const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash";
 
   if (!supabaseUrl || !supabaseAnonKey) return json({ error: "Supabase function environment is incomplete." }, 500);
   if (!apiKey) return json({ error: "AI service is not configured. Set GEMINI_API_KEY as a Supabase Edge Function secret." }, 503);
