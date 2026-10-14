@@ -860,3 +860,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .lab-saved-calcs small { color:var(--muted); font-size:9px; }
 .lab-saved-calcs > div > strong { font-size:11px; }
 .lab-saved-calcs em { font-size:9px; font-style:normal; color:#ffca82; border:1px solid rgba(255,202,130,.3); background:rgba(255,202,130,.08); border-radius:20px; padding:4px 7px; }
+
+.lab-result-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; }
+@media (max-width: 520px) {
+  .lab-result-head { align-items:flex-start; flex-direction:column; }
+  .lab-result-actions { width:100%; justify-content:flex-start; }
+}
