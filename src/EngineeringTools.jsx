@@ -128,13 +128,28 @@ export default function EngineeringTools({ project, initialTab = "Design" }) {
   }
 
   const calc = useMemo(() => {
+    const requiredInputs = calcType === "netpower" ? [a, b, c] : [a, b];
+    if (requiredInputs.some((value) => String(value).trim() === "")) {
+      return { value: null, unit: "", formula: "Complete all required inputs.", steps: "Enter a value in every field used by this calculation." };
+    }
+
     const x = Number(a), y = Number(b), z = Number(c);
-    if (![x, y, z].every(Number.isFinite)) return { value: null, unit: "", formula: "Enter valid numbers." };
+    if (![x, y].every(Number.isFinite) || (calcType === "netpower" && !Number.isFinite(z))) {
+      return { value: null, unit: "", formula: "Enter valid numbers.", steps: "Use numeric values for all required inputs." };
+    }
+    if (calcType === "netpower" && (z < 0 || z > 100)) {
+      return { value: null, unit: "W", formula: "Efficiency must be between 0 and 100%.", steps: "Enter a realistic efficiency from 0% to 100%." };
+    }
+    if (calcType === "power" && (x < 0 || y < 0)) return { value: null, unit: "W", formula: "Voltage and current must be non-negative.", steps: "Check the entered voltage and current values." };
+    if (calcType === "ohms" && x < 0) return { value: null, unit: "A", formula: "Voltage must be non-negative.", steps: "Check the entered voltage value." };
+    if (calcType === "energy" && (x < 0 || y < 0)) return { value: null, unit: "Wh", formula: "Power and time must be non-negative.", steps: "Check the entered power and time values." };
+    if (calcType === "torque" && (x < 0 || y < 0)) return { value: null, unit: "N·m", formula: "Force and radius must be non-negative.", steps: "Enter non-negative force and radius magnitudes." };
+    if (calcType === "efficiency" && x < 0) return { value: null, unit: "%", formula: "Output power must be non-negative.", steps: "Check the entered output power." };
     if (calcType === "power") return { value: x * y, unit: "W", formula: "P = V × I", steps: "Known: V = " + x + " V, I = " + y + " A. Substitute: P = " + x + " × " + y + " = " + (x * y) + " W." };
-    if (calcType === "ohms") return y === 0 ? { value: null, unit: "A", formula: "I = V / R (resistance cannot be zero)", steps: "Resistance R must be non-zero." } : { value: x / y, unit: "A", formula: "I = V / R", steps: "Known: V = " + x + " V, R = " + y + " Ω. Substitute: I = " + x + " / " + y + " = " + (x / y) + " A." };
+    if (calcType === "ohms") return y <= 0 ? { value: null, unit: "A", formula: "I = V / R (resistance must be greater than zero)", steps: "Resistance R must be greater than zero." } : { value: x / y, unit: "A", formula: "I = V / R", steps: "Known: V = " + x + " V, R = " + y + " Ω. Substitute: I = " + x + " / " + y + " = " + (x / y) + " A." };
     if (calcType === "energy") return { value: x * y, unit: "Wh", formula: "E = P × t (hours)", steps: "Known: P = " + x + " W, t = " + y + " h. Substitute: E = " + x + " × " + y + " = " + (x * y) + " Wh. Assumes constant power." };
     if (calcType === "torque") return { value: x * y, unit: "N·m", formula: "τ = F × r (force perpendicular to radius)", steps: "Known: F = " + x + " N, r = " + y + " m. For perpendicular force: τ = " + x + " × " + y + " = " + (x * y) + " N·m. For angled force, use τ = rF sin(θ)." };
-    if (calcType === "efficiency") return y === 0 ? { value: null, unit: "%", formula: "η = Pout / Pin × 100 (input cannot be zero)", steps: "Input power Pin must be non-zero." } : { value: x / y * 100, unit: "%", formula: "η = Pout / Pin × 100", steps: "Known: Pout = " + x + " W, Pin = " + y + " W. Substitute: η = (" + x + " / " + y + ") × 100 = " + (x / y * 100) + "%. Check any result above 100%." };
+    if (calcType === "efficiency") return y <= 0 ? { value: null, unit: "%", formula: "η = Pout / Pin × 100 (input must be greater than zero)", steps: "Input power Pin must be greater than zero." } : { value: x / y * 100, unit: "%", formula: "η = Pout / Pin × 100", steps: "Known: Pout = " + x + " W, Pin = " + y + " W. Substitute: η = (" + x + " / " + y + ") × 100 = " + (x / y * 100) + "%. Check any result above 100%." };
     return { value: x * y * (z / 100), unit: "W", formula: "Pnet = V × I × efficiency fraction", steps: "Known: V = " + x + " V, I = " + y + " A, efficiency = " + z + "%. Pnet = " + x + " × " + y + " × (" + z + "/100) = " + (x * y * (z / 100)) + " W." };
   }, [a, b, c, calcType]);
 
