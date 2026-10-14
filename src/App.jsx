@@ -6,7 +6,7 @@ import {
   Activity, ArrowUpRight, Bot, Box, Calculator, CalendarClock, CheckCircle2, ChevronRight,
   CircleHelp, ClipboardList, Code2, FolderKanban, LayoutDashboard, Library,
   LineChart, MoreHorizontal, Package, Plus, Search, Settings2, ShieldCheck,
-  Sparkles, TestTube2, Wrench, X, LogOut, UserRound, Sun, Moon, ArrowLeft, CalendarDays
+  Sparkles, TestTube2, Wrench, X, LogOut, Sun, Moon, ArrowLeft
 } from "lucide-react";
 import { AreaChart, Area, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
@@ -207,7 +207,7 @@ function AuthScreen() {
         <label className="avatar-upload"><span className="avatar-preview">{avatarFile ? avatarFile.name : "Add a profile picture (optional)"}</span><input type="file" accept="image/*" onChange={(e)=>setAvatarFile(e.target.files?.[0] || null)}/></label>
         <div className="auth-fields">
           <label>Full name<input value={form.full_name} onChange={e=>update("full_name",e.target.value)} required placeholder="Your full name"/></label>
-          <label>Username<input value={form.username} onChange={e=>update("username",e.target.value.trim().replace(/\\s+/g,"").toLowerCase())} required minLength={3} maxLength={24} pattern="[a-zA-Z0-9_.-]+" placeholder="e.g. godwin_laryea"/></label>
+          <label>Username<input value={form.username} onChange={e=>update("username",e.target.value.trim().replace(/\s+/g,"").toLowerCase())} required minLength={3} maxLength={24} pattern="[a-zA-Z0-9_.-]+" placeholder="e.g. godwin_laryea"/></label>
           <label>Date of birth<input type="date" value={form.date_of_birth} onChange={e=>update("date_of_birth",e.target.value)} required max={new Date().toISOString().slice(0,10)}/></label>
           <label>Account type<select value={form.user_type} onChange={e=>update("user_type",e.target.value)}><option value="student">Student</option><option value="graduate">Graduate</option><option value="professional">Professional engineer</option><option value="hobbyist">Hobbyist / self-learner</option><option value="educator">Educator</option></select></label>
           <label>School / institution<input value={form.institution} onChange={e=>update("institution",e.target.value)} placeholder="University or institution"/></label>
