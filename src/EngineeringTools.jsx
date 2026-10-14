@@ -21,7 +21,7 @@ const starterSoftwareTools = [
 function isSoftwareProject(project) {
   const text = [project?.title, project?.description, project?.engineering_domain].filter(Boolean).join(" ").toLowerCase();
   if (/robot|rover|sensor|esp32|arduino|circuit|hardware|motor|actuator|battery|solar|charger|mechanical|gear|shaft|physical prototype|electronics/.test(text)) return false;
-  return /software|web app|website|mobile app|android app|ios app|desktop app|chatbot|frontend|backend|cloud|saas|dashboard|api|database|machine learning|ai model|software platform|application|digital platform|\\bapp\\b/.test(text);
+  return /software|web app|website|mobile app|android app|ios app|desktop app|chatbot|frontend|backend|cloud|saas|dashboard|api|database|machine learning|ai model|software platform|application|digital platform|\bapp\b/.test(text);
 }
 
 const starterCode = `// Drinel starter sketch — adapt pins and sensor logic to your actual hardware.
