@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
   const { data: authData, error: authError } = await supabase.auth.getUser(accessToken);
   if (authError || !authData.user) return json({ error: "Your session could not be verified. Sign in again." }, 401);
 
-  let body: { message?: unknown; history?: unknown; project?: unknown; profile?: unknown; workspace_memory?: unknown };
+  let body: { message?: unknown; history?: unknown; project?: unknown; profile?: unknown; workspace_memory?: unknown; mode?: unknown; attachments?: unknown };
   try { body = await req.json(); } catch { return json({ error: "Request body must be valid JSON." }, 400); }
 
   const message = typeof body.message === "string" ? body.message.trim() : "";
@@ -58,6 +58,15 @@ Deno.serve(async (req) => {
   const workspaceContext = typeof body.workspace_memory === "string"
     ? body.workspace_memory.slice(0, 7000)
     : "No saved project workspace data supplied.";
+  const requestMode = typeof body.mode === "string" ? body.mode : "standard";
+  const safeAttachments = Array.isArray(body.attachments) ? body.attachments.slice(0, 4).filter((item) => {
+    if (!item || typeof item !== "object") return false;
+    const file = item as { type?: unknown; data?: unknown; mime_type?: unknown };
+    return ["image", "document"].includes(String(file.type)) && typeof file.data === "string" && file.data.length <= 7_000_000 && typeof file.mime_type === "string" && (String(file.type) !== "document" || file.mime_type === "application/pdf") && (String(file.type) !== "image" || String(file.mime_type).startsWith("image/"));
+  }).map((item) => {
+    const file = item as { type: string; data: string; mime_type: string };
+    return { type: file.type, data: file.data, mime_type: file.mime_type };
+  }) : [];
 
   const systemPrompt = `You are Drinel, an agile engineering project assistant for students and practitioners. Turn a project idea into a feasible, budget-aware plan and adapt it when the user changes the requirements, available tools, location or budget.
 FIRST classify every project as SOFTWARE-ONLY, HARDWARE-ONLY, or HYBRID. SOFTWARE-ONLY means list only software tools, languages, frameworks, APIs, data services, test tools and hosting; never add physical materials or electronics. HARDWARE-ONLY means list only the physical parts, materials, tools and instruments required for the specified hardware outcome; do not pad the BOM with generic software stack items. HYBRID is allowed only when the requested outcome genuinely requires both and clearly separate the two lists.
@@ -77,13 +86,17 @@ When a project workspace memory is supplied, build on it instead of starting ove
       `User: ${message}`,
     ].join("\n\n");
 
+    const input = safeAttachments.length
+      ? [{ type: "text", text: conversation }, ...safeAttachments]
+      : conversation;
     const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
         model,
-        input: conversation,
+        input,
         system_instruction: systemPrompt,
+        ...(requestMode === "research" ? { tools: [{ type: "google_search" }] } : {}),
         store: false,
         generation_config: { thinking_level: "low" },
       }),
@@ -111,7 +124,15 @@ When a project workspace memory is supplied, build on it instead of starting ove
       const status = typeof payload?.status === "string" ? payload.status : "unknown";
       return json({ error: `Gemini returned no text answer (interaction status: ${status}). Please retry. ` }, 502);
     }
-    return json({ answer: answer.trim() });
+    const citations = Array.isArray(payload?.steps)
+      ? payload.steps.filter((step: { type?: unknown }) => step.type === "model_output")
+          .flatMap((step: { content?: unknown }) => Array.isArray(step.content) ? step.content : [])
+          .flatMap((part: { annotations?: unknown }) => Array.isArray(part.annotations) ? part.annotations : [])
+          .filter((annotation: { type?: unknown; url?: unknown }) => annotation.type === "url_citation" && typeof annotation.url === "string")
+          .map((annotation: { title?: unknown; url: string }) => ({ title: typeof annotation.title === "string" ? annotation.title : annotation.url, url: annotation.url }))
+          .filter((citation: { url: string }, index: number, list: { url: string }[]) => list.findIndex((item) => item.url === citation.url) === index)
+      : [];
+    return json({ answer: answer.trim(), citations });
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : "Could not contact the AI provider." }, 502);
   }
