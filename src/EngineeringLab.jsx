@@ -66,7 +66,7 @@ export default function EngineeringLab({ projects = [], userId }) {
   const selectedVersionData = versions.find(v => String(v.id) === selectedVersion) || null;
   const versionDiff = useMemo(() => {
     if (!selectedVersionData) return [];
-    const before = String(selectedVersionData.text || "").split("\\n");
+    const before = String(selectedVersionData.text || "").split("\n");
     const after = docText.split("\\n");
     const count = Math.max(before.length, after.length);
     const differences = [];
