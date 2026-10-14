@@ -111,7 +111,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
   }
 
   function downloadConversation() {
-    const content = messages.map((item) => (item.role === "user" ? "YOU" : "DRINEL AI") + "\\n" + item.content).join("\\n\\n--------------------\\n\\n");
+    const content = messages.map((item) => (item.role === "user" ? "YOU" : "DRINEL AI") + "\n" + item.content).join("\n\n--------------------\n\n");
     const url = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url; link.download = (project?.title || "drinel-general-chat").toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-conversation.txt";
@@ -120,7 +120,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
 
   async function readAttachment(file) {
     if (!file) { setAttachment(null); return; }
-    const allowed = /\\.(txt|md|csv|json)$/i.test(file.name);
+    const allowed = /\.(txt|md|csv|json)$/i.test(file.name);
     if (!allowed) { setNotice("For now, attach .txt, .md, .csv or .json files. PDF and image understanding will be added separately."); return; }
     if (file.size > 150000) { setNotice("Keep each text or data attachment under 150 KB for this first version."); return; }
     try {
@@ -171,7 +171,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
   async function sendPrompt(event) {
     event?.preventDefault();
     const typedText = prompt.trim();
-    const text = [typedText, attachment ? "\\n\\n[Attached file: " + attachment.name + "]\\n" + attachment.content : ""].filter(Boolean).join("");
+    const text = [typedText, attachment ? "\n\n[Attached file: " + attachment.name + "]\n" + attachment.content : ""].filter(Boolean).join("");
     if (!text || busy) return;
     const nextMessages = [...messages, { role: "user", content: text }];
     setMessages(nextMessages);
