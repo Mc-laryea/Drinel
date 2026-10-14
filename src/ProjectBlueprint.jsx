@@ -46,11 +46,13 @@ const domains = {
 
 function detectDomain(project) {
   const text = `${project?.engineering_domain || ""} ${project?.title || ""} ${project?.description || ""}`.toLowerCase();
+  if (/robot|rover|automation|motor|actuator|sensor|esp32|arduino|circuit|voltage|current|transformer|relay|battery|solar|charger|converter|mechanical|gear|shaft|frame|structure|machine|hardware|ev/.test(text)) {
+    if (/robot|rover|automation|motor|actuator/.test(text)) return domains.robotics;
+    if (/mechanical|gear|shaft|frame|structure|machine|drag/.test(text)) return domains.mechanical;
+    if (/power|energy|battery|solar|charger|converter|ev/.test(text)) return domains.power;
+    return domains.electrical;
+  }
   if (/software|web app|website|mobile app|android app|ios app|desktop app|saas|dashboard|api|database|machine learning|ai model|software platform|application/.test(text)) return domains.software;
-  if (/robot|rover|automation|motor|actuator/.test(text)) return domains.robotics;
-  if (/mechanical|gear|shaft|frame|structure|machine|drag/.test(text)) return domains.mechanical;
-  if (/power|energy|battery|solar|charger|converter|ev/.test(text)) return domains.power;
-  if (/electrical|circuit|voltage|current|transformer|relay/.test(text)) return domains.electrical;
   return domains.iot;
 }
 
