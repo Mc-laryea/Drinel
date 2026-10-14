@@ -67,7 +67,7 @@ export default function EngineeringLab({ projects = [], userId }) {
   const versionDiff = useMemo(() => {
     if (!selectedVersionData) return [];
     const before = String(selectedVersionData.text || "").split("\n");
-    const after = docText.split("\\n");
+    const after = docText.split("\n");
     const count = Math.max(before.length, after.length);
     const differences = [];
     for (let i = 0; i < count; i++) if ((before[i] || "") !== (after[i] || "")) differences.push({ line: i + 1, before: before[i] || "∅", after: after[i] || "∅" });
