@@ -866,3 +866,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .lab-result-head { align-items:flex-start; flex-direction:column; }
   .lab-result-actions { width:100%; justify-content:flex-start; }
 }
+
+.lab-loading-screen { min-height:360px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; text-align:center; }
+.lab-loading-screen strong { font-size:14px; }
+.lab-loading-screen > span { color:var(--muted); font-size:11px; }
+.lab-loading-screen .lab-progress-track { width:min(280px,80%); margin-top:10px; }
+.lab-loading-orbit { width:62px; height:62px; position:relative; display:grid; place-items:center; margin-bottom:9px; }
+.lab-loading-orbit::before { content:""; position:absolute; inset:0; border:2px solid rgba(100,117,255,.22); border-top-color:var(--primary); border-right-color:var(--cyan); border-radius:50%; animation:drinel-spin .9s linear infinite; }
+.lab-loading-orbit > div { width:39px; height:39px; display:grid; place-items:center; border-radius:13px; color:white; font-size:23px; font-weight:900; background:linear-gradient(145deg,#6876ff,#20cfc9); }
