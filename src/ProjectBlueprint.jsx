@@ -6,6 +6,12 @@ import {
 } from "lucide-react";
 
 const domains = {
+  software: {
+    label: "Software Engineering",
+    components: ["Code editor / IDE (e.g. VS Code)", "Required language runtime or SDK", "Version control repository (Git)", "Framework and project dependencies", "Database / API service only if the design requires it", "Automated test and debugging tools", "Deployment / hosting target if needed"],
+    calculations: ["Functional requirements and acceptance criteria", "Performance and response-time targets", "Storage, bandwidth or compute estimates where relevant"],
+    risks: ["Security and privacy", "Dependency and version compatibility", "Reliability, usability and maintainability"]
+  },
   iot: {
     label: "IoT / Embedded Systems",
     components: ["ESP32 or Arduino-compatible controller", "Sensor matched to the measured variable", "OLED/LCD or web dashboard", "5V/3.3V regulated power supply", "Enclosure and mounting hardware"],
@@ -40,6 +46,7 @@ const domains = {
 
 function detectDomain(project) {
   const text = `${project?.engineering_domain || ""} ${project?.title || ""} ${project?.description || ""}`.toLowerCase();
+  if (/software|web app|website|mobile app|android app|ios app|desktop app|saas|dashboard|api|database|machine learning|ai model|software platform|application/.test(text)) return domains.software;
   if (/robot|rover|automation|motor|actuator/.test(text)) return domains.robotics;
   if (/mechanical|gear|shaft|frame|structure|machine|drag/.test(text)) return domains.mechanical;
   if (/power|energy|battery|solar|charger|converter|ev/.test(text)) return domains.power;
@@ -60,6 +67,7 @@ function formatBudget(value) {
 
 function makeBlueprint(project) {
   const domain = detectDomain(project);
+  const isSoftware = domain === domains.software;
   const title = project?.title || "Untitled Engineering Project";
   const desc = project?.description || "Define the engineering problem and desired outcome.";
   const words = `${title} ${desc}`.toLowerCase();
@@ -70,16 +78,17 @@ function makeBlueprint(project) {
     title,
     desc,
     domain: domain.label,
+    isSoftware,
     difficulty,
     budget: project?.budget_ghs,
     duration,
-    problem: "Develop a measurable engineering solution for the stated problem, with defined inputs, outputs, constraints and validation criteria.",
-    aim: "Design, implement and experimentally validate a functional prototype that meets the project's core engineering requirements.",
+    problem: isSoftware ? "Develop a usable software solution with clear user needs, inputs, outputs, constraints and acceptance criteria." : "Develop a measurable hardware engineering solution for the stated problem, with defined inputs, outputs, constraints and validation criteria.",
+    aim: isSoftware ? "Design, implement, test and validate a maintainable software product against measurable requirements." : "Design, implement and experimentally validate a functional hardware prototype that meets the project's core engineering requirements.",
     objectives: [
       "Translate the problem into measurable technical requirements.",
-      "Select components/materials using availability, ratings and cost.",
-      "Develop the system architecture and engineering calculations.",
-      "Build and test the prototype against defined performance criteria.",
+      isSoftware ? "Select only the software tools, frameworks and services required by the design." : "Select only the physical components/materials required by the design, using ratings and cost.",
+      isSoftware ? "Design the software architecture, data model and interface." : "Develop the hardware architecture and engineering calculations.",
+      isSoftware ? "Implement automated tests and validate the software against acceptance criteria." : "Build and test the hardware prototype against defined performance criteria.",
       "Analyze results and document evidence for the final report and defense."
     ],
     components: domain.components,
@@ -89,7 +98,7 @@ function makeBlueprint(project) {
       "Requirements & literature review",
       "Feasibility + budget check",
       "System/design architecture",
-      "Component procurement & implementation",
+      isSoftware ? "Development environment, dependencies & implementation" : "Component procurement & hardware implementation",
       "Testing + data collection",
       "Analysis, report & defense preparation"
     ]
@@ -186,8 +195,8 @@ export default function ProjectBlueprint({ project, onBack }) {
         </section>
 
         <section className="panel blueprint-section">
-          <SectionTitle icon={Package} title="Initial Bill of Materials"/>
-          <p className="section-note">Starter component groups only. Confirm exact part numbers and prices for your design.</p>
+          <SectionTitle icon={Package} title={blueprint.isSoftware ? "Software Stack & Tools" : "Initial Hardware Bill of Materials"}/>
+          <p className="section-note">{blueprint.isSoftware ? "Software tools and services only. Choose free/local options first where they meet requirements; no physical components are listed." : "Physical components/materials only. Confirm exact part numbers, ratings, compatibility and prices for your design."}</p>
           <div className="blueprint-list">
             {blueprint.components.map((item) => (
               <div className="component-row" key={item}>
@@ -228,8 +237,8 @@ export default function ProjectBlueprint({ project, onBack }) {
         <section className="panel blueprint-section ai-blueprint">
           <div className="ai-orb"><Bot size={22}/></div>
           <p className="eyebrow">NEXT DRINEL ACTION</p>
-          <h2>Validate before you spend.</h2>
-          <p>Review whether the starter component groups are available, record your budget and identify sourcing work. This checklist does not verify live prices or certify the design.</p>
+          <h2>{blueprint.isSoftware ? "Validate before you deploy." : "Validate before you spend."}</h2>
+          <p>{blueprint.isSoftware ? "Review required software tools, licences, service limits and deployment availability. Prefer free/open-source options when suitable." : "Review physical component availability, record your budget and identify sourcing work. This checklist does not verify live prices or certify the design."}</p>
           <button className="primary-button" type="button" onClick={() => { setScanOpen((open) => !open); setScanResult(null); }}>
             <FlaskConical size={15}/> {scanOpen ? "Close Feasibility Scan" : "Run Feasibility Scan"} <ChevronRight size={14}/>
           </button>
@@ -238,7 +247,7 @@ export default function ProjectBlueprint({ project, onBack }) {
         {scanOpen && (
           <section className="panel blueprint-section feasibility-panel full-width">
             <SectionTitle icon={Gauge} title="Preliminary Feasibility Checklist"/>
-            <p className="section-note">Choose the closest status for each starter component group. This is a local checklist; it does not check suppliers, live market prices, or technical compatibility.</p>
+            <p className="section-note">Choose the closest status for each listed requirement. This is a local checklist; it does not verify live stock, current prices, software licence availability, or technical compatibility.</p>
             <div className="feasibility-summary">
               <div><span>Budget recorded</span><strong>{hasBudget ? formatBudget(blueprint.budget) : "No"}</strong></div>
               <div><span>Marked available</span><strong>{checkedCount} / {blueprint.components.length}</strong></div>
