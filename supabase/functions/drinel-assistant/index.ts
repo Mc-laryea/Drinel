@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
   const { data: authData, error: authError } = await supabase.auth.getUser(accessToken);
   if (authError || !authData.user) return json({ error: "Your session could not be verified. Sign in again." }, 401);
 
-  let body: { message?: unknown; history?: unknown; project?: unknown; profile?: unknown };
+  let body: { message?: unknown; history?: unknown; project?: unknown; profile?: unknown; workspace_memory?: unknown };
   try { body = await req.json(); } catch { return json({ error: "Request body must be valid JSON." }, 400); }
 
   const message = typeof body.message === "string" ? body.message.trim() : "";
@@ -55,6 +55,9 @@ Deno.serve(async (req) => {
   const profileContext = body.profile && typeof body.profile === "object"
     ? JSON.stringify(body.profile).slice(0, 1800)
     : "No profile location or study context supplied.";
+  const workspaceContext = typeof body.workspace_memory === "string"
+    ? body.workspace_memory.slice(0, 7000)
+    : "No saved project workspace data supplied.";
 
   const systemPrompt = `You are Drinel, an agile engineering project assistant for students and practitioners. Turn a project idea into a feasible, budget-aware plan and adapt it when the user changes the requirements, available tools, location or budget.
 FIRST classify every project as SOFTWARE-ONLY, HARDWARE-ONLY, or HYBRID. SOFTWARE-ONLY means list only software tools, languages, frameworks, APIs, data services, test tools and hosting; never add physical materials or electronics. HARDWARE-ONLY means list only the physical parts, materials, tools and instruments required for the specified hardware outcome; do not pad the BOM with generic software stack items. HYBRID is allowed only when the requested outcome genuinely requires both and clearly separate the two lists.
@@ -64,7 +67,9 @@ Use clear sections where helpful: project type, assumptions, recommended minimum
 Explain variables and units in equations and show intermediate steps. Distinguish measured values, estimates, and sourced facts. Never invent citations, supplier stock, prices, standards clauses, or test results. Ask focused questions only when missing information materially changes the recommendation; otherwise state assumptions and proceed.
 For safety-critical electrical, mechanical, chemical, medical, vehicle, or high-energy work, flag hazards and require qualified review and appropriate protective measures. Do not represent an estimate as certification or a simulation as experimental proof. Finish with practical next actions and acceptance criteria.
 Current project context (user-provided, not independently verified): ${projectContext}
-User profile context (user-provided; use only for tailoring local sourcing and study level, and do not repeat private details unnecessarily): ${profileContext}`;
+User profile context (user-provided; use only for tailoring local sourcing and study level, and do not repeat private details unnecessarily): ${profileContext}
+Saved project workspace memory (may include existing BOM items, calculations, notes, measurements and planner tasks; treat it as user-provided state, not independently verified facts): ${workspaceContext}
+When a project workspace memory is supplied, build on it instead of starting over. If the user asks to revise a BOM or plan, clearly identify proposed additions, removals and replacements with reasons and revised cost estimates where supportable. Do not claim that changes have been written into the workspace unless an actual save action has occurred.`;
 
   try {
     const conversation = [
