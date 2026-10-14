@@ -213,7 +213,9 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
       } catch {
         // Keep the safe generic detail if the response body is unavailable.
       }
-      setMessages((current) => [...current, { role: "assistant", content: "I couldn't get an AI answer for that request. Your question is still in the chat.\n\nYou can use the engineering checklist below while we troubleshoot: (1) measurable requirements, (2) constraints and budget, (3) possible architectures, (4) calculations and assumptions, (5) parts and ratings, (6) test plan and safety checks.\n\nTechnical detail: " + detail }]);
+      const failedMessages = [...nextMessages, { role: "assistant", content: "I couldn't get an AI answer for that request. Your question is still in the chat.\n\nYou can use the engineering checklist below while we troubleshoot: (1) measurable requirements, (2) constraints and budget, (3) possible architectures, (4) calculations and assumptions, (5) parts and ratings, (6) test plan and safety checks.\n\nTechnical detail: " + detail }];
+      setMessages(failedMessages);
+      await persistConversation(failedMessages);
       setNotice("AI request failed. The technical detail above should help identify the cause. No secret key is needed in the browser.");
     } finally { setBusy(false); }
   }
