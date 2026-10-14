@@ -82,6 +82,28 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
     return () => { alive = false; };
   }, [projectId, userId]);
 
+  async function loadProjectMemory(targetProjectId = projectId) {
+    if (!targetProjectId) return "No project workspace selected.";
+    const { data, error } = await supabase.from("project_workspace_data").select("workspace_data").eq("project_id", targetProjectId).maybeSingle();
+    if (error) return "Project workspace memory could not be loaded: " + error.message;
+    const saved = data?.workspace_data || {};
+    const memory = {
+      parts: saved.parts || [],
+      calculations: saved.calcType ? { type: saved.calcType, a: saved.a, b: saved.b, c: saved.c } : null,
+      design_notes: saved.fileNotes || "",
+      test_observations: saved.observations || "",
+      recent_measurements: typeof saved.measurements === "string" ? saved.measurements.slice(0, 1800) : "",
+      planner: saved.drinelPlanner || null,
+      completed_review_checks: {
+        design: saved.designChecks || [],
+        simulation: saved.simulationChecks || [],
+        hardware: saved.hardwareChecks || [],
+        evidence: saved.evidenceChecks || []
+      }
+    };
+    return JSON.stringify(memory).slice(0, 7000);
+  }
+
   async function persistConversation(nextMessages, targetProjectId = projectId) {
     const safeMessages = nextMessages.slice(-40);
     const storageKey = "drinel-chat-" + userId + "-" + (targetProjectId || "general");
@@ -184,9 +206,11 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
       const { data: authData } = await supabase.auth.getUser();
       const meta = authData?.user?.user_metadata || {};
       const profile = { user_type: meta.user_type, institution: meta.institution, programme: meta.programme, location: meta.location };
+      const workspace_memory = await loadProjectMemory();
       const { data, error } = await supabase.functions.invoke("drinel-assistant", {
         body: {
           profile,
+          workspace_memory,
           message: (learningMode ? "LEARNING MODE: Teach step by step at the user's level, explain concepts and units, ask short comprehension questions, and do not skip the reasoning.\n\n" : "") + text,
           history: nextMessages.slice(0, -1).slice(-10),
           project: project ? { title: project.title, description: project.description, engineering_domain: project.engineering_domain, project_type: project.project_type, budget_ghs: project.budget_ghs, status: project.status } : null,
@@ -235,9 +259,11 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
       const { data: authData } = await supabase.auth.getUser();
       const meta = authData?.user?.user_metadata || {};
       const profile = { user_type: meta.user_type, institution: meta.institution, programme: meta.programme, location: meta.location };
+      const workspace_memory = await loadProjectMemory();
       const { data, error } = await supabase.functions.invoke("drinel-assistant", {
         body: {
           profile,
+          workspace_memory,
           message: request,
           history: [],
           project: project ? {
