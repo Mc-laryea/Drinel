@@ -851,3 +851,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .chat-composer textarea { transition:border-color .18s ease,box-shadow .18s ease; }
 .chat-composer textarea:focus { outline:none; border-color:rgba(100,117,255,.75); box-shadow:0 0 0 3px rgba(100,117,255,.12); }
 .chat-tool-button { transition:background .18s ease,border-color .18s ease,color .18s ease; }
+
+.lab-saved-calcs { display:grid; gap:8px; padding-top:13px; border-top:1px solid var(--border); }
+.lab-saved-calcs > strong { font-size:12px; }
+.lab-saved-calcs > div { display:flex; align-items:center; flex-wrap:wrap; gap:9px; padding:10px; border:1px solid var(--border); border-radius:10px; background:var(--panel-2); }
+.lab-saved-calcs > div > div { display:grid; gap:3px; flex:1; min-width:130px; }
+.lab-saved-calcs > div > div > span { font-size:11px; }
+.lab-saved-calcs small { color:var(--muted); font-size:9px; }
+.lab-saved-calcs > div > strong { font-size:11px; }
+.lab-saved-calcs em { font-size:9px; font-style:normal; color:#ffca82; border:1px solid rgba(255,202,130,.3); background:rgba(255,202,130,.08); border-radius:20px; padding:4px 7px; }
