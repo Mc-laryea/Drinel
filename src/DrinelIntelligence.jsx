@@ -32,7 +32,7 @@ const DEFAULT_STEPS = [
   { title: "Prepare report, presentation and defense notes", stage: "Report", days: 4, done: false },
 ];
 
-export default function DrinelIntelligence({ mode = "assistant", projects = [], userId }) {
+export default function DrinelIntelligence({ mode = "assistant", projects = [], userId, speechVoice = "", speechRate = 1 }) {
   const [section, setSection] = useState(mode);
   const [projectId, setProjectId] = useState(projects[0]?.id || "");
   const [query, setQuery] = useState("");
@@ -49,7 +49,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
   const [targetDate, setTargetDate] = useState("");
   const [budget, setBudget] = useState("");
   const [domain, setDomain] = useState("");
-  const [loadedPlan, setLoadedPlan] = useState(false);
+  const [loadedPlan, setLoadedPlan] = useState(false);\n  const [speakingIndex, setSpeakingIndex] = useState(null);
   const project = projects.find((p) => p.id === projectId) || null;
 
   useEffect(() => { setSection(mode); }, [mode]);
@@ -125,7 +125,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
     }
   }
 
-  function clearConversation() {
+  function speakAnswer(text, index) {\n    if (!("speechSynthesis" in window)) { setNotice("Speech playback is not supported in this browser."); return; }\n    if (speakingIndex === index) { window.speechSynthesis.cancel(); setSpeakingIndex(null); return; }\n    window.speechSynthesis.cancel();\n    const clean = String(text || "").replace(/```[\\s\\S]*?```/g, " Code block omitted from speech. ").replace(/`([^`]+)`/g, "$1").replace(/!\\[([^\\]]*)\\]\\([^)]*\\)/g, "$1").replace(/\\[([^\\]]+)\\]\\(([^)]+)\\)/g, "$1").replace(/^\\s{0,3}#{1,6}\\s+/gm, "").replace(/^\\s*[-*+]\\s+/gm, "").replace(/^\\s*\\d+[.)]\\s+/gm, "").replace(/[>#*_~|]/g, "").replace(/\\$\\$([\\s\\S]*?)\\$\\$/g, "$1").replace(/\\$([^$]+)\\$/g, "$1").replace(/\\n{3,}/g, "\\n\\n").trim();\n    const utterance = new SpeechSynthesisUtterance(clean);\n    const voices = window.speechSynthesis.getVoices();\n    const chosen = voices.find((voice) => voice.voiceURI === speechVoice) || voices.find((voice) => voice.name === speechVoice);\n    if (chosen) { utterance.voice = chosen; utterance.lang = chosen.lang; }\n    utterance.rate = Number(speechRate) || 1;\n    utterance.onend = () => setSpeakingIndex(null);\n    utterance.onerror = () => setSpeakingIndex(null);\n    setSpeakingIndex(index);\n    window.speechSynthesis.speak(utterance);\n  }\n\n  function clearConversation() {
     const welcome = [{ role: "assistant", content: "New conversation. I have the selected project's saved details, but please tell me any new constraints or decisions that should guide this session." }];
     setMessages(welcome);
     persistConversation(welcome);
@@ -334,7 +334,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
     {section === "assistant" && <div className="intel-assistant-grid">
       <section className="panel intel-chat">
         <div className="intel-panel-head"><div className="intel-icon"><Bot size={19}/></div><div><strong>Drinel AI</strong><span>{project ? "Project memory: " + project.title : "General engineering support"}</span></div><div className="chat-header-actions"><button className={learningMode ? "chat-tool-button active" : "chat-tool-button"} onClick={() => setLearningMode((value) => !value)} title="Toggle step-by-step learning mode"><Lightbulb size={14}/>{learningMode ? "Learning on" : "Learn"}</button><button className="chat-tool-button" onClick={downloadConversation} title="Export conversation"><Download size={14}/></button><button className="chat-tool-button" onClick={clearConversation} title="Clear conversation"><Trash2 size={14}/></button></div></div>
-        <div className="chat-messages">{!chatLoaded && <div className="intel-note">Loading saved project conversation…</div>}{messages.map((item, index) => <div className={"chat-message " + item.role} key={index}><div className="chat-avatar">{item.role === "assistant" ? <Bot size={15}/> : "You"}</div><div className="chat-bubble">{item.content}</div></div>)}{busy && <div className="chat-message assistant"><div className="chat-avatar"><Bot size={15}/></div><div className="chat-bubble"><LoaderCircle className="spin" size={16}/> Thinking…</div></div>}</div>
+        <div className="chat-messages">{!chatLoaded && <div className="intel-note">Loading saved project conversation…</div>}{messages.map((item, index) => <div className={"chat-message " + item.role} key={index}><div className="chat-avatar">{item.role === "assistant" ? <Bot size={15}/> : "You"}</div><div className="chat-message-body"><div className="chat-bubble">{item.role === "assistant" ? <FormattedAnswer content={item.content}/> : item.content}</div>{item.role === "assistant" && <div className="answer-actions"><button type="button" className="answer-speak-button" onClick={() => speakAnswer(item.content, index)} aria-label={speakingIndex === index ? "Stop reading answer" : "Read answer aloud"}>{speakingIndex === index ? "■ Stop reading" : "▶ Read aloud"}</button></div>}</div></div>)}{busy && <div className="chat-message assistant"><div className="chat-avatar"><Bot size={15}/></div><div className="chat-bubble"><LoaderCircle className="spin" size={16}/> Thinking…</div></div>}</div>
         <form className="chat-composer" onSubmit={sendPrompt}><textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={learningMode ? "Ask to learn a concept step by step…" : "Ask about your design, code, calculations, budget or data…"} rows={3}/><div className="chat-composer-actions"><label className="chat-tool-button attach-button"><Paperclip size={15}/> Attach text/data<input type="file" accept=".txt,.md,.csv,.json,text/plain,text/csv,application/json" onChange={(e) => readAttachment(e.target.files?.[0])}/></label>{attachment && <span className="attachment-chip">{attachment.name}<button type="button" onClick={() => setAttachment(null)} aria-label="Remove attachment"><X size={12}/></button></span>}<button className="primary-button" disabled={busy || !chatLoaded || (!prompt.trim() && !attachment)}><Send size={16}/> Send</button></div></form>
         <p className="intel-disclaimer"><ShieldAlert size={14}/> Treat generated answers as starting points. Verify sources, equations, component ratings and safety before implementation.</p>
       </section>
