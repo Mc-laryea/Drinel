@@ -1328,3 +1328,79 @@ input:focus, textarea:focus, select:focus {
     min-height: min-content;
   }
 }
+
+
+/* Settings help panel */
+.profile-help-panel { margin: 4px 0 10px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); color: var(--text); }
+.profile-help-panel strong { display:block; margin-bottom:7px; color:var(--text); font-size:12px; }
+.profile-help-panel p { margin:7px 0 0; color:var(--muted); font-size:11px; line-height:1.6; }
+
+/* Light theme contrast pass: override hard-coded dark-theme text colors on light surfaces. */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="light"] .app-shell,
+:root[data-theme="light"] .main,
+:root[data-theme="light"] .content { color: #18243a; }
+:root[data-theme="light"] .hero h1,
+:root[data-theme="light"] .panel h2,
+:root[data-theme="light"] .panel h3,
+:root[data-theme="light"] .stat-card strong,
+:root[data-theme="light"] .project-title h1,
+:root[data-theme="light"] .project-meta strong,
+:root[data-theme="light"] .project-status strong,
+:root[data-theme="light"] .workflow-step strong,
+:root[data-theme="light"] .banner-copy strong,
+:root[data-theme="light"] .profile-settings strong,
+:root[data-theme="light"] .profile-help-panel strong,
+:root[data-theme="light"] .profile-menu-item,
+:root[data-theme="light"] .user-row strong,
+:root[data-theme="light"] .project-summary,
+:root[data-theme="light"] .metric strong { color: #18243a; }
+:root[data-theme="light"] .hero p:not(.eyebrow),
+:root[data-theme="light"] .stat-card span,
+:root[data-theme="light"] .stat-card small,
+:root[data-theme="light"] .project-meta span,
+:root[data-theme="light"] .project-status span,
+:root[data-theme="light"] .workflow-step span,
+:root[data-theme="light"] .banner-copy span,
+:root[data-theme="light"] .profile-settings label,
+:root[data-theme="light"] .profile-settings small,
+:root[data-theme="light"] .profile-help-panel p,
+:root[data-theme="light"] .back-button,
+:root[data-theme="light"] .project-title p,
+:root[data-theme="light"] .metric span { color: #53627a; }
+:root[data-theme="light"] .sidebar { background:#ffffff; }
+:root[data-theme="light"] .nav-item { color:#53627a; }
+:root[data-theme="light"] .nav-item:hover { color:#18243a; background:#edf2fa; }
+:root[data-theme="light"] .nav-item.active { color:#ffffff; }
+:root[data-theme="light"] .upgrade-card { background:#f5f7fc; border-color:#dce4f0; color:#53627a; }
+:root[data-theme="light"] .upgrade-card strong { color:#18243a; }
+:root[data-theme="light"] .panel,
+:root[data-theme="light"] .stat-card,
+:root[data-theme="light"] .metric,
+:root[data-theme="light"] .workflow-step,
+:root[data-theme="light"] .info,
+:root[data-theme="light"] .workspace-banner,
+:root[data-theme="light"] .ai-card,
+:root[data-theme="light"] .project-summary,
+:root[data-theme="light"] .quick-actions { background:#ffffff; border-color:#dce4f0; }
+:root[data-theme="light"] .project-row-button:hover { background:#f1f5fb; }
+:root[data-theme="light"] .project-row { border-color:#e4eaf3; }
+:root[data-theme="light"] .project-icon,
+:root[data-theme="light"] .step-icon,
+:root[data-theme="light"] .stat-icon,
+:root[data-theme="light"] .banner-icon { background:#edf2ff; }
+:root[data-theme="light"] .ai-card h2,
+:root[data-theme="light"] .ai-card .eyebrow { color:#18243a; }
+:root[data-theme="light"] .ai-card > p:not(.eyebrow) { color:#53627a; }
+:root[data-theme="light"] .quick-actions button { background:#f5f7fc; color:#34435b; border-color:#dce4f0; }
+:root[data-theme="light"] .profile-menu { background:#fff; color:#18243a; border-color:#dce4f0; }
+:root[data-theme="light"] .profile-menu-head strong { color:#18243a; }
+:root[data-theme="light"] .profile-menu-head span,
+:root[data-theme="light"] .profile-menu-head small { color:#63718a; }
+:root[data-theme="light"] .profile-settings { background:#f8faff; }
+:root[data-theme="light"] .profile-settings select { background:#fff; color:#18243a; border-color:#dce4f0; }
+:root[data-theme="light"] .profile-menu-item:hover { background:#f1f5fb; }
+:root[data-theme="light"] .workspace-banner { background:#f8faff; }
+:root[data-theme="light"] .project-tabs button { color:#53627a; }
+:root[data-theme="light"] .project-tabs button:hover,
+:root[data-theme="light"] .project-tabs button.selected { color:#3448c5; }
