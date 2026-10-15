@@ -155,10 +155,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
     if (!("speechSynthesis" in window)) { setNotice("Speech playback is not supported in this browser."); return; }
     if (speakingIndex === index) { window.speechSynthesis.cancel(); setSpeakingIndex(null); return; }
     window.speechSynthesis.cancel();
-    const clean = String(text || "").replace(/```[\s\S]*?```/g, " Code block omitted from speech. ").replace(/`([^`]+)`/g, "$1").replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1").replace(/^\s{0,3}#{1,6}\s+/gm, "").replace(/^\s*[-*+]\s+/gm, "").replace(/^\s*\d+[.)]\s+/gm, "").replace(/[>#*_~|]/g, "").replace(/\$\$([\s\S]*?)\$\$/g, "$1").replace(/\$([^$]+)\$/g, "$1").replace(/\
-{3,}/g, "\
-\
-").trim();
+    const clean = String(text || "").replace(/```[\s\S]*?```/g, " Code block omitted from speech. ").replace(/`([^`]+)`/g, "$1").replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1").replace(/^\s{0,3}#{1,6}\s+/gm, "").replace(/^\s*[-*+]\s+/gm, "").replace(/^\s*\d+[.)]\s+/gm, "").replace(/[>#*_~|]/g, "").replace(/\$\$([\s\S]*?)\$\$/g, "$1").replace(/\$([^$]+)\$/g, "$1").replace(/\n{3,}/g, "\n\n").trim();
     const utterance = new SpeechSynthesisUtterance(clean);
     const voices = window.speechSynthesis.getVoices();
     const chosen = voices.find((voice) => voice.voiceURI === speechVoice) || voices.find((voice) => voice.name === speechVoice);
