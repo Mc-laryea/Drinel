@@ -1154,3 +1154,78 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) {
   .auth-redesign *, .auth-redesign *::before, .auth-redesign *::after { transition:none !important; }
 }
+
+
+/* Drinel motion system: subtle, consistent transitions throughout the app */
+:root {
+  --motion-fast: 160ms;
+  --motion-standard: 240ms;
+  --motion-slow: 380ms;
+  --motion-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+@keyframes drinel-enter {
+  from { opacity: 0; transform: translateY(10px) scale(.992); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes drinel-soft-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Smooth movement for common controls and interactive surfaces */
+button, a, input, textarea, select, summary,
+.nav-item, .project-card, .stat-card, .tool-card, .feature-card,
+.panel, .card, .modal, .dropdown, .tab, [role="tab"], [role="button"] {
+  transition:
+    color var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-standard) var(--motion-ease),
+    transform var(--motion-standard) var(--motion-ease),
+    opacity var(--motion-standard) var(--motion-ease);
+}
+
+button:hover:not(:disabled), [role="button"]:hover,
+.project-card:hover, .stat-card:hover, .tool-card:hover, .feature-card:hover {
+  transform: translateY(-2px);
+}
+button:active:not(:disabled), [role="button"]:active {
+  transform: translateY(0) scale(.985);
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: .65;
+}
+
+/* Gentle entrance for primary application regions and overlays */
+.app-shell, .auth-screen, .auth-panel, .auth-showcase,
+.main-content, .main-panel, .page-content, .workspace-content {
+  animation: drinel-enter var(--motion-slow) var(--motion-ease) both;
+}
+.modal, [role="dialog"], .dropdown, .popover, .toast, .notification {
+  animation: drinel-soft-in var(--motion-standard) var(--motion-ease) both;
+}
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(109, 118, 255, .16);
+}
+.nav-item, .auth-mode-switch button {
+  will-change: transform;
+}
+.auth-orbit {
+  animation: drinel-float 7s ease-in-out infinite;
+}
+@keyframes drinel-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
