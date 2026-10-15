@@ -1579,3 +1579,74 @@ button:active:not(:disabled), [role="button"]:active { transform:none; }
 .primary-button, .nav-item.active { background-image:none; }
 @media (min-width:761px) { .mobile-menu-trigger { display:none; } .current-page-title { font-size:19px; } }
 @media (max-width:760px) { .topbar { min-height:58px; padding:0 12px; } .topbar-leading { gap:7px; flex:1; } .current-page-title { font-size:16px; } .top-actions { margin-left:auto; } }
+
+
+/* Drinel product-design pass: quieter, more practical engineering workspace */
+:root {
+  --primary:#4658c8;
+  --cyan:#0f8b86;
+}
+.app-shell { background:var(--bg); }
+.sidebar { background:var(--panel); }
+.brand-mark { background:#4658c8; box-shadow:none; border-radius:9px; }
+.nav-item.active { background:#4658c8; box-shadow:none; }
+.nav-item { border-radius:7px; }
+.upgrade-card { background:var(--panel-2); border-color:var(--border); border-radius:9px; }
+.upgrade-card button { background:#4658c8; border-color:#4658c8; border-radius:7px; }
+.primary-button,.secondary-button { background:#4658c8; border-radius:7px; box-shadow:none; }
+.secondary-button { background:var(--panel-2); color:var(--text); border:1px solid var(--border); }
+.stat-card,.panel,.metric,.workspace-banner,.workflow-step,.info,.quick-actions button,
+.my-project-card,.knowledge-card,.tool-panel,.lab-workspace,.lab-nav,.intel-chat,.intel-side,
+.knowledge-panel,.planner-main,.planner-summary,.blueprint-section {
+  border-radius:9px;
+  box-shadow:none;
+  background-image:none;
+}
+.stat-card { background:var(--panel); }
+.panel { background:var(--panel); }
+.stat-icon,.project-icon,.step-icon,.banner-icon,.project-title-icon,.ai-orb {
+  border-radius:8px;
+  box-shadow:none;
+}
+.ai-card,.ai-project-card,.ai-blueprint { background:var(--panel-2); border-color:var(--border); }
+.ai-orb { background:#e9edfb; color:#4658c8; }
+.workspace-banner { background:var(--panel-2); }
+.project-live { border-radius:6px; box-shadow:none; }
+.timeline-icon.current { box-shadow:none; }
+.readiness-bar i,.progress-track i { background:#4658c8; }
+.project-live i { box-shadow:none; }
+.eyebrow { letter-spacing:.08em; font-weight:700; }
+.hero h1 { letter-spacing:-.025em; }
+.panel-heading h2 { font-size:14px; font-weight:650; }
+.stat-card span,.stat-card small,.project-meta span,.project-status span,
+.workflow-step span,.banner-copy span { font-size:11px; }
+.stat-card strong { font-size:23px; }
+.project-meta strong { font-size:12px; }
+.workflow-step { min-height:64px; }
+.workflow-step strong { font-size:11px; }
+.workflow-step span { font-size:10px; line-height:1.4; }
+.ai-card > p:not(.eyebrow),.ai-project-card > p:not(.eyebrow) { font-size:12px; }
+.quick-actions button { font-size:12px; }
+.info span { font-size:10px; }
+.info strong { font-size:11px; }
+.metric span { font-size:11px; }
+.metric strong { font-size:21px; }
+.project-summary > p { font-size:13px; }
+.activity-row span { font-size:12px; }
+.activity-row small { font-size:10px; }
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible {
+  outline:2px solid #5267ce;
+  outline-offset:2px;
+  box-shadow:none;
+}
+button:hover:not(:disabled),[role="button"]:hover,.project-card:hover,.stat-card:hover,
+.tool-card:hover,.feature-card:hover { transform:none; }
+@media (max-width:760px) {
+  .app-shell > .sidebar { background:var(--panel); }
+  .content { padding:20px 16px; }
+  .hero { margin-bottom:20px; }
+  .stat-grid { gap:10px; }
+  .stat-card { padding:13px; }
+  .panel { min-width:0; }
+  .workspace-banner { padding:14px; }
+}
