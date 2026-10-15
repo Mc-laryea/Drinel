@@ -175,10 +175,12 @@ function App() {
 
       <main className="main">
         <header className="topbar">
-          <button type="button" className="breadcrumbs" aria-label={selectedProject ? "Back to My Projects" : "Back to Dashboard"} disabled={!selectedProject && active === "Dashboard"} onClick={() => selectedProject ? navigateTo("My Projects") : navigateTo("Dashboard")}><span>Workspace</span><ChevronRight size={14}/><strong>{t(active)}</strong></button>
-          <div className="top-actions">
+          <div className="topbar-leading">
             <button className="icon-button mobile-menu-trigger" title="Open navigation" aria-label="Open navigation" onClick={() => setMobileNavOpen(true)}><Menu size={19}/></button>
             {(selectedProject || active !== "Dashboard") && <button className="icon-button back-arrow-top" title="Go back" aria-label="Go back" onClick={() => selectedProject ? navigateTo("My Projects") : navigateTo("Dashboard")}><ArrowLeft size={18}/></button>}
+            <h1 className="current-page-title">{selectedProject?.title || t(active)}</h1>
+          </div>
+          <div className="top-actions">
             <button className="profile-top-trigger" onClick={() => setProfileOpen((open) => !open)} aria-label="Open profile menu"><Avatar user={session.user} size="small"/></button>
           </div>
         </header>
