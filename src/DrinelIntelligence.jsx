@@ -74,7 +74,8 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
   const [targetDate, setTargetDate] = useState("");
   const [budget, setBudget] = useState("");
   const [domain, setDomain] = useState("");
-  const [loadedPlan, setLoadedPlan] = useState(false);\n  const [speakingIndex, setSpeakingIndex] = useState(null);
+  const [loadedPlan, setLoadedPlan] = useState(false);
+  const [speakingIndex, setSpeakingIndex] = useState(null);
   const project = projects.find((p) => p.id === projectId) || null;
 
   useEffect(() => { setSection(mode); }, [mode]);
