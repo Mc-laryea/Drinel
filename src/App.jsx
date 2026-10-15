@@ -137,6 +137,7 @@ function App() {
       engineering_domain: form.domain || null,
       project_type: form.type || "student",
       budget_ghs: form.budget === "" || form.budget == null ? null : Number(form.budget),
+      budget_currency: form.currency || "GHS",
       status: "idea",
       progress: 0,
     }).select().single();
@@ -359,6 +360,16 @@ function NewProjectModal({ onClose, onCreate }) {
   const [description, setDescription] = useState("");
   const [domain, setDomain] = useState("");
   const [budget, setBudget] = useState("");
+  const [currency, setCurrency] = useState(() => {
+    const country = (JSON.parse(localStorage.getItem("drinel-profile") || "{}").country || "Ghana");
+    const countryCurrency = { Ghana:"GHS", "United States":"USD", "United Kingdom":"GBP", Nigeria:"NGN", Kenya:"KES", India:"INR", Canada:"CAD", Australia:"AUD", "South Africa":"ZAR", Eurozone:"EUR" };
+    return countryCurrency[country] || "GHS";
+  });
+  const currencyCodes = (() => {
+    const fallback = ["GHS","USD","EUR","GBP","NGN","KES","ZAR","CAD","AUD","INR","JPY","CNY","CHF","AED","BRL","EGP","XOF","XAF"];
+    try { return [...new Set([...(Intl.supportedValuesOf ? Intl.supportedValuesOf("currency") : fallback), ...fallback])].sort(); } catch { return fallback; }
+  })();
+  const currencyNames = (() => { try { return new Intl.DisplayNames(["en"], { type: "currency" }); } catch { return null; } })();
   const [type, setType] = useState("student");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -367,7 +378,7 @@ function NewProjectModal({ onClose, onCreate }) {
     e.preventDefault();
     if (!title.trim() || !description.trim()) return;
     if (budget !== "" && (!Number.isFinite(Number(budget)) || Number(budget) < 0)) {
-      setError("Enter a valid non-negative budget in Ghana cedis.");
+      setError("Enter a valid non-negative budget in the selected currency.");
       return;
     }
 
@@ -380,6 +391,7 @@ function NewProjectModal({ onClose, onCreate }) {
         domain,
         type,
         budget: budget === "" ? null : Number(budget),
+        currency,
       });
     } catch (err) {
       setError(err.message || "The project could not be created.");
@@ -400,19 +412,19 @@ function NewProjectModal({ onClose, onCreate }) {
         <p className="modal-copy">Start with the problem or outcome. Your project will become a persistent engineering workspace.</p>
         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Project title" required />
         <input value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="Engineering domain (e.g. IoT, Mechanical, Power)" />
-        <label className="budget-field">
-          <span>Maximum project budget (GHS, optional)</span>
-          <input
-            type="number"
-            min="0"
-            step="0.01"
-            inputMode="decimal"
-            value={budget}
-            onChange={(e) => setBudget(e.target.value)}
-            placeholder="e.g. 1500.00"
-          />
-          <small>Use your available budget. Drinel will not assume component prices have been verified.</small>
-        </label>
+        <div className="budget-currency-grid">
+          <label className="budget-field">
+            <span>Budget currency</span>
+            <select value={currency} onChange={(e) => setCurrency(e.target.value)}>
+              {currencyCodes.map((code) => <option key={code} value={code}>{code} — {currencyNames?.of(code) || code}</option>)}
+            </select>
+          </label>
+          <label className="budget-field">
+            <span>Maximum project budget (optional)</span>
+            <input type="number" min="0" step="0.01" inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="Enter amount" />
+          </label>
+        </div>
+        <p className="budget-currency-note">Budget amounts and estimates will use the currency you select. Drinel will not assume prices or exchange rates have been verified.</p>
         <select value={type} onChange={(e) => setType(e.target.value)}>
           <option value="student">Student project</option>
           <option value="prototype">Prototype</option>
