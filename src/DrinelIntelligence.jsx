@@ -42,16 +42,30 @@ function FormattedAnswer({ content }) {
   const lines = String(content || "").split("\n");
   const blocks = [];
   let list = [];
-  const flush = (key) => { if (list.length) { blocks.push(<ul key={"list" + key}>{list.map((item, i) => <li key={i}>{inline(item, "li" + i)}</li>)}</ul>); list = []; } };
+  let listType = "ul";
+  const flush = (key) => {
+    if (!list.length) return;
+    const ListTag = listType;
+    blocks.push(<ListTag key={"list" + key}>{list.map((item, i) => <li key={i}>{inline(item, "li" + i)}</li>)}</ListTag>);
+    list = [];
+    listType = "ul";
+  };
   lines.forEach((line, index) => {
     const trimmed = line.trim();
-    const heading = trimmed.match(/^#{1,3}\s+(.+)$/);
+    if (!trimmed || /^[-*_]{3,}$/.test(trimmed)) { flush(index); return; }
+    if (/^\x60\x60\x60/.test(trimmed)) { flush(index); return; }
+    const heading = trimmed.match(/^#{1,6}\s+(.+)$/);
     const bullet = trimmed.match(/^(?:[-*+]\s+|\d+[.)]\s+)(.+)$/);
-    if (bullet) { list.push(bullet[1]); return; }
+    if (bullet) {
+      const nextType = /^\d+[.)]\s+/.test(trimmed) ? "ol" : "ul";
+      if (list.length && listType !== nextType) flush(index);
+      listType = nextType;
+      list.push(bullet[1]);
+      return;
+    }
     flush(index);
-    if (!trimmed) return;
     if (heading) blocks.push(<h3 key={index}>{inline(heading[1], "h" + index)}</h3>);
-    else if (!/^\x60\x60\x60/.test(trimmed)) blocks.push(<p key={index}>{inline(trimmed.replace(/^>\s?/, ""), "p" + index)}</p>);
+    else blocks.push(<p key={index}>{inline(trimmed.replace(/^>\s?/, ""), "p" + index)}</p>);
   });
   flush("end");
   return <div className="formatted-answer">{blocks}</div>;
