@@ -34,40 +34,76 @@ const DEFAULT_STEPS = [
 
 
 function FormattedAnswer({ content }) {
-  const inline = (text, prefix) => text.split(/(\*\*.*?\*\*|`[^`]+`|\*[^*]+\*)/g).map((part, i) =>
-    part.startsWith("**") && part.endsWith("**") ? <strong key={prefix + i}>{part.slice(2, -2)}</strong> :
-    part.startsWith("`") && part.endsWith("`") ? <code key={prefix + i}>{part.slice(1, -1)}</code> :
-    part.startsWith("*") && part.endsWith("*") ? <em key={prefix + i}>{part.slice(1, -1)}</em> : part
-  );
+  const inline = (text, prefix) => {
+    const tokens = String(text).split(/(\[[^\]]+\]\(https?:\/\/[^)\s]+\)|https?:\/\/[^\s<]+|\*\*.*?\*\*|\x60[^\x60]+\x60|\*[^*]+\*)/g);
+    return tokens.map((part, i) => {
+      const key = prefix + i;
+      const markdownLink = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
+      if (markdownLink) return <a key={key} href={markdownLink[2]} target="_blank" rel="noopener noreferrer">{markdownLink[1]}</a>;
+      if (/^https?:\/\//i.test(part)) {
+        const url = part.replace(/[.,;!?]+$/, "");
+        const trailing = part.slice(url.length);
+        return <span key={key}><a href={url} target="_blank" rel="noopener noreferrer">{url}</a>{trailing}</span>;
+      }
+      if (part.startsWith("**") && part.endsWith("**")) return <strong key={key}>{part.slice(2, -2)}</strong>;
+      if (part.startsWith("\x60") && part.endsWith("\x60")) return <code key={key}>{part.slice(1, -1)}</code>;
+      if (part.startsWith("*") && part.endsWith("*")) return <em key={key}>{part.slice(1, -1)}</em>;
+      return part;
+    });
+  };
   const lines = String(content || "").split("\n");
   const blocks = [];
   let list = [];
   let listType = "ul";
-  const flush = (key) => {
+  let tableRows = [];
+  const flushList = (key) => {
     if (!list.length) return;
     const ListTag = listType;
     blocks.push(<ListTag key={"list" + key}>{list.map((item, i) => <li key={i}>{inline(item, "li" + i)}</li>)}</ListTag>);
     list = [];
     listType = "ul";
   };
+  const flushTable = (key) => {
+    if (!tableRows.length) return;
+    const rows = tableRows.filter((row) => !row.every((cell) => /^:?-{3,}:?$/.test(cell.trim())));
+    if (rows.length) {
+      const headers = rows[0];
+      const body = rows.slice(1);
+      blocks.push(<div className="answer-table-wrap" key={"table" + key} role="region" aria-label="AI response table" tabIndex={0}>
+        <table className="answer-table"><thead><tr>{headers.map((cell, i) => <th key={i}>{inline(cell.trim(), "th" + i)}</th>)}</tr></thead>
+          <tbody>{body.map((row, ri) => <tr key={ri}>{headers.map((_, ci) => <td key={ci}>{inline((row[ci] || "").trim(), "td" + ri + "-" + ci)}</td>)}</tr>)}</tbody>
+        </table>
+      </div>);
+    }
+    tableRows = [];
+  };
+  const isTableRow = (line) => line.trim().startsWith("|") && line.trim().endsWith("|") && line.trim().split("|").length >= 3;
+  const parseTableRow = (line) => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((cell) => cell.trim());
   lines.forEach((line, index) => {
     const trimmed = line.trim();
-    if (!trimmed || /^[-*_]{3,}$/.test(trimmed)) { flush(index); return; }
-    if (/^\x60\x60\x60/.test(trimmed)) { flush(index); return; }
+    if (isTableRow(line)) {
+      flushList(index);
+      tableRows.push(parseTableRow(line));
+      return;
+    }
+    flushTable(index);
+    if (!trimmed || /^[-*_]{3,}$/.test(trimmed)) { flushList(index); return; }
+    if (/^\x60\x60\x60/.test(trimmed)) { flushList(index); return; }
     const heading = trimmed.match(/^#{1,6}\s+(.+)$/);
     const bullet = trimmed.match(/^(?:[-*+]\s+|\d+[.)]\s+)(.+)$/);
     if (bullet) {
       const nextType = /^\d+[.)]\s+/.test(trimmed) ? "ol" : "ul";
-      if (list.length && listType !== nextType) flush(index);
+      if (list.length && listType !== nextType) flushList(index);
       listType = nextType;
       list.push(bullet[1]);
       return;
     }
-    flush(index);
+    flushList(index);
     if (heading) blocks.push(<h3 key={index}>{inline(heading[1], "h" + index)}</h3>);
     else blocks.push(<p key={index}>{inline(trimmed.replace(/^>\s?/, ""), "p" + index)}</p>);
   });
-  flush("end");
+  flushList("end");
+  flushTable("end");
   return <div className="formatted-answer">{blocks}</div>;
 }
 
