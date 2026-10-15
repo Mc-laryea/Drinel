@@ -299,13 +299,13 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
       const meta = authData?.user?.user_metadata || {};
       const profile = { user_type: meta.user_type, institution: meta.institution, programme: meta.programme, location: meta.location };
       const workspace_memory = await loadProjectMemory();
-      const reportRequest = /\\b(report|literature review|methodology|abstract|references|research paper|final year project report|thesis|dissertation)\\b/i.test(text);
+      const reportRequest = /\b(report|literature review|methodology|abstract|references|research paper|final year project report|thesis|dissertation)\b/i.test(text);
       const { data, error } = await supabase.functions.invoke("drinel-assistant", {
         body: {
           profile,
           workspace_memory,
           mode: reportRequest ? "research" : "standard",
-          message: (learningMode ? "LEARNING MODE: Teach step by step at the user's level, explain concepts and units, ask short comprehension questions, and do not skip the reasoning.\\n\\n" : "") + (reportRequest ? "REPORT-WRITING MODE: Research using the enabled web search tool. Use credible primary/official sources, peer-reviewed literature, standards bodies, textbooks or university sources. Include numbered in-text citations such as [1], and a matching numbered References section with title, author/organization, year where available, and a direct clickable URL. Never invent references, DOIs, data, standards clauses or page numbers. Clearly mark assumptions and missing project-specific evidence.\\n\\n" : "") + text,
+          message: (learningMode ? "LEARNING MODE: Teach step by step at the user's level, explain concepts and units, ask short comprehension questions, and do not skip the reasoning.\n\n" : "") + (reportRequest ? "REPORT-WRITING MODE: Research using the enabled web search tool. Use credible primary/official sources, peer-reviewed literature, standards bodies, textbooks or university sources. Include numbered in-text citations such as [1], and a matching numbered References section with title, author/organization, year where available, and a direct clickable URL. Never invent references, DOIs, data, standards clauses or page numbers. Clearly mark assumptions and missing project-specific evidence.\n\n" : "") + text,
           history: nextMessages.slice(0, -1).slice(-10),
           project: project ? { title: project.title, description: project.description, engineering_domain: project.engineering_domain, project_type: project.project_type, budget: project.budget_ghs, budget_currency: project.budget_currency || "GHS", status: project.status } : null,
         },
