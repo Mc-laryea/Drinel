@@ -1689,7 +1689,7 @@ button:hover:not(:disabled),[role="button"]:hover,.project-card:hover,.stat-card
 :root[data-theme="light"] .answer-table th { background:#eaf0fb; color:#17243a; }
 :root[data-theme="light"] .answer-table td { background:#fff; color:#24334d; }
 :root[data-theme="light"] .answer-table tbody tr:nth-child(even) td { background:#f6f8fc; }
-:root[data-theme="light"] .budget-currency-grid select,.:root[data-theme="light"] .budget-currency-grid input { background:#fff; color:#17243a; border-color:#cbd6e6; }
+:root[data-theme="light"] :root[data-theme="light"] .budget-currency-grid select, :root[data-theme="light"] .budget-currency-grid input { background:#fff; color:#17243a; border-color:#cbd6e6; }
 @media(max-width:520px) {
   .answer-table { min-width:400px; font-size:11px; }
   .answer-table th,.answer-table td { padding:8px 9px; }
