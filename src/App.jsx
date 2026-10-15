@@ -250,12 +250,12 @@ function resizeAvatar(file) {
 }
 
 function AuthScreen() {
-  const [mode,setMode]=useState("signin");
-  const [form,setForm]=useState({full_name:"",username:"",date_of_birth:"",user_type:"student",institution:"",programme:"",phone:"",country:"Ghana",location:"",language:"en",email:"",password:""});
-  const [avatarFile,setAvatarFile]=useState(null);
-  const [busy,setBusy]=useState(false);
-  const [message,setMessage]=useState("");
-  const update=(key,value)=>setForm((current)=>({...current,[key]:value}));
+  const [mode, setMode] = useState("signin");
+  const [form, setForm] = useState({full_name:"",username:"",date_of_birth:"",user_type:"student",institution:"",programme:"",phone:"",country:"Ghana",location:"",language:"en",email:"",password:""});
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const update = (key, value) => setForm((current) => ({...current, [key]: value}));
   async function submit(e) {
     e.preventDefault(); setBusy(true); setMessage("");
     try {
@@ -272,37 +272,66 @@ function AuthScreen() {
     } catch (error) { setMessage(error?.message || "We could not complete that request."); }
     finally { setBusy(false); }
   }
-  return <div className="auth-screen"><div className={`auth-card ${mode === "signup" ? "auth-card-wide" : ""}`}>
-    <div className="brand auth-brand"><div className="brand-mark">D</div><div><strong>DRINEL</strong><span>From Idea to Build.</span></div></div>
-    <p className="eyebrow">ENGINEERING WORKSPACE</p><h1>{mode==="signin"?"Welcome back":"Create your Drinel account"}</h1>
-    <p>{mode==="signin"?"Continue building your engineering projects.":"Set up your profile so Drinel can tailor plans to your studies, location and resources."}</p>
-    <form onSubmit={submit} className="auth-form">
-      {mode === "signup" && <>
-        <label className="avatar-upload"><span className="avatar-preview">{avatarFile ? avatarFile.name : "Add a profile picture (optional)"}</span><input type="file" accept="image/*" onChange={(e)=>setAvatarFile(e.target.files?.[0] || null)}/></label>
-        <div className="auth-fields">
-          <label>Full name<input value={form.full_name} onChange={e=>update("full_name",e.target.value)} required placeholder="Your full name"/></label>
-          <label>Username<input value={form.username} onChange={e=>update("username",e.target.value.trim().replace(/\s+/g,"").toLowerCase())} required minLength={3} maxLength={24} pattern="[a-zA-Z0-9_.-]+" placeholder="e.g. godwin_laryea"/></label>
-          <label>Date of birth<input type="date" value={form.date_of_birth} onChange={e=>update("date_of_birth",e.target.value)} required max={new Date().toISOString().slice(0,10)}/></label>
-          <label>Account type<select value={form.user_type} onChange={e=>update("user_type",e.target.value)}><option value="student">Student</option><option value="graduate">Graduate</option><option value="professional">Professional engineer</option><option value="hobbyist">Hobbyist / self-learner</option><option value="educator">Educator</option></select></label>
-          <label>School / institution<input value={form.institution} onChange={e=>update("institution",e.target.value)} placeholder="University or institution"/></label>
-          <label>Programme / field<input value={form.programme} onChange={e=>update("programme",e.target.value)} placeholder="e.g. Robotics and Automation"/></label>
-          <label>Phone number<input type="tel" value={form.phone} onChange={e=>update("phone",e.target.value)} required placeholder="+233…"/></label>
-          <label>Country<select value={form.country} onChange={e=>update("country",e.target.value)} required>
-            {COUNTRIES.map(country => <option key={country} value={country}>{country}</option>)}
-          </select></label>
-          <label>Preferred language<select value={form.language} onChange={e=>update("language",e.target.value)} required>
-            <option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="tw">Twi (Akan)</option><option value="ha">Hausa</option><option value="pt">Português</option><option value="ar">العربية</option>
-          </select></label>
-          <label>Area / city / region<input value={form.location} onChange={e=>update("location",e.target.value)} required placeholder="e.g. Accra, Greater Accra"/></label>
+  return (
+    <main className="auth-screen auth-redesign">
+      <section className="auth-showcase" aria-label="About Drinel">
+        <div className="auth-showcase-top">
+          <div className="brand-mark">D</div>
+          <div><strong>DRINEL</strong><span>From Idea to Build.</span></div>
         </div>
-      </>}
-      <label>Email address<input type="email" value={form.email} onChange={e=>update("email",e.target.value)} required placeholder="you@example.com" autoComplete="email"/></label>
-      <label>Password<input type="password" value={form.password} onChange={e=>update("password",e.target.value)} required minLength={8} placeholder="At least 8 characters" autoComplete={mode==="signin"?"current-password":"new-password"}/></label>
-      {message&&<div className="auth-message" role="status">{message}</div>}
-      <button className="primary-button full" disabled={busy}>{busy?"Please wait...":mode==="signin"?"Sign in":"Create account"}</button>
-    </form>
-    <button className="auth-switch" onClick={()=>{setMode(mode==="signin"?"signup":"signin");setMessage("");}}>{mode==="signin"?"Need an account? Create one":"Already have an account? Sign in"}</button>
-  </div></div>;
+        <div className="auth-showcase-content">
+          <div className="auth-orbit"><div className="auth-orbit-core"><Sparkles size={34}/></div><span className="orbit-dot orbit-dot-one"/><span className="orbit-dot orbit-dot-two"/><span className="orbit-dot orbit-dot-three"/></div>
+          <p className="eyebrow">YOUR ENGINEERING JOURNEY STARTS HERE</p>
+          <h1>Big ideas deserve to be <span>built.</span></h1>
+          <p className="auth-showcase-copy">Turn your engineering ideas into practical plans, calculations, prototypes and projects — all in one workspace.</p>
+          <div className="auth-benefits">
+            <div><span className="auth-benefit-icon"><Wrench size={17}/></span><span><strong>Plan with purpose</strong><small>Break ideas into clear, buildable steps.</small></span></div>
+            <div><span className="auth-benefit-icon"><Calculator size={17}/></span><span><strong>Design with confidence</strong><small>Organise calculations, components and budgets.</small></span></div>
+            <div><span className="auth-benefit-icon"><LineChart size={17}/></span><span><strong>Track your progress</strong><small>Keep your work, data and reports together.</small></span></div>
+          </div>
+        </div>
+        <div className="auth-showcase-footer"><span className="auth-status-dot"/> Built for curious minds and practical engineers <span>© Drinel</span></div>
+      </section>
+      <section className="auth-panel">
+        <div className="auth-mobile-brand"><div className="brand-mark">D</div><div><strong>DRINEL</strong><span>From Idea to Build.</span></div></div>
+        <div className="auth-form-wrap">
+          <div className="auth-form-heading">
+            <p className="eyebrow">{mode === "signin" ? "WELCOME BACK" : "GET STARTED"}</p>
+            <h2>{mode === "signin" ? "Sign in to Drinel" : "Create your account"}</h2>
+            <p>{mode === "signin" ? "Pick up where your engineering ideas left off." : "A few details will help us tailor your workspace."}</p>
+          </div>
+          <div className="auth-mode-switch" role="tablist" aria-label="Account access">
+            <button type="button" role="tab" aria-selected={mode === "signin"} className={mode === "signin" ? "selected" : ""} onClick={() => {setMode("signin");setMessage("");}}>Sign in</button>
+            <button type="button" role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "selected" : ""} onClick={() => {setMode("signup");setMessage("");}}>Create account</button>
+          </div>
+          <form onSubmit={submit} className="auth-form">
+            {mode === "signup" && <>
+              <label className="avatar-upload"><span className="avatar-preview">{avatarFile ? avatarFile.name : "Add a profile picture (optional)"}</span><input type="file" accept="image/*" onChange={(e) => setAvatarFile(e.target.files?.[0] || null)}/></label>
+              <div className="auth-fields">
+                <label>Full name<input value={form.full_name} onChange={e=>update("full_name",e.target.value)} required placeholder="Your full name" autoComplete="name"/></label>
+                <label>Username<input value={form.username} onChange={e=>update("username",e.target.value.trim().replace(/\s+/g,"").toLowerCase())} required minLength={3} maxLength={24} pattern="[a-zA-Z0-9_.-]+" placeholder="e.g. godwin_laryea" autoComplete="username"/></label>
+                <label>Date of birth<input type="date" value={form.date_of_birth} onChange={e=>update("date_of_birth",e.target.value)} required max={new Date().toISOString().slice(0,10)}/></label>
+                <label>Account type<select value={form.user_type} onChange={e=>update("user_type",e.target.value)}><option value="student">Student</option><option value="graduate">Graduate</option><option value="professional">Professional engineer</option><option value="hobbyist">Hobbyist / self-learner</option><option value="educator">Educator</option></select></label>
+                <label>School / institution<input value={form.institution} onChange={e=>update("institution",e.target.value)} placeholder="University or institution" autoComplete="organization"/></label>
+                <label>Programme / field<input value={form.programme} onChange={e=>update("programme",e.target.value)} placeholder="e.g. Robotics and Automation"/></label>
+                <label>Phone number<input type="tel" value={form.phone} onChange={e=>update("phone",e.target.value)} required placeholder="+233…" autoComplete="tel"/></label>
+                <label>Country<select value={form.country} onChange={e=>update("country",e.target.value)} required>{COUNTRIES.map(country=><option key={country} value={country}>{country}</option>)}</select></label>
+                <label>Preferred language<select value={form.language} onChange={e=>update("language",e.target.value)} required><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="tw">Twi (Akan)</option><option value="ha">Hausa</option><option value="pt">Português</option><option value="ar">العربية</option></select></label>
+                <label className="auth-field-full">Area / city / region<input value={form.location} onChange={e=>update("location",e.target.value)} required placeholder="e.g. Accra, Greater Accra" autoComplete="address-level2"/></label>
+              </div>
+            </>}
+            <label>Email address<input type="email" value={form.email} onChange={e=>update("email",e.target.value)} required placeholder="you@example.com" autoComplete="email"/></label>
+            <label>Password<input type="password" value={form.password} onChange={e=>update("password",e.target.value)} required minLength={8} placeholder="At least 8 characters" autoComplete={mode === "signin" ? "current-password" : "new-password"}/></label>
+            {mode === "signin" && <p className="auth-password-hint">Use the email and password linked to your Drinel account.</p>}
+            {message && <div className="auth-message" role="status" aria-live="polite">{message}</div>}
+            <button className="primary-button full auth-submit" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? "Sign in to workspace" : "Create my account"} <ArrowUpRight size={16}/></button>
+          </form>
+          <p className="auth-legal">{mode === "signup" ? "By creating an account, your profile details will be saved to your Drinel account." : "Your projects and workspace are available after you sign in."}</p>
+          <div className="auth-bottom-switch">{mode === "signin" ? "New to Drinel?" : "Already have an account?"}<button type="button" onClick={() => {setMode(mode === "signin" ? "signup" : "signin");setMessage("");}}>{mode === "signin" ? "Create an account" : "Sign in instead"}</button></div>
+        </div>
+      </section>
+    </main>
+  );
 }
 
 function Stat({icon:Icon,label,value,note}){return <div className="stat-card"><div className="stat-icon"><Icon size={18}/></div><div><span>{label}</span><strong>{value}</strong><small>{note}</small></div></div>}
