@@ -465,8 +465,14 @@ button { cursor: pointer; }
 .avatar.large { width:48px; height:48px; font-size:17px; }
 .user-profile-trigger { width:100%; border:0; background:transparent; text-align:left; cursor:pointer; }
 .user-profile-trigger > svg { color:var(--muted); flex:0 0 auto; }
-.profile-menu-backdrop { position:fixed; inset:0; z-index:40; background:rgba(2,7,17,.35); display:flex; justify-content:flex-end; align-items:flex-start; padding:72px 22px 20px; }
-.profile-menu { width:min(365px,calc(100vw - 28px)); padding:17px; border:1px solid var(--border); border-radius:15px; background:var(--panel); color:var(--text); box-shadow:0 24px 70px rgba(0,0,0,.35); }
+.profile-menu-backdrop { position:fixed; inset:0; z-index:40; background:rgba(2,7,17,.35); display:flex; justify-content:flex-end; align-items:flex-start; padding:72px 22px 20px; overflow-y:auto; overscroll-behavior:contain; }
+.profile-menu { width:min(365px,calc(100vw - 28px)); max-height:calc(100dvh - 92px); overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--border) transparent; padding:17px; border:1px solid var(--border); border-radius:15px; background:var(--panel); color:var(--text); box-shadow:0 24px 70px rgba(0,0,0,.35); }
+.profile-menu::-webkit-scrollbar { width:6px; }
+.profile-menu::-webkit-scrollbar-thumb { background:var(--border); border-radius:99px; }
+@media (max-width:600px) {
+  .profile-menu-backdrop { padding:0; align-items:stretch; justify-content:stretch; background:var(--panel); }
+  .profile-menu { width:100%; max-width:none; height:100vh; height:100dvh; max-height:none; box-sizing:border-box; border:0; border-radius:0; box-shadow:none; padding:calc(18px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom)); }
+}
 .profile-menu-head { display:flex; align-items:center; gap:11px; padding-bottom:14px; border-bottom:1px solid var(--border); }
 .profile-menu-head > div:nth-child(2) { min-width:0; flex:1; display:grid; gap:4px; }
 .profile-menu-head strong { font-size:13px; overflow-wrap:anywhere; }
