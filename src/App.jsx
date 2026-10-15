@@ -6,7 +6,7 @@ import { supabase } from "./lib/supabase";
 import {
   Activity, ArrowUpRight, Bot, Box, Calculator, CalendarClock, CheckCircle2, ChevronRight,
   CircleHelp, ClipboardList, Code2, FolderKanban, LayoutDashboard, Library,
-  LineChart, MoreHorizontal, Package, Plus, Search, ShieldCheck,
+  LineChart, MoreHorizontal, Package, Plus, ShieldCheck,
   Sparkles, TestTube2, Wrench, X, LogOut, Sun, Moon, ArrowLeft, Menu
 } from "lucide-react";
 import { AreaChart, Area, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
