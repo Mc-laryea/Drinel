@@ -1275,3 +1275,56 @@ input:focus, textarea:focus, select:focus {
     margin-left: 0;
   }
 }
+
+
+/* Auth pages also use a contained scrolling surface, not whole-page scrolling */
+.auth-screen.auth-redesign {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.auth-redesign .auth-showcase,
+.auth-redesign .auth-panel {
+  min-height: 0;
+  height: 100%;
+}
+.auth-redesign .auth-showcase {
+  overflow: hidden;
+}
+.auth-redesign .auth-panel {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.auth-redesign .auth-panel::-webkit-scrollbar {
+  width: 7px;
+}
+.auth-redesign .auth-panel::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 99px;
+}
+.auth-redesign .auth-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+@media (max-width: 700px) {
+  .auth-screen.auth-redesign {
+    overflow: hidden;
+  }
+  .auth-redesign .auth-showcase {
+    display: none;
+  }
+  .auth-redesign .auth-panel {
+    height: 100%;
+    min-height: 0;
+    width: 100%;
+    overflow-y: auto;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+  .auth-redesign .auth-form-wrap {
+    min-height: min-content;
+  }
+}
