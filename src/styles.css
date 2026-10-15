@@ -1229,3 +1229,49 @@ input:focus, textarea:focus, select:focus {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* App-shell scrolling: keep the navigation anchored and scroll the workspace only */
+.app-shell {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.app-shell > .sidebar {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.app-shell > .main {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.app-shell > .main::-webkit-scrollbar,
+.app-shell > .sidebar::-webkit-scrollbar {
+  width: 7px;
+}
+.app-shell > .main::-webkit-scrollbar-thumb,
+.app-shell > .sidebar::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 99px;
+}
+.app-shell > .main::-webkit-scrollbar-track,
+.app-shell > .sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+@media (max-width: 760px) {
+  .app-shell > .main {
+    width: 100%;
+    margin-left: 0;
+  }
+}
