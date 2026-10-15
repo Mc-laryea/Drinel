@@ -227,7 +227,7 @@ function App() {
         <button className="profile-menu-item" onClick={() => setTheme((value) => value === "dark" ? "light" : "dark")}>{theme === "dark" ? <Sun size={16}/> : <Moon size={16}/>} Switch to {theme === "dark" ? "light" : "dark"} mode <span className="theme-status">{theme === "dark" ? "Dark" : "Light"}</span></button>
         <button className="profile-menu-item danger" onClick={() => supabase.auth.signOut()}><LogOut size={16}/> Log out <ChevronRight size={15}/></button>
       </section></div>}
-      {showNewProject && <NewProjectModal onClose={() => setShowNewProject(false)} onCreate={createProject}/>}
+      {showNewProject && <NewProjectModal onClose={() => setShowNewProject(false)} onCreate={createProject} country={userMeta.country || "Ghana"}/>}
     </div>
   );
 }
@@ -355,14 +355,13 @@ function PanelHeading({title,action}){return <div className="panel-heading"><h2>
 function ProjectRow({name,type,progress,status,icon,onOpen}){return <button className="project-row project-row-button" onClick={onOpen}><div className="project-icon">{icon}</div><div className="project-meta"><strong>{name}</strong><span>{type}</span><div className="progress-track"><i style={{width:progress+"%"}}/></div></div><div className="project-status"><span>{status}</span><strong>{progress}%</strong></div></button>}
 function EmptyProjects({onCreate}){return <div className="empty-projects"><strong>No projects yet</strong><span>Create your first engineering project.</span><button className="secondary-button" onClick={onCreate}><Plus size={15}/> New Project</button></div>}
 function formatStatus(s){return s?s.replace("_"," ").replace(/\b\w/g,c=>c.toUpperCase()):"Idea"}
-function NewProjectModal({ onClose, onCreate }) {
+function NewProjectModal({ onClose, onCreate, country = "Ghana" }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [domain, setDomain] = useState("");
   const [budget, setBudget] = useState("");
   const [currency, setCurrency] = useState(() => {
-    const country = (JSON.parse(localStorage.getItem("drinel-profile") || "{}").country || "Ghana");
-    const countryCurrency = { Ghana:"GHS", "United States":"USD", "United Kingdom":"GBP", Nigeria:"NGN", Kenya:"KES", India:"INR", Canada:"CAD", Australia:"AUD", "South Africa":"ZAR", Eurozone:"EUR" };
+    const countryCurrency = { Ghana:"GHS", "United States":"USD", "United Kingdom":"GBP", Nigeria:"NGN", Kenya:"KES", India:"INR", Canada:"CAD", Australia:"AUD", "South Africa":"ZAR", "United Arab Emirates":"AED", Japan:"JPY", China:"CNY", Brazil:"BRL", Egypt:"EGP", Senegal:"XOF", Cameroon:"XAF" };
     return countryCurrency[country] || "GHS";
   });
   const currencyCodes = (() => {
