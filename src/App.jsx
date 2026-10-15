@@ -213,7 +213,10 @@ function App() {
             </select>
           </label>
           <small>Used for Drinel AI responses and supported interface labels.</small>
-          {languageNotice && <small role="status">{languageNotice}</small>}\n          <label>AI speech voice<select value={speechVoice} onChange={(e) => changeSpeechVoice(e.target.value)}><option value="">System default</option>{speechVoices.map((voice) => <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} ({voice.lang})</option>)}</select></label>\n          <small>Voice options depend on the device and browser. Your preference is saved to your profile where supported.</small>\n          <label>AI speech speed<select value={speechRate} onChange={(e) => changeSpeechRate(e.target.value)}><option value="0.8">Slow</option><option value="1">Normal</option><option value="1.15">Fast</option><option value="1.3">Very fast</option></select></label>
+          {languageNotice && <small role="status">{languageNotice}</small>}
+          <label>AI speech voice<select value={speechVoice} onChange={(e) => changeSpeechVoice(e.target.value)}><option value="">System default</option>{speechVoices.map((voice) => <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} ({voice.lang})</option>)}</select></label>
+          <small>Voice options depend on the device and browser. Your preference is saved to your profile where supported.</small>
+          <label>AI speech speed<select value={speechRate} onChange={(e) => changeSpeechRate(e.target.value)}><option value="0.8">Slow</option><option value="1">Normal</option><option value="1.15">Fast</option><option value="1.3">Very fast</option></select></label>
         </div>
         <button className="profile-menu-item" onClick={() => { setActive("Dashboard"); setSelectedProject(null); setProfileOpen(false); }}><Activity size={16}/> View progress & stats <ChevronRight size={15}/></button>
         <button className="profile-menu-item" aria-expanded={showHelp} onClick={() => setShowHelp((open) => !open)}><CircleHelp size={16}/> Help & support <span className="theme-status">{showHelp ? "Hide" : "Open"}</span></button>
