@@ -71,6 +71,12 @@ function App() {
     }
   }, [session?.user?.id]);
 
+  useEffect(() => {
+    const metadata = session?.user?.user_metadata || {};
+    if (metadata.speech_voice) { setSpeechVoice(metadata.speech_voice); localStorage.setItem("drinel-speech-voice", metadata.speech_voice); }
+    if (metadata.speech_rate) { setSpeechRate(Number(metadata.speech_rate)); localStorage.setItem("drinel-speech-rate", String(metadata.speech_rate)); }
+  }, [session?.user?.id]);
+
   async function changeLanguage(nextLanguage) {
     setLanguage(nextLanguage);
     localStorage.setItem("drinel-language", nextLanguage);
