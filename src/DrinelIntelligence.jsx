@@ -32,6 +32,31 @@ const DEFAULT_STEPS = [
   { title: "Prepare report, presentation and defense notes", stage: "Report", days: 4, done: false },
 ];
 
+
+function FormattedAnswer({ content }) {
+  const inline = (text, prefix) => text.split(/(\*\*.*?\*\*|`[^`]+`|\*[^*]+\*)/g).map((part, i) =>
+    part.startsWith("**") && part.endsWith("**") ? <strong key={prefix + i}>{part.slice(2, -2)}</strong> :
+    part.startsWith("`") && part.endsWith("`") ? <code key={prefix + i}>{part.slice(1, -1)}</code> :
+    part.startsWith("*") && part.endsWith("*") ? <em key={prefix + i}>{part.slice(1, -1)}</em> : part
+  );
+  const lines = String(content || "").split("\n");
+  const blocks = [];
+  let list = [];
+  const flush = (key) => { if (list.length) { blocks.push(<ul key={"list" + key}>{list.map((item, i) => <li key={i}>{inline(item, "li" + i)}</li>)}</ul>); list = []; } };
+  lines.forEach((line, index) => {
+    const trimmed = line.trim();
+    const heading = trimmed.match(/^#{1,3}\s+(.+)$/);
+    const bullet = trimmed.match(/^(?:[-*+]\s+|\d+[.)]\s+)(.+)$/);
+    if (bullet) { list.push(bullet[1]); return; }
+    flush(index);
+    if (!trimmed) return;
+    if (heading) blocks.push(<h3 key={index}>{inline(heading[1], "h" + index)}</h3>);
+    else if (!/^\x60\x60\x60/.test(trimmed)) blocks.push(<p key={index}>{inline(trimmed.replace(/^>\s?/, ""), "p" + index)}</p>);
+  });
+  flush("end");
+  return <div className="formatted-answer">{blocks}</div>;
+}
+
 export default function DrinelIntelligence({ mode = "assistant", projects = [], userId, speechVoice = "", speechRate = 1 }) {
   const [section, setSection] = useState(mode);
   const [projectId, setProjectId] = useState(projects[0]?.id || "");
@@ -125,7 +150,26 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
     }
   }
 
-  function speakAnswer(text, index) {\n    if (!("speechSynthesis" in window)) { setNotice("Speech playback is not supported in this browser."); return; }\n    if (speakingIndex === index) { window.speechSynthesis.cancel(); setSpeakingIndex(null); return; }\n    window.speechSynthesis.cancel();\n    const clean = String(text || "").replace(/```[\\s\\S]*?```/g, " Code block omitted from speech. ").replace(/`([^`]+)`/g, "$1").replace(/!\\[([^\\]]*)\\]\\([^)]*\\)/g, "$1").replace(/\\[([^\\]]+)\\]\\(([^)]+)\\)/g, "$1").replace(/^\\s{0,3}#{1,6}\\s+/gm, "").replace(/^\\s*[-*+]\\s+/gm, "").replace(/^\\s*\\d+[.)]\\s+/gm, "").replace(/[>#*_~|]/g, "").replace(/\\$\\$([\\s\\S]*?)\\$\\$/g, "$1").replace(/\\$([^$]+)\\$/g, "$1").replace(/\\n{3,}/g, "\\n\\n").trim();\n    const utterance = new SpeechSynthesisUtterance(clean);\n    const voices = window.speechSynthesis.getVoices();\n    const chosen = voices.find((voice) => voice.voiceURI === speechVoice) || voices.find((voice) => voice.name === speechVoice);\n    if (chosen) { utterance.voice = chosen; utterance.lang = chosen.lang; }\n    utterance.rate = Number(speechRate) || 1;\n    utterance.onend = () => setSpeakingIndex(null);\n    utterance.onerror = () => setSpeakingIndex(null);\n    setSpeakingIndex(index);\n    window.speechSynthesis.speak(utterance);\n  }\n\n  function clearConversation() {
+  function speakAnswer(text, index) {
+    if (!("speechSynthesis" in window)) { setNotice("Speech playback is not supported in this browser."); return; }
+    if (speakingIndex === index) { window.speechSynthesis.cancel(); setSpeakingIndex(null); return; }
+    window.speechSynthesis.cancel();
+    const clean = String(text || "").replace(/```[\s\S]*?```/g, " Code block omitted from speech. ").replace(/`([^`]+)`/g, "$1").replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1").replace(/^\s{0,3}#{1,6}\s+/gm, "").replace(/^\s*[-*+]\s+/gm, "").replace(/^\s*\d+[.)]\s+/gm, "").replace(/[>#*_~|]/g, "").replace(/\$\$([\s\S]*?)\$\$/g, "$1").replace(/\$([^$]+)\$/g, "$1").replace(/\
+{3,}/g, "\
+\
+").trim();
+    const utterance = new SpeechSynthesisUtterance(clean);
+    const voices = window.speechSynthesis.getVoices();
+    const chosen = voices.find((voice) => voice.voiceURI === speechVoice) || voices.find((voice) => voice.name === speechVoice);
+    if (chosen) { utterance.voice = chosen; utterance.lang = chosen.lang; }
+    utterance.rate = Number(speechRate) || 1;
+    utterance.onend = () => setSpeakingIndex(null);
+    utterance.onerror = () => setSpeakingIndex(null);
+    setSpeakingIndex(index);
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function clearConversation() {
     const welcome = [{ role: "assistant", content: "New conversation. I have the selected project's saved details, but please tell me any new constraints or decisions that should guide this session." }];
     setMessages(welcome);
     persistConversation(welcome);
