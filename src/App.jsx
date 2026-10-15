@@ -51,6 +51,7 @@ function App() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [error, setError] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [pageLoading, setPageLoading] = useState(false);
   const [theme, setTheme] = useState(() => localStorage.getItem("drinel-theme") || "dark");
@@ -151,7 +152,6 @@ function App() {
       {mobileNavOpen && <button className="sidebar-scrim" aria-label="Close navigation" onClick={() => setMobileNavOpen(false)} />}
       <aside className={mobileNavOpen ? "sidebar mobile-open" : "sidebar"}>
         <div className="brand"><div className="brand-mark">D</div><div><strong>DRINEL</strong><span>From Idea to Build.</span></div></div>
-        <div className="sidebar-search"><Search size={16}/><span>Search...</span><kbd>⌘ K</kbd></div>
         <nav className="nav">{nav.map(([label, Icon]) => (
           <button key={label} className={active === label ? "nav-item active" : "nav-item"} onClick={() => {
             navigateTo(label);
@@ -170,7 +170,6 @@ function App() {
           <div className="top-actions">
             <button className="icon-button mobile-menu-trigger" title="Open navigation" aria-label="Open navigation" onClick={() => setMobileNavOpen(true)}><Menu size={19}/></button>
             {(selectedProject || active !== "Dashboard") && <button className="icon-button back-arrow-top" title="Go back" aria-label="Go back" onClick={() => selectedProject ? navigateTo("My Projects") : navigateTo("Dashboard")}><ArrowLeft size={18}/></button>}
-            <div className="top-search"><Search size={16}/><span>Ask Drinel anything...</span></div><button className="icon-button" title="Help"><CircleHelp size={18}/></button>
             <button className="profile-top-trigger" onClick={() => setProfileOpen((open) => !open)} aria-label="Open profile menu"><Avatar user={session.user} size="small"/></button>
           </div>
         </header>
@@ -208,6 +207,8 @@ function App() {
           {languageNotice && <small role="status">{languageNotice}</small>}
         </div>
         <button className="profile-menu-item" onClick={() => { setActive("Dashboard"); setSelectedProject(null); setProfileOpen(false); }}><Activity size={16}/> View progress & stats <ChevronRight size={15}/></button>
+        <button className="profile-menu-item" aria-expanded={showHelp} onClick={() => setShowHelp((open) => !open)}><CircleHelp size={16}/> Help & support <span className="theme-status">{showHelp ? "Hide" : "Open"}</span></button>
+        {showHelp && <div className="profile-help-panel"><strong>How can we help?</strong><p>Start in <b>My Projects</b> to create and manage your engineering work. Open <b>AI Assistant</b> for project questions, or use <b>Engineering Lab</b> for calculations and analysis.</p><p>If something is not working, refresh Drinel and try again. Keep your project details saved before leaving a page.</p></div>}
         <button className="profile-menu-item" onClick={() => setTheme((value) => value === "dark" ? "light" : "dark")}>{theme === "dark" ? <Sun size={16}/> : <Moon size={16}/>} Switch to {theme === "dark" ? "light" : "dark"} mode <span className="theme-status">{theme === "dark" ? "Dark" : "Light"}</span></button>
         <button className="profile-menu-item danger" onClick={() => supabase.auth.signOut()}><LogOut size={16}/> Log out <ChevronRight size={15}/></button>
       </section></div>}
