@@ -513,7 +513,6 @@ button { cursor: pointer; }
 @media(max-width:760px) {
   .user-row > .avatar { display:grid; }
   .user-row > svg { display:block; }
-  .profile-menu-backdrop { padding:66px 10px 10px; }
 }
 @media(max-width:560px) { .auth-fields { grid-template-columns:1fr; } .auth-card-wide { padding:18px; } }
 
