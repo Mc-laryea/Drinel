@@ -150,7 +150,7 @@ function App() {
     setActive("My Projects");
   }
 
-  if (loading) return <div className="loading-screen"><div className="brand-mark">D</div><strong>Loading Drinel...</strong></div>;
+  if (loading) return <div className="loading-screen"><DrinelLogo animated={true}/><strong>Loading Drinel...</strong></div>;
   if (!session) return <AuthScreen />;
 
   const inProgress = projects.filter((p) => !["completed", "paused"].includes(p.status)).length;
@@ -229,7 +229,7 @@ function App() {
 }
 
 function WorkspaceLoading({ title }) {
-  return <div className="workspace-loading" role="status" aria-live="polite"><div className="loading-visual"><div className="loading-ring"/><div className="loading-mark">D</div></div><p className="eyebrow">PREPARING YOUR WORKSPACE</p><h2>{title}</h2><p>Arranging your tools and loading the next view…</p><div className="loading-bars"><i/><i/><i/></div></div>;
+  return <div className="workspace-loading" role="status" aria-live="polite"><div className="loading-visual"><div className="loading-ring"/><div className="loading-mark"><DrinelLogo animated={true}/></div></div><p className="eyebrow">PREPARING YOUR WORKSPACE</p><h2>{title}</h2><p>Arranging your tools and loading the next view…</p><div className="loading-bars"><i/><i/><i/></div></div>;
 }
 
 function Avatar({ user, size = "regular" }) {
@@ -261,6 +261,14 @@ function resizeAvatar(file) {
   });
 }
 
+function DrinelLogo({ animated = false }) {
+  return <svg className={animated ? "drinel-symbol drinel-symbol-animated" : "drinel-symbol"} viewBox="0 0 120 120" role="img" aria-label="Drinel logo">
+    <circle className="drinel-logo-orbit" cx="60" cy="60" r="43" fill="none" stroke="currentColor" strokeWidth="3.5" strokeDasharray="180 90" transform="rotate(-35 60 60)"/>
+    <path d="M25 76 L25 54 L60 18 L95 54 L95 76" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="square" strokeLinejoin="miter"/>
+    <path d="M25 44 L25 66 L60 102 L95 66 L95 44" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="square" strokeLinejoin="miter" transform="rotate(180 60 60)"/>
+  </svg>;
+}
+
 function AuthScreen() {
   const [mode, setMode] = useState("signin");
   const [form, setForm] = useState({full_name:"",username:"",date_of_birth:"",user_type:"student",institution:"",programme:"",phone:"",country:"Ghana",location:"",language:"en",email:"",password:""});
@@ -285,7 +293,8 @@ function AuthScreen() {
     finally { setBusy(false); }
   }
   return (
-    <main className="auth-screen auth-redesign">
+    <main className={`auth-screen auth-redesign auth-morph-screen auth-mode-${mode}`}>
+      <div className="auth-morph-backdrop" aria-hidden="true"><span/><span/><span/></div>
       <section className="auth-showcase" aria-label="About Drinel">
         <div className="auth-showcase-top">
           <div className="brand-mark">D</div>
@@ -305,8 +314,8 @@ function AuthScreen() {
         <div className="auth-showcase-footer"><span className="auth-status-dot"/> Built for curious minds and practical engineers <span>© Drinel</span></div>
       </section>
       <section className="auth-panel">
-        <div className="auth-mobile-brand"><div className="brand-mark">D</div><div><strong>DRINEL</strong><span>From Idea to Build.</span></div></div>
-        <div className="auth-form-wrap">
+        <div className="auth-mobile-brand"><div className="auth-logo-small"><DrinelLogo/></div><div><strong>DRINEL</strong><span>From Idea to Build.</span></div></div>
+        <div className="auth-form-wrap" key={mode}>
           <div className="auth-form-heading">
             <p className="eyebrow">{mode === "signin" ? "WELCOME BACK" : "GET STARTED"}</p>
             <h2>{mode === "signin" ? "Sign in to Drinel" : "Create your account"}</h2>
