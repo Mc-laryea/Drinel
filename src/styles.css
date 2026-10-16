@@ -1868,3 +1868,10 @@ button:hover:not(:disabled),[role="button"]:hover,.project-card:hover,.stat-card
  .welcome-get-started { min-height:47px; }
 }
 @media(prefers-reduced-motion:reduce) { .welcome-atmosphere span,.welcome-brand,.welcome-bottom { animation:none!important; } }
+
+
+/* Consistent official Drinel mark wherever the brand appears */
+.brand-mark { padding:5px; overflow:visible; }
+.brand-mark .drinel-symbol { width:100%; height:100%; color:#fff; }
+.auth-showcase-top .brand-mark, .auth-mobile-brand .brand-mark { display:grid; place-items:center; width:36px; height:36px; padding:4px; background:transparent; color:#fff; }
+.auth-showcase-top .brand-mark .drinel-symbol, .auth-mobile-brand .brand-mark .drinel-symbol { width:100%; height:100%; }
