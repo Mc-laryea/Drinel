@@ -219,3 +219,134 @@
 @media (max-width: 899px) {
   .intel-page:has(.intel-assistant-grid) .chat-composer textarea::placeholder { font-size: 12px; }
 }
+
+
+/* Reference-inspired prompt composer: spacious canvas with a quiet utility rail */
+.intel-page:has(.intel-assistant-grid) .chat-composer {
+  min-height: 132px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 17px 18px 13px;
+  border-radius: 23px;
+  border: 1px solid #e5e5e8;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(20,20,25,.025);
+  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer:focus-within {
+  border-color: #c8c8d0;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(90,100,130,.07);
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer textarea {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 58px;
+  height: auto;
+  max-height: 180px;
+  resize: vertical;
+  padding: 0;
+  color: #17171b;
+  font-size: 14px;
+  line-height: 1.55;
+  letter-spacing: -.01em;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer textarea::placeholder {
+  color: #77777f;
+  opacity: 1;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions {
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .voice-mic-button,
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .attach-button {
+  color: #45454c;
+  background: transparent;
+  border: 0;
+  padding: 6px;
+  border-radius: 999px;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .voice-mic-button:hover,
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .attach-button:hover {
+  background: #f0f0f2;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .primary-button {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 50%;
+  background: #111114;
+  color: #fff;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .primary-button:hover { background: #303036; }
+
+/* Respect Drinel's explicit dark theme, without changing light-theme colors. */
+.dark .intel-page:has(.intel-assistant-grid),
+[data-theme="dark"] .intel-page:has(.intel-assistant-grid),
+body.dark:has(.intel-assistant-grid) .intel-page,
+html[data-theme="dark"] .intel-page:has(.intel-assistant-grid) {
+  color: #f2f2f5;
+}
+.dark .intel-page:has(.intel-assistant-grid) .chat-composer,
+[data-theme="dark"] .intel-page:has(.intel-assistant-grid) .chat-composer,
+body.dark:has(.intel-assistant-grid) .chat-composer,
+html[data-theme="dark"] .intel-page:has(.intel-assistant-grid) .chat-composer {
+  background: #202024;
+  border-color: #3a3a42;
+  box-shadow: 0 2px 12px rgba(0,0,0,.16);
+}
+.dark .intel-page:has(.intel-assistant-grid) .chat-composer:focus-within,
+[data-theme="dark"] .intel-page:has(.intel-assistant-grid) .chat-composer:focus-within,
+body.dark:has(.intel-assistant-grid) .chat-composer:focus-within,
+html[data-theme="dark"] .intel-page:has(.intel-assistant-grid) .chat-composer:focus-within {
+  background: #222227;
+  border-color: #656575;
+  box-shadow: 0 0 0 3px rgba(150,150,190,.12);
+}
+.dark .intel-page:has(.intel-assistant-grid) .chat-composer textarea,
+[data-theme="dark"] .intel-page:has(.intel-assistant-grid) .chat-composer textarea,
+body.dark:has(.intel-assistant-grid) .chat-composer textarea,
+html[data-theme="dark"] .intel-page:has(.intel-assistant-grid) .chat-composer textarea {
+  color: #f3f3f6;
+}
+.dark .intel-page:has(.intel-assistant-grid) .chat-composer textarea::placeholder,
+[data-theme="dark"] .intel-page:has(.intel-assistant-grid) .chat-composer textarea::placeholder,
+body.dark:has(.intel-assistant-grid) .chat-composer textarea::placeholder,
+html[data-theme="dark"] .intel-page:has(.intel-assistant-grid) .chat-composer textarea::placeholder {
+  color: #a5a5af;
+}
+.dark .intel-page:has(.intel-assistant-grid) .chat-composer-actions .voice-mic-button,
+.dark .intel-page:has(.intel-assistant-grid) .chat-composer-actions .attach-button,
+[data-theme="dark"] .intel-page:has(.intel-assistant-grid) .chat-composer-actions .voice-mic-button,
+[data-theme="dark"] .intel-page:has(.intel-assistant-grid) .chat-composer-actions .attach-button,
+body.dark:has(.intel-assistant-grid) .chat-composer-actions .voice-mic-button,
+body.dark:has(.intel-assistant-grid) .chat-composer-actions .attach-button {
+  color: #e1e1e8;
+}
+.dark .intel-page:has(.intel-assistant-grid) .chat-composer-actions .voice-mic-button:hover,
+.dark .intel-page:has(.intel-assistant-grid) .chat-composer-actions .attach-button:hover,
+[data-theme="dark"] .intel-page:has(.intel-assistant-grid) .chat-composer-actions .voice-mic-button:hover,
+[data-theme="dark"] .intel-page:has(.intel-assistant-grid) .chat-composer-actions .attach-button:hover,
+body.dark:has(.intel-assistant-grid) .chat-composer-actions .voice-mic-button:hover,
+body.dark:has(.intel-assistant-grid) .chat-composer-actions .attach-button:hover {
+  background: #34343c;
+}
+.dark .intel-page:has(.intel-assistant-grid) .chat-composer-actions .primary-button,
+[data-theme="dark"] .intel-page:has(.intel-assistant-grid) .chat-composer-actions .primary-button,
+body.dark:has(.intel-assistant-grid) .chat-composer-actions .primary-button {
+  background: #f3f3f5;
+  color: #151519;
+}
+@media (max-width: 720px) {
+  .intel-page:has(.intel-assistant-grid) .chat-composer { min-height: 120px; padding: 14px 13px 11px; }
+  .intel-page:has(.intel-assistant-grid) .chat-composer textarea { min-height: 54px; }
+}
