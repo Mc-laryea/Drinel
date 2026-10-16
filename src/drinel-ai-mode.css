@@ -145,3 +145,30 @@
   .intel-page:has(.intel-assistant-grid) { height: auto; max-height: none; overflow: visible; }
   .intel-page:has(.intel-assistant-grid) .intel-assistant-grid { display:flex; flex-direction:column; }
 }
+
+/* Compact AI prompt box */
+.intel-page:has(.intel-assistant-grid) .chat-composer {
+  gap: 7px;
+  padding: 10px 13px 9px;
+  border-radius: 20px;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer textarea {
+  min-height: 30px;
+  height: 34px;
+  max-height: 96px;
+  padding: 0 2px;
+  line-height: 1.4;
+  font-size: 14px;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .voice-mic-button,
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .attach-button {
+  padding: 6px 8px;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .primary-button {
+  width: 36px;
+  height: 36px;
+}
+@media (max-width: 720px) {
+  .intel-page:has(.intel-assistant-grid) .chat-composer { padding: 9px 11px 8px; }
+  .intel-page:has(.intel-assistant-grid) .chat-composer textarea { height: 32px; min-height: 28px; }
+}
