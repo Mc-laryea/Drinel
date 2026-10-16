@@ -167,7 +167,7 @@ function App() {
             <div className="page-title-capsule"><span className="page-title-glint"/><h1 className="current-page-title">{selectedProject?.title || t(active)}</h1></div>
           </div>
           <div className="top-actions">
-            <button className="profile-top-trigger top-profile-button" onClick={() => setProfileOpen((open) => !open)} aria-label="Open profile menu" aria-expanded={profileOpen}><Avatar user={session.user} size="small"/></button>
+            <button className="profile-top-trigger top-profile-button drinel-top-button" onClick={() => setProfileOpen((open) => !open)} aria-label="Open profile and settings" aria-expanded={profileOpen}><DrinelLogo/></button>
           </div>
         </header>
         <div className="content">
