@@ -270,6 +270,7 @@ function DrinelLogo({ animated = false }) {
 }
 
 function AuthScreen() {
+  const [showWelcome, setShowWelcome] = useState(true);
   const [mode, setMode] = useState("signin");
   const [form, setForm] = useState({full_name:"",username:"",date_of_birth:"",user_type:"student",institution:"",programme:"",phone:"",country:"Ghana",location:"",language:"en",email:"",password:""});
   const [avatarFile, setAvatarFile] = useState(null);
@@ -292,6 +293,15 @@ function AuthScreen() {
     } catch (error) { setMessage(error?.message || "We could not complete that request."); }
     finally { setBusy(false); }
   }
+  if (showWelcome) return (
+    <main className="drinel-welcome-screen">
+      <div className="welcome-atmosphere" aria-hidden="true"><span/><span/><span/></div>
+      <div className="welcome-status"><span>9:41</span><span className="welcome-status-icons">● ︱◖ ▰</span></div>
+      <div className="welcome-brand"><div className="welcome-logo"><DrinelLogo animated={true}/></div><p className="welcome-eyebrow">ENGINEERING, REIMAGINED</p><h1>Welcome to <span>Drinel</span></h1><p className="welcome-description">Your ideas. Your designs. Your next breakthrough.</p></div>
+      <div className="welcome-bottom"><p>From idea to build — plan projects, explore designs, calculate, and create with confidence.</p><button className="welcome-get-started" onClick={() => setShowWelcome(false)}>Get started <ArrowUpRight size={18}/></button><span className="welcome-footnote">YOUR ENGINEERING JOURNEY STARTS HERE</span></div>
+    </main>
+  );
+
   return (
     <main className={`auth-screen auth-redesign auth-morph-screen auth-mode-${mode}`}>
       <div className="auth-morph-backdrop" aria-hidden="true"><span/><span/><span/></div>
