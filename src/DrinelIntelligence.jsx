@@ -3,7 +3,7 @@ import { supabase } from "./lib/supabase";
 import {
   Bot, BookOpen, CalendarClock, CheckCircle2, ChevronRight, ExternalLink,
   FileText, Lightbulb, LoaderCircle, Plus, Search, Send, ShieldAlert,
-  Sparkles, Target, Trash2, Save, RefreshCw, Paperclip, Download, MessageSquare, X
+  Sparkles, Target, Trash2, Save, RefreshCw, Paperclip, Download, MessageSquare, X, Mic, MicOff, AudioLines, Volume2
 } from "lucide-react";
 
 const RESOURCES = [
@@ -126,9 +126,44 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
   const [domain, setDomain] = useState("");
   const [loadedPlan, setLoadedPlan] = useState(false);
   const [speakingIndex, setSpeakingIndex] = useState(null);
+  const [voiceMode, setVoiceMode] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [voiceError, setVoiceError] = useState("");
+  const [avatarMood, setAvatarMood] = useState("idle");
   const project = projects.find((p) => p.id === projectId) || null;
 
   useEffect(() => { setSection(mode); }, [mode]);
+  useEffect(() => {
+    setAvatarMood(busy ? "thinking" : listening ? "listening" : speakingIndex !== null ? "speaking" : "idle");
+  }, [busy, listening, speakingIndex]);
+  function toggleListening() {
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Recognition) { setVoiceError("Voice input is not supported in this browser. You can still type and use Read aloud."); return; }
+    if (listening) { setListening(false); return; }
+    try {
+      const recognition = new Recognition();
+      recognition.lang = navigator.language || "en-US";
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      let finalText = "";
+      recognition.onstart = () => { setListening(true); setVoiceError(""); setVoiceMode(true); };
+      recognition.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const phrase = event.results[i][0]?.transcript || "";
+          if (event.results[i].isFinal) finalText += phrase;
+          else interim += phrase;
+        }
+        setPrompt((finalText + " " + interim).trim());
+      };
+      recognition.onerror = (event) => {
+        setVoiceError(event.error === "not-allowed" ? "Microphone access was blocked. Allow microphone access in browser settings." : "Voice input stopped. Try again or type your message.");
+        setListening(false);
+      };
+      recognition.onend = () => { setListening(false); if (finalText.trim()) setPrompt(finalText.trim()); };
+      recognition.start();
+    } catch { setListening(false); setVoiceError("Could not start the microphone. Check browser permission and try again."); }
+  }
 
   useEffect(() => {
     let alive = true;
@@ -427,10 +462,10 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
     </div>
     {section === "assistant" && <div className="intel-assistant-grid">
       <section className="panel intel-chat">
-        <div className="intel-panel-head"><div className="intel-icon"><Bot size={19}/></div><div><strong>Drinel AI</strong><span>{project ? "Project memory: " + project.title : "General engineering support"}</span></div><div className="chat-header-actions"><button className={learningMode ? "chat-tool-button active" : "chat-tool-button"} onClick={() => setLearningMode((value) => !value)} title="Toggle step-by-step learning mode"><Lightbulb size={14}/>{learningMode ? "Learning on" : "Learn"}</button><button className="chat-tool-button" onClick={downloadConversation} title="Export conversation"><Download size={14}/></button><button className="chat-tool-button" onClick={clearConversation} title="Clear conversation"><Trash2 size={14}/></button></div></div>
-        <div className="chat-messages">{!chatLoaded && <div className="intel-note">Loading saved project conversation…</div>}{messages.map((item, index) => <div className={"chat-message " + item.role} key={index}><div className="chat-avatar">{item.role === "assistant" ? <Bot size={15}/> : "You"}</div><div className="chat-message-body"><div className="chat-bubble">{item.role === "assistant" ? <FormattedAnswer content={item.content}/> : item.content}</div>{item.role === "assistant" && <div className="answer-actions"><button type="button" className="answer-speak-button" onClick={() => speakAnswer(item.content, index)} aria-label={speakingIndex === index ? "Stop reading answer" : "Read answer aloud"}>{speakingIndex === index ? "■ Stop reading" : "▶ Read aloud"}</button></div>}</div></div>)}{busy && <div className="chat-message assistant"><div className="chat-avatar"><Bot size={15}/></div><div className="chat-bubble"><LoaderCircle className="spin" size={16}/> Thinking…</div></div>}</div>
-        <form className="chat-composer" onSubmit={sendPrompt}><textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={learningMode ? "Ask to learn a concept step by step…" : "Ask about your design, code, calculations, budget or data…"} rows={3}/><div className="chat-composer-actions"><label className="chat-tool-button attach-button"><Paperclip size={15}/> Attach text/data<input type="file" accept=".txt,.md,.csv,.json,text/plain,text/csv,application/json" onChange={(e) => readAttachment(e.target.files?.[0])}/></label>{attachment && <span className="attachment-chip">{attachment.name}<button type="button" onClick={() => setAttachment(null)} aria-label="Remove attachment"><X size={12}/></button></span>}<button className="primary-button" disabled={busy || !chatLoaded || (!prompt.trim() && !attachment)}><Send size={16}/> Send</button></div></form>
-        <p className="intel-disclaimer"><ShieldAlert size={14}/> Treat generated answers as starting points. Verify sources, equations, component ratings and safety before implementation.</p>
+        <div className="intel-panel-head"><div className="intel-icon"><Bot size={19}/></div><div><strong>Drinel AI</strong><span>{project ? "Project memory: " + project.title : "General engineering support"}</span></div><div className="chat-header-actions"><button className={learningMode ? "chat-tool-button active" : "chat-tool-button"} onClick={() => setLearningMode((value) => !value)} title="Toggle step-by-step learning mode"><Lightbulb size={14}/>{learningMode ? "Learning on" : "Learn"}</button><button className={voiceMode ? "chat-tool-button active" : "chat-tool-button"} onClick={() => { setVoiceMode((value) => !value); setVoiceError(""); }} title="Switch between text and voice chat"><AudioLines size={14}/>{voiceMode ? "Voice mode" : "Voice chat"}</button><button className="chat-tool-button" onClick={downloadConversation} title="Export conversation"><Download size={14}/></button><button className="chat-tool-button" onClick={clearConversation} title="Clear conversation"><Trash2 size={14}/></button></div></div>
+        <div className={voiceMode ? "voice-chat-stage" : "voice-chat-stage compact"}><div className={"drinel-voice-avatar mood-" + avatarMood} aria-label={"Drinel AI is " + avatarMood}><div className="avatar-eye eye-left"><i/></div><div className="avatar-eye eye-right"><i/></div><div className="avatar-glow"/></div>{voiceMode && <div className="voice-stage-copy"><strong>{listening ? "I’m listening" : busy ? "Thinking it through" : speakingIndex !== null ? "Speaking with you" : "Talk to Drinel"}</strong><span>{listening ? "Speak clearly; your words will appear below." : "Ask about your project, calculations or design."}</span></div>}{voiceError && <p className="voice-error">{voiceError}</p>}</div><div className="chat-messages">{!chatLoaded && <div className="intel-note">Loading saved project conversation…</div>}{messages.map((item, index) => <div className={"chat-message " + item.role} key={index}><div className="chat-avatar">{item.role === "assistant" ? <Bot size={15}/> : "You"}</div><div className="chat-message-body"><div className="chat-bubble">{item.role === "assistant" ? <FormattedAnswer content={item.content}/> : item.content}</div>{item.role === "assistant" && <div className="answer-actions"><button type="button" className="answer-speak-button" onClick={() => speakAnswer(item.content, index)} aria-label={speakingIndex === index ? "Stop reading answer" : "Read answer aloud"}>{speakingIndex === index ? "■ Stop reading" : "▶ Read aloud"}</button></div>}</div></div>)}{busy && <div className="chat-message assistant"><div className="chat-avatar"><Bot size={15}/></div><div className="chat-bubble"><LoaderCircle className="spin" size={16}/> Thinking…</div></div>}</div>
+        <form className={voiceMode ? "chat-composer voice-composer" : "chat-composer"} onSubmit={sendPrompt}><textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={learningMode ? "Ask to learn a concept step by step…" : "Ask about your design, code, calculations, budget or data…"} rows={3}/><div className="chat-composer-actions"><button type="button" className={listening ? "voice-mic-button listening" : "voice-mic-button"} onClick={toggleListening} title={listening ? "Stop listening" : "Speak to Drinel"} aria-label={listening ? "Stop listening" : "Speak to Drinel"}>{listening ? <MicOff size={17}/> : <Mic size={17}/>}<span>{listening ? "Listening…" : "Speak"}</span></button><label className="chat-tool-button attach-button"><Paperclip size={15}/> Attach text/data<input type="file" accept=".txt,.md,.csv,.json,text/plain,text/csv,application/json" onChange={(e) => readAttachment(e.target.files?.[0])}/></label>{attachment && <span className="attachment-chip">{attachment.name}<button type="button" onClick={() => setAttachment(null)} aria-label="Remove attachment"><X size={12}/></button></span>}<button className="primary-button" disabled={busy || !chatLoaded || (!prompt.trim() && !attachment)}><Send size={16}/> Send</button></div></form>
+        <p className="voice-note"><Volume2 size={13}/> Voice replies use your browser’s available speech voice. Use “Read aloud” under an AI answer to hear it.</p><p className="intel-disclaimer"><ShieldAlert size={14}/> Treat generated answers as starting points. Verify sources, equations, component ratings and safety before implementation.</p>
       </section>
       <aside className="panel intel-side"><h2><Lightbulb size={17}/> Good prompts to start with</h2>{["Help me turn this problem into a feasible student project.", "Compare two possible designs and list their trade-offs.", "Derive the equations I need and define every variable.", "Create a test plan with measurable pass/fail criteria.", "Adapt my bill of materials to my budget and remove anything unnecessary.", "Make a software-only plan with free tools and no physical components.", "Make a hardware-only BOM with quantities, budget estimates and sourcing options for my area.", "Review this bill of materials for missing ratings and risks."].map((item) => <button className="prompt-suggestion" key={item} onClick={() => setPrompt(item)}>{item}<ChevronRight size={15}/></button>)}<div className="intel-note"><strong>Transparent by design</strong><p>Ask Drinel to state assumptions, show units, separate estimates from measured data, and flag anything that needs a verified source.</p></div></aside>
     </div>}
