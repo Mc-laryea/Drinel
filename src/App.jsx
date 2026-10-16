@@ -44,6 +44,7 @@ const UI_LABELS = {
 
 function App() {
   const [session, setSession] = useState(null);
+  const [isOffline, setIsOffline] = useState(() => typeof navigator !== "undefined" ? !navigator.onLine : false);
   const [loading, setLoading] = useState(true);
   const [projectsLoading, setProjectsLoading] = useState(true);
   const [projects, setProjects] = useState([]);
@@ -61,6 +62,17 @@ function App() {
   const [speechVoices, setSpeechVoices] = useState([]);
   const [speechVoice, setSpeechVoice] = useState(() => localStorage.getItem("drinel-speech-voice") || "");
   const [speechRate, setSpeechRate] = useState(() => Number(localStorage.getItem("drinel-speech-rate") || 1));
+  useEffect(() => {
+    const markOnline = () => setIsOffline(false);
+    const markOffline = () => setIsOffline(true);
+    window.addEventListener("online", markOnline);
+    window.addEventListener("offline", markOffline);
+    return () => {
+      window.removeEventListener("online", markOnline);
+      window.removeEventListener("offline", markOffline);
+    };
+  }, []);
+
   const userMeta = session?.user?.user_metadata || {};
   const t = (label) => UI_LABELS[language]?.[label] || label;
 
@@ -160,6 +172,17 @@ function App() {
 
   return (
     <div className="app-shell">
+      {isOffline && <div className="drinel-offline-overlay" role="alert" aria-live="assertive">
+        <div className="drinel-offline-card">
+          <div className="drinel-offline-art" aria-hidden="true">
+            <span className="offline-eye">×</span><span className="offline-eye">×</span>
+            <span className="offline-word">OFFLINE</span>
+          </div>
+          <h2>You’re offline</h2>
+          <p>Drinel can’t reach online services right now. Your current page may remain available, but AI replies and cloud saves need an internet connection.</p>
+          <button type="button" className="primary-button" onClick={() => { if (navigator.onLine) setIsOffline(false); else window.location.reload(); }}>Try again</button>
+        </div>
+      </div>}
       <main className="main">
         <header className="topbar">
           <div className="topbar-leading">
