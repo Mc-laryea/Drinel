@@ -1939,3 +1939,21 @@ button:hover:not(:disabled),[role="button"]:hover,.project-card:hover,.stat-card
 :root[data-theme="light"] .profile-menu-backdrop { background:rgba(21,27,39,.3); }
 :root[data-theme="light"] .profile-details span { background:#f5f2fa;color:#626078;border-color:#e4dcef; }
 :root[data-theme="light"] .profile-settings { background:#faf8fd; }
+
+
+/* Drinel brand contrast: the mark is white throughout dark mode */
+:root[data-theme="dark"] .drinel-symbol,
+[data-theme="dark"] .drinel-symbol,
+.dark .drinel-symbol,
+.theme-dark .drinel-symbol { color:#fff!important; }
+:root[data-theme="dark"] .drinel-logo-mark,
+[data-theme="dark"] .drinel-logo-mark,
+.dark .drinel-logo-mark,
+.theme-dark .drinel-logo-mark { fill:#fff!important; }
+.drinel-top-button { width:42px!important;height:42px!important;display:grid!important;place-items:center!important;padding:8px!important;border-radius:14px!important;border:1px solid var(--border)!important;background:var(--panel-2)!important;color:var(--text)!important;box-shadow:0 3px 12px rgba(0,0,0,.08);transition:transform .2s,border-color .2s,background .2s; }
+.drinel-top-button:hover { transform:translateY(-1px);border-color:#b69be6!important; }
+.drinel-top-button .drinel-symbol { width:100%!important;height:100%!important;display:block;color:var(--text)!important; }
+:root[data-theme="dark"] .drinel-top-button .drinel-symbol,
+[data-theme="dark"] .drinel-top-button .drinel-symbol,
+.dark .drinel-top-button .drinel-symbol,
+.theme-dark .drinel-top-button .drinel-symbol { color:#fff!important; }
