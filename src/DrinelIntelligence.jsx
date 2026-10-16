@@ -353,6 +353,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
       const finalMessages = [...nextMessages, { role: "assistant", content: answer }];
       setMessages(finalMessages);
       await persistConversation(finalMessages);
+      if (voiceMode && "speechSynthesis" in window) { window.setTimeout(() => speakAnswer(answer, finalMessages.length - 1), 120); }
     } catch (error) {
       // Supabase FunctionsHttpError stores the non-2xx Response in error.context.
       // Read its JSON body so the user sees the real server/provider error instead
