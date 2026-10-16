@@ -553,3 +553,21 @@ body.dark:has(.intel-assistant-grid) .chat-composer-actions .primary-button {
     gap: 2px !important;
   }
 }
+
+
+/* Keep the compact AI navigation aligned to the top-left */
+.intel-page:has(.intel-assistant-grid) .intel-tabs,
+.intel-page .intel-tabs {
+  margin-left: 0 !important;
+  margin-right: auto !important;
+  justify-self: start !important;
+}
+@media (min-width: 721px) {
+  .intel-page:has(.intel-assistant-grid) .intel-heading {
+    justify-content: flex-start !important;
+  }
+  .intel-page:has(.intel-assistant-grid) .intel-tabs {
+    order: 0 !important;
+    margin: 0 auto 8px 0 !important;
+  }
+}
