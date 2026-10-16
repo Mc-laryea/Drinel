@@ -212,13 +212,13 @@ function App() {
           </>}
         </div>
       </main>
-      <nav className="bottom-tab-bar" aria-label="Main navigation">
+      {active !== "AI Assistant" && <nav className="bottom-tab-bar" aria-label="Main navigation">
         <button className={active === "Dashboard" && !selectedProject ? "bottom-tab active" : "bottom-tab"} onClick={() => { setSelectedProject(null); navigateTo("Dashboard"); }} aria-label="Home" title="Home"><House size={21}/><span>Home</span></button>
         <button className={active === "AI Assistant" ? "bottom-tab active" : "bottom-tab"} onClick={() => { setSelectedProject(null); navigateTo("AI Assistant"); }} aria-label="AI Assistant" title="AI Assistant"><MessageCircle size={21}/><span>Assistant</span></button>
         <button className="bottom-tab bottom-tab-create" onClick={() => setShowNewProject(true)} aria-label="Create new project" title="Create new project"><Plus size={27}/></button>
         <button className={active === "My Projects" ? "bottom-tab active" : "bottom-tab"} onClick={() => { setSelectedProject(null); navigateTo("My Projects"); }} aria-label="My Projects" title="My Projects"><FolderKanban size={21}/><span>Projects</span></button>
         <button className="bottom-tab bottom-tab-profile" onClick={() => setProfileOpen((open) => !open)} aria-label="Profile and settings" title="Profile and settings"><Avatar user={session.user} size="small"/><span>Profile</span></button>
-      </nav>
+      </nav>}
       {profileOpen && <div className="profile-menu-backdrop" onClick={() => setProfileOpen(false)}><section className="profile-menu" onClick={(e) => e.stopPropagation()}>
         <div className="profile-menu-head"><Avatar user={session.user} size="large"/><div><strong>{userMeta.full_name || userMeta.username || "Engineer"}</strong><span>@{userMeta.username || session.user.email?.split("@")[0] || "engineer"}</span><small>{session.user.email}</small></div><button className="icon-button" onClick={() => setProfileOpen(false)} aria-label="Close profile menu"><X size={16}/></button></div>
         <div className="profile-details">{userMeta.user_type && <span>{userMeta.user_type}</span>}{userMeta.institution && <span>{userMeta.institution}</span>}{userMeta.country && <span>{userMeta.country}</span>}{userMeta.location && <span>{userMeta.location}</span>}</div>
