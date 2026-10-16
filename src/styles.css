@@ -1998,3 +1998,14 @@ button:hover:not(:disabled),[role="button"]:hover,.project-card:hover,.stat-card
  .voice-mic-button span { display:none; }
 }
 @media(prefers-reduced-motion:reduce) { .avatar-glow,.mood-speaking .avatar-eye,.mood-idle .avatar-eye,.voice-mic-button.listening { animation:none!important; } }
+
+
+/* Full-screen connection-loss screen */
+.drinel-offline-overlay { position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:24px;background:rgba(5,6,10,.96);backdrop-filter:blur(16px); }
+.drinel-offline-card { width:min(100%,380px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:28px 22px;border:1px solid rgba(255,255,255,.1);border-radius:24px;background:#0b0b0f;color:#f6f3fa;box-shadow:0 24px 80px rgba(0,0,0,.45); }
+.drinel-offline-art { width:190px;height:190px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:12px;position:relative;background:#000;border-radius:18px;color:#fff; }
+.offline-eye { display:grid;place-items:center;width:46px;height:30px;border-radius:4px;background:#fff;color:#000;font-size:26px;font-weight:800;line-height:1; }
+.offline-word { width:100%;margin-top:8px;font-size:17px;letter-spacing:5px;font-weight:800; }
+.drinel-offline-card h2 { margin:8px 0 0;font-size:23px; }
+.drinel-offline-card p { margin:0 0 8px;color:#b6b1c0;font-size:13px;line-height:1.65; }
+.drinel-offline-card .primary-button { justify-content:center;min-width:130px; }
