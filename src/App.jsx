@@ -263,12 +263,14 @@ function resizeAvatar(file) {
 
 function DrinelLogo({ animated = false }) {
   return <svg className={animated ? "drinel-symbol drinel-symbol-animated" : "drinel-symbol"} viewBox="0 0 120 120" role="img" aria-label="Drinel logo">
-    <circle className="drinel-logo-orbit" cx="60" cy="60" r="43" fill="none" stroke="currentColor" strokeWidth="3.5" strokeDasharray="180 90" transform="rotate(-35 60 60)"/>
-    <path d="M25 76 L25 54 L60 18 L95 54 L95 76" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="square" strokeLinejoin="miter"/>
-    <path d="M25 44 L25 66 L60 102 L95 66 L95 44" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="square" strokeLinejoin="miter" transform="rotate(180 60 60)"/>
+    <g className="drinel-logo-mark" fill="currentColor">
+      <path d="M57 104C33 104 15 86 15 62S33 20 57 20c11 0 20 3 28 10V2h17v61H85V62c0-16-12-28-28-28S29 46 29 62s12 28 28 28v14Z"/>
+      <path d="M58 43c2.6 11.2 6.8 15.4 18 18-11.2 2.6-15.4 6.8-18 18-2.6-11.2-6.8-15.4-18-18 11.2-2.6 15.4-6.8 18-18Z"/>
+      <path d="M88 66c2 8.6 5.2 11.8 13.8 13.8C93.2 81.8 90 85 88 93.6 86 85 82.8 81.8 74.2 79.8 82.8 77.8 86 74.6 88 66Z"/>
+      <path d="M72 83c3.2 13.8 8.2 18.8 22 22-13.8 3.2-18.8 8.2-22 22-3.2-13.8-8.2-18.8-22-22 13.8-3.2 18.8-8.2 22-22Z" transform="translate(0 -9)"/>
+    </g>
   </svg>;
 }
-
 function AuthScreen() {
   const [showWelcome, setShowWelcome] = useState(true);
   const [mode, setMode] = useState("signin");
