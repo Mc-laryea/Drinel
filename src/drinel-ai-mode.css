@@ -94,3 +94,54 @@
   .intel-page:has(.intel-assistant-grid) .chat-composer-actions .voice-mic-button span, .intel-page:has(.intel-assistant-grid) .chat-composer-actions .attach-button { font-size: 11px; }
   .intel-page:has(.intel-assistant-grid) .intel-side { grid-template-columns: 1fr; }
 }
+
+
+/* Viewport-fit layout: chat left, starter prompts right */
+@media (min-width: 1100px) {
+  body:has(.intel-page .intel-assistant-grid) { overflow: hidden; }
+  .main:has(.intel-page .intel-assistant-grid) { height: 100vh; min-height: 0; overflow: hidden; }
+  .main:has(.intel-page .intel-assistant-grid) .content {
+    height: calc(100vh - 64px); min-height: 0; overflow: hidden; padding: 10px 18px;
+    box-sizing: border-box;
+  }
+  .intel-page:has(.intel-assistant-grid) {
+    height: 100%; max-height: 100%; box-sizing: border-box; overflow: hidden;
+    display: flex; flex-direction: column; padding: 8px 16px 12px;
+  }
+  .intel-page:has(.intel-assistant-grid) .intel-heading { flex: 0 0 auto; margin: 0 auto 8px; }
+  .intel-page:has(.intel-assistant-grid) .intel-heading h1 { font-size: 30px; }
+  .intel-page:has(.intel-assistant-grid) .intel-tabs { flex: 0 0 auto; margin-bottom: 10px; }
+  .intel-page:has(.intel-assistant-grid) .intel-assistant-grid {
+    flex: 1 1 auto; min-height: 0; width: 100%; max-width: 1240px;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+    gap: 24px; align-items: stretch; overflow: hidden;
+  }
+  .intel-page:has(.intel-assistant-grid) .intel-chat {
+    min-height: 0; height: 100%; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .intel-page:has(.intel-assistant-grid) .chat-messages {
+    flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto;
+    padding-top: 8px; padding-bottom: 12px;
+  }
+  .intel-page:has(.intel-assistant-grid) .chat-composer { flex: 0 0 auto; }
+  .intel-page:has(.intel-assistant-grid) .voice-note,
+  .intel-page:has(.intel-assistant-grid) .intel-disclaimer { flex: 0 0 auto; }
+  .intel-page:has(.intel-assistant-grid) .intel-side {
+    display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto;
+    padding: 8px 0 0 16px; border-left: 1px solid #e6e6ed;
+  }
+  .intel-page:has(.intel-assistant-grid) .intel-side h2 { margin-bottom: 3px; }
+  .intel-page:has(.intel-assistant-grid) .prompt-suggestion { flex: 0 0 auto; }
+  .intel-page:has(.intel-assistant-grid) .intel-side .intel-note { flex: 0 0 auto; }
+}
+@media (min-width: 721px) and (max-width: 1099px) {
+  .intel-page:has(.intel-assistant-grid) .intel-assistant-grid {
+    display: grid; grid-template-columns: minmax(0,1fr) 260px; gap: 14px;
+  }
+  .intel-page:has(.intel-assistant-grid) .intel-side { display:flex; flex-direction:column; gap:8px; }
+}
+@media (max-width: 720px) {
+  body:has(.intel-page .intel-assistant-grid) { overflow: auto; }
+  .intel-page:has(.intel-assistant-grid) { height: auto; max-height: none; overflow: visible; }
+  .intel-page:has(.intel-assistant-grid) .intel-assistant-grid { display:flex; flex-direction:column; }
+}
