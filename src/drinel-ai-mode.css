@@ -471,3 +471,48 @@ body.dark:has(.intel-assistant-grid) .chat-composer-actions .primary-button {
     font-size: 11px;
   }
 }
+
+
+/* Strong, visibly compact AI section navigation */
+.intel-page .intel-tabs {
+  box-sizing: border-box !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  min-height: 0 !important;
+  height: 38px !important;
+  padding: 3px !important;
+  gap: 3px !important;
+  border-radius: 10px !important;
+  align-items: center !important;
+}
+.intel-page .intel-tabs > button {
+  box-sizing: border-box !important;
+  min-height: 30px !important;
+  height: 30px !important;
+  padding: 4px 8px !important;
+  margin: 0 !important;
+  gap: 4px !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+  border-radius: 7px !important;
+  white-space: nowrap !important;
+}
+.intel-page .intel-tabs > button svg {
+  width: 12px !important;
+  height: 12px !important;
+  flex: 0 0 12px !important;
+}
+@media (max-width: 720px) {
+  .intel-page .intel-tabs {
+    height: 34px !important;
+    padding: 2px !important;
+    gap: 2px !important;
+  }
+  .intel-page .intel-tabs > button {
+    min-height: 28px !important;
+    height: 28px !important;
+    padding: 4px 6px !important;
+    font-size: 10px !important;
+    gap: 3px !important;
+  }
+}
