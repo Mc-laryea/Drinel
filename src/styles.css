@@ -2012,11 +2012,11 @@ button:hover:not(:disabled),[role="button"]:hover,.project-card:hover,.stat-card
 
 
 /* Full-screen voice-chat layout inspired by the supplied recording */
-.voice-chat-stage.voice-active { position:fixed;inset:0;z-index:9998;width:100vw;height:100dvh;min-height:100dvh;padding:24px 20px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:0;border-radius:0;background:#050506;color:#f7f4fb;text-align:center; }
-.voice-active .drinel-voice-avatar { position:relative;width:min(78vw,560px);height:min(58vh,440px);border-radius:0;display:grid;place-items:center;overflow:visible;background:transparent;border:0;box-shadow:none; }
+.voice-chat-stage.voice-active { position:fixed;inset:0;z-index:9998;width:100vw;height:100dvh;min-height:100dvh;padding:24px 20px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:0;border-radius:0;background:#000!important;color:#f7f4fb;text-align:center;box-shadow:none!important;filter:none!important; }
+.voice-active .drinel-voice-avatar { position:relative;width:min(78vw,560px);height:min(58vh,440px);border-radius:0;display:grid;place-items:center;overflow:visible;background:transparent;border:0;box-shadow:none!important;filter:none!important; }
 .voice-active .voice-expression-image { width:100%;height:100%;object-fit:contain;display:block;animation:drinel-expression-arrive 520ms cubic-bezier(.2,.7,.2,1) both;will-change:opacity,transform; }
 @keyframes drinel-expression-arrive { from{opacity:.45;transform:translateY(7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)} }
-.voice-active .avatar-glow { inset:0;border:0;border-radius:0;animation:drinel-frame-glow 3.4s ease-in-out infinite;pointer-events:none; }
+.voice-active .avatar-glow { display:none!important;animation:none!important;box-shadow:none!important;filter:none!important; }
 @keyframes drinel-frame-glow { 0%,100%{opacity:.22;filter:blur(14px)}50%{opacity:.5;filter:blur(28px)} }
 .voice-exit-button { position:absolute;top:max(22px,env(safe-area-inset-top));right:22px;width:46px;height:46px;border:1px solid rgba(255,255,255,.15);border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);color:#fff; }
 .voice-active .voice-stage-copy { margin-top:28px;gap:9px;align-items:center;max-width:90%; }
@@ -2024,7 +2024,15 @@ button:hover:not(:disabled),[role="button"]:hover,.project-card:hover,.stat-card
 .voice-active .voice-stage-copy span { color:#a9a5b0;font-size:13px;max-width:320px;min-height:20px; }
 .voice-active .voice-error { margin-top:12px; }
 .voice-full-controls { position:absolute;bottom:max(34px,calc(env(safe-area-inset-bottom) + 20px));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:10px; }
-.voice-full-controls .voice-mic-button { width:66px;height:66px;border:0;border-radius:50%;background:#f7f4fb;color:#17131e;display:grid;place-items:center;box-shadow:0 8px 30px rgba(0,0,0,.35); }
+.voice-full-controls .voice-mic-button { width:66px;height:66px;border:0;border-radius:50%;background:#f7f4fb;color:#17131e;display:grid;place-items:center;box-shadow:none!important;filter:none!important; }
 .voice-full-controls .voice-mic-button.listening { background:#cbb5f2;color:#17131e; }
 .voice-full-controls span { color:#9c97a5;font-size:11px;letter-spacing:.2px; }
 @media(prefers-reduced-motion:reduce){.voice-active .avatar-glow,.voice-active .voice-expression-image{animation:none!important;transform:none!important}}
+
+
+/* Virtual companion: pure black stage, no glow or lighting effects */
+.voice-chat-stage.voice-active,.voice-chat-stage.voice-active * { text-shadow:none!important; }
+.voice-chat-stage.voice-active { background:#000!important;box-shadow:none!important;filter:none!important; }
+.voice-chat-stage.voice-active .drinel-voice-avatar,.voice-chat-stage.voice-active .voice-expression-image,.voice-chat-stage.voice-active .voice-stage-copy,.voice-chat-stage.voice-active .voice-full-controls { box-shadow:none!important;filter:none!important; }
+.voice-chat-stage.voice-active .avatar-glow { display:none!important; }
+.voice-chat-stage.voice-active .voice-expression-image { background:transparent!important; }
