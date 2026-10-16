@@ -7,7 +7,8 @@ import {
   Activity, ArrowUpRight, Bot, Box, Calculator, CalendarClock, CheckCircle2, ChevronRight,
   CircleHelp, ClipboardList, Code2, FolderKanban, LayoutDashboard, Library,
   LineChart, MoreHorizontal, Package, Plus, ShieldCheck,
-  Sparkles, TestTube2, Wrench, X, LogOut, Sun, Moon, ArrowLeft, Menu
+  Sparkles, TestTube2, Wrench, X, LogOut, Sun, Moon, ArrowLeft, Menu,
+  House, MessageCircle, Bell, UserRound
 } from "lucide-react";
 import { AreaChart, Area, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
@@ -159,30 +160,14 @@ function App() {
 
   return (
     <div className="app-shell">
-      {mobileNavOpen && <button className="sidebar-scrim" aria-label="Close navigation" onClick={() => setMobileNavOpen(false)} />}
-      <aside className={mobileNavOpen ? "sidebar mobile-open" : "sidebar"}>
-        <div className="brand"><div className="brand-mark">D</div><div><strong>DRINEL</strong><span>From Idea to Build.</span></div></div>
-        <nav className="nav">{nav.map(([label, Icon]) => (
-          <button key={label} className={active === label ? "nav-item active" : "nav-item"} onClick={() => {
-            navigateTo(label);
-          }}><Icon size={18}/><span>{t(label)}</span></button>
-        ))}</nav>
-        <div className="sidebar-spacer"/>
-        <div className="upgrade-card"><Sparkles size={18}/><strong>Build smarter with Drinel AI</strong><span>Turn engineering ideas into complete, buildable projects.</span><button onClick={() => setShowNewProject(true)}>Start a project <ArrowUpRight size={14}/></button></div>
-        <button className="user-row user-profile-trigger" onClick={() => setProfileOpen((open) => !open)} aria-expanded={profileOpen}>
-          <Avatar user={session.user} size="regular"/><div><strong>{userMeta.full_name || userMeta.username || session.user.email?.split("@")[0] || "Engineer"}</strong><span>{userMeta.user_type || "Engineering workspace"}</span></div><MoreHorizontal size={18}/>
-        </button>
-      </aside>
-
       <main className="main">
         <header className="topbar">
           <div className="topbar-leading">
-            <button className="icon-button mobile-menu-trigger" title="Open navigation" aria-label="Open navigation" onClick={() => setMobileNavOpen(true)}><Menu size={19}/></button>
             {(selectedProject || active !== "Dashboard") && <button className="icon-button back-arrow-top" title="Go back" aria-label="Go back" onClick={() => selectedProject ? navigateTo("My Projects") : navigateTo("Dashboard")}><ArrowLeft size={18}/></button>}
-            <h1 className="current-page-title">{selectedProject?.title || t(active)}</h1>
+            <div className="page-title-capsule"><span className="page-title-glint"/><h1 className="current-page-title">{selectedProject?.title || t(active)}</h1></div>
           </div>
           <div className="top-actions">
-            <button className="profile-top-trigger" onClick={() => setProfileOpen((open) => !open)} aria-label="Open profile menu"><Avatar user={session.user} size="small"/></button>
+            <button className="profile-top-trigger top-profile-button" onClick={() => setProfileOpen((open) => !open)} aria-label="Open profile menu" aria-expanded={profileOpen}><Avatar user={session.user} size="small"/></button>
           </div>
         </header>
         <div className="content">
@@ -204,6 +189,13 @@ function App() {
           </>}
         </div>
       </main>
+      <nav className="bottom-tab-bar" aria-label="Main navigation">
+        <button className={active === "Dashboard" && !selectedProject ? "bottom-tab active" : "bottom-tab"} onClick={() => { setSelectedProject(null); navigateTo("Dashboard"); }} aria-label="Home" title="Home"><House size={21}/><span>Home</span></button>
+        <button className={active === "AI Assistant" ? "bottom-tab active" : "bottom-tab"} onClick={() => { setSelectedProject(null); navigateTo("AI Assistant"); }} aria-label="AI Assistant" title="AI Assistant"><MessageCircle size={21}/><span>Assistant</span></button>
+        <button className="bottom-tab bottom-tab-create" onClick={() => setShowNewProject(true)} aria-label="Create new project" title="Create new project"><Plus size={27}/></button>
+        <button className={active === "My Projects" ? "bottom-tab active" : "bottom-tab"} onClick={() => { setSelectedProject(null); navigateTo("My Projects"); }} aria-label="My Projects" title="My Projects"><FolderKanban size={21}/><span>Projects</span></button>
+        <button className="bottom-tab bottom-tab-profile" onClick={() => setProfileOpen((open) => !open)} aria-label="Profile and settings" title="Profile and settings"><Avatar user={session.user} size="small"/><span>Profile</span></button>
+      </nav>
       {profileOpen && <div className="profile-menu-backdrop" onClick={() => setProfileOpen(false)}><section className="profile-menu" onClick={(e) => e.stopPropagation()}>
         <div className="profile-menu-head"><Avatar user={session.user} size="large"/><div><strong>{userMeta.full_name || userMeta.username || "Engineer"}</strong><span>@{userMeta.username || session.user.email?.split("@")[0] || "engineer"}</span><small>{session.user.email}</small></div><button className="icon-button" onClick={() => setProfileOpen(false)} aria-label="Close profile menu"><X size={16}/></button></div>
         <div className="profile-details">{userMeta.user_type && <span>{userMeta.user_type}</span>}{userMeta.institution && <span>{userMeta.institution}</span>}{userMeta.country && <span>{userMeta.country}</span>}{userMeta.location && <span>{userMeta.location}</span>}</div>
@@ -220,6 +212,10 @@ function App() {
           <label>AI speech voice<select value={speechVoice} onChange={(e) => changeSpeechVoice(e.target.value)}><option value="">System default</option>{speechVoices.map((voice) => <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} ({voice.lang})</option>)}</select></label>
           <small>Voice options depend on the device and browser. Your preference is saved to your profile where supported.</small>
           <label>AI speech speed<select value={speechRate} onChange={(e) => changeSpeechRate(e.target.value)}><option value="0.8">Slow</option><option value="1">Normal</option><option value="1.15">Fast</option><option value="1.3">Very fast</option></select></label>
+        </div>
+        <div className="profile-menu-navigation">
+          <strong>Workspace</strong>
+          {nav.filter(([label]) => ["Engineering Lab", "Knowledge Base", "Project Planner"].includes(label)).map(([label, Icon]) => <button key={label} className="profile-menu-item" onClick={() => { setSelectedProject(null); navigateTo(label); setProfileOpen(false); }}><Icon size={16}/>{t(label)}<ChevronRight size={15}/></button>)}
         </div>
         <button className="profile-menu-item" onClick={() => { setActive("Dashboard"); setSelectedProject(null); setProfileOpen(false); }}><Activity size={16}/> View progress & stats <ChevronRight size={15}/></button>
         <button className="profile-menu-item" aria-expanded={showHelp} onClick={() => setShowHelp((open) => !open)}><CircleHelp size={16}/> Help & support <span className="theme-status">{showHelp ? "Hide" : "Open"}</span></button>
