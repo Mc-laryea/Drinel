@@ -436,3 +436,38 @@ body.dark:has(.intel-assistant-grid) .chat-composer-actions .primary-button {
     margin-right: auto;
   }
 }
+
+
+/* Compact the AI page navigation bar without changing the main app sidebar */
+.intel-page:has(.intel-assistant-grid) .intel-tabs {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  min-height: 0;
+}
+.intel-page:has(.intel-assistant-grid) .intel-tabs button {
+  min-height: 30px;
+  padding: 5px 9px;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 1.1;
+  border-radius: 8px;
+}
+.intel-page:has(.intel-assistant-grid) .intel-tabs button svg {
+  width: 13px;
+  height: 13px;
+}
+@media (max-width: 720px) {
+  .intel-page:has(.intel-assistant-grid) .intel-tabs {
+    gap: 3px;
+    padding: 3px;
+  }
+  .intel-page:has(.intel-assistant-grid) .intel-tabs button {
+    min-height: 28px;
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+}
