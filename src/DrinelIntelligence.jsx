@@ -455,7 +455,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
 
   return <div className="intel-page">
     <div className="intel-heading">
-      <div><p className="eyebrow"><Sparkles size={14}/> DRINEL INTELLIGENCE</p><h1>{section === "assistant" ? "AI Engineering Assistant" : section === "knowledge" ? "Engineering Knowledge Base" : "Smart Project Planner"}</h1><p>Research, plan and work through your engineering lifecycle with traceable assumptions.</p></div>
+      <div><h1>{section === "assistant" ? "AI Engineering Assistant" : section === "knowledge" ? "Engineering Knowledge Base" : "Smart Project Planner"}</h1></div>
       <div className="intel-project-select"><label>Project context<select value={projectId} onChange={(e) => setProjectId(e.target.value)}><option value="">General engineering question</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</select></label></div>
     </div>
     <div className="intel-tabs">
