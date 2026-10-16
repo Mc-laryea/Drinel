@@ -402,3 +402,37 @@ body.dark:has(.intel-assistant-grid) .chat-composer-actions .primary-button {
   .intel-page:has(.intel-assistant-grid) .chat-composer { min-height: 90px; }
   .intel-page:has(.intel-assistant-grid) .chat-composer textarea { min-height: 36px; height: 36px; }
 }
+
+
+/* AI page top bar: navigation tabs left, project context right */
+@media (min-width: 721px) {
+  .intel-page:has(.intel-assistant-grid) .intel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+  .intel-page:has(.intel-assistant-grid) .intel-project-select {
+    order: 2;
+    margin-left: auto;
+    margin-right: 0;
+  }
+  .intel-page:has(.intel-assistant-grid) .intel-tabs {
+    order: 1;
+    margin: 0 auto 8px 0;
+  }
+}
+@media (max-width: 720px) {
+  .intel-page:has(.intel-assistant-grid) .intel-heading {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+  }
+  .intel-page:has(.intel-assistant-grid) .intel-project-select { margin-left: auto; }
+  .intel-page:has(.intel-assistant-grid) .intel-tabs {
+    justify-content: flex-start;
+    margin-left: 0;
+    margin-right: auto;
+  }
+}
