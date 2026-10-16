@@ -1957,3 +1957,44 @@ button:hover:not(:disabled),[role="button"]:hover,.project-card:hover,.stat-card
 [data-theme="dark"] .drinel-top-button .drinel-symbol,
 .dark .drinel-top-button .drinel-symbol,
 .theme-dark .drinel-top-button .drinel-symbol { color:#fff!important; }
+
+
+/* Voice chat and expressive Drinel avatar */
+.voice-chat-stage { min-height:210px; padding:22px 18px 16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; border-bottom:1px solid var(--border); background:radial-gradient(ellipse at 50% 40%,rgba(182,155,230,.13),transparent 62%),linear-gradient(145deg,rgba(182,155,230,.035),transparent); text-align:center; transition:min-height .25s ease; }
+.voice-chat-stage.compact { min-height:94px; padding:10px; flex-direction:row; justify-content:flex-start; text-align:left; gap:13px; }
+.drinel-voice-avatar { position:relative; flex:none; width:124px; height:86px; display:flex; align-items:center; justify-content:center; gap:10px; border-radius:50%; background:radial-gradient(ellipse,rgba(190,164,233,.14),rgba(11,13,22,.3) 68%,transparent 70%); filter:drop-shadow(0 0 18px rgba(182,155,230,.12)); }
+.voice-chat-stage.compact .drinel-voice-avatar { width:66px;height:52px; }
+.avatar-eye { position:relative; width:39px;height:29px; overflow:hidden; border-radius:50% 50% 45% 45%; background:#f7f5fc; box-shadow:0 0 18px rgba(197,176,239,.22); transition:all .2s ease; }
+.avatar-eye i { position:absolute; left:50%;top:50%;width:13px;height:13px;transform:translate(-50%,-50%);border-radius:50%;background:#191522;box-shadow:0 0 0 3px #9e8bc2; transition:all .2s ease; }
+.avatar-glow { position:absolute;inset:4px;border:1px solid rgba(182,155,230,.23);border-radius:50%;pointer-events:none;animation:drinel-avatar-pulse 3s ease-in-out infinite; }
+.voice-chat-stage.compact .avatar-eye { width:23px;height:17px; }
+.voice-chat-stage.compact .avatar-eye i { width:8px;height:8px;box-shadow:0 0 0 2px #9e8bc2; }
+.voice-stage-copy { display:flex;flex-direction:column;gap:5px; }
+.voice-stage-copy strong { font-size:14px;color:var(--text); }
+.voice-stage-copy span { max-width:300px;font-size:11px;line-height:1.5;color:var(--muted); }
+.voice-chat-stage.compact .avatar-glow { animation:none; }
+.voice-chat-stage.mood-listening .avatar-eye { transform:scaleY(1.08); }
+.mood-listening .avatar-eye i { transform:translate(-50%,-50%) translateY(2px); }
+.mood-thinking .eye-left i { transform:translate(-70%,-80%); }
+.mood-thinking .eye-right i { transform:translate(-30%,-80%); }
+.mood-speaking .avatar-eye { animation:drinel-eye-talk .38s ease-in-out infinite alternate; }
+.mood-speaking .avatar-eye i { transform:translate(-50%,-50%) scale(1.12); }
+.mood-idle .avatar-eye { animation:drinel-eye-blink 5s infinite; }
+.voice-mic-button { display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 12px;border:1px solid var(--border);border-radius:11px;background:var(--panel-2);color:var(--text);font-size:11px;font-weight:650; }
+.voice-mic-button:hover,.voice-mic-button.listening { border-color:#b69be6;background:rgba(182,155,230,.13);color:#c9b3f0; }
+.voice-mic-button.listening { animation:voice-mic-pulse 1.2s ease-in-out infinite; }
+.voice-error { margin:0;color:#e6a7b2;font-size:11px;line-height:1.5;max-width:420px; }
+.voice-note { display:flex;align-items:center;gap:6px;margin:8px 0 0;color:var(--muted);font-size:10px;line-height:1.5; }
+.voice-composer textarea { min-height:64px; }
+@keyframes drinel-avatar-pulse { 0%,100%{transform:scale(.94);opacity:.45}50%{transform:scale(1.04);opacity:1} }
+@keyframes drinel-eye-blink { 0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.12)} }
+@keyframes drinel-eye-talk { from{transform:scaleY(.82)}to{transform:scaleY(1.1)} }
+@keyframes voice-mic-pulse { 0%,100%{box-shadow:0 0 0 0 rgba(182,155,230,.0)}50%{box-shadow:0 0 0 5px rgba(182,155,230,.13)} }
+@media(max-width:600px) {
+ .voice-chat-stage { min-height:190px; }
+ .voice-chat-stage.compact { min-height:82px; }
+ .drinel-voice-avatar { width:106px;height:76px; }
+ .chat-composer-actions { flex-wrap:wrap; }
+ .voice-mic-button span { display:none; }
+}
+@media(prefers-reduced-motion:reduce) { .avatar-glow,.mood-speaking .avatar-eye,.mood-idle .avatar-eye,.voice-mic-button.listening { animation:none!important; } }
