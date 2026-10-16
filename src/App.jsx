@@ -309,7 +309,7 @@ function AuthScreen() {
       <div className="auth-morph-backdrop" aria-hidden="true"><span/><span/><span/></div>
       <section className="auth-showcase" aria-label="About Drinel">
         <div className="auth-showcase-top">
-          <div className="brand-mark">D</div>
+          <div className="brand-mark"><DrinelLogo/></div>
           <div><strong>DRINEL</strong><span>From Idea to Build.</span></div>
         </div>
         <div className="auth-showcase-content">
