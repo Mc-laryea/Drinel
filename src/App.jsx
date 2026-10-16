@@ -150,7 +150,7 @@ function App() {
     setActive("My Projects");
   }
 
-  if (loading) return <div className="loading-screen"><DrinelLogo animated={true}/><strong>Loading Drinel...</strong></div>;
+  if (loading) return <div className="loading-screen" role="status" aria-label="Loading"><DrinelLogo animated={true}/></div>;
   if (!session) return <AuthScreen />;
 
   const inProgress = projects.filter((p) => !["completed", "paused"].includes(p.status)).length;
@@ -228,8 +228,8 @@ function App() {
   );
 }
 
-function WorkspaceLoading({ title }) {
-  return <div className="workspace-loading" role="status" aria-live="polite"><div className="loading-visual"><div className="loading-ring"/><div className="loading-mark"><DrinelLogo animated={true}/></div></div><p className="eyebrow">PREPARING YOUR WORKSPACE</p><h2>{title}</h2><p>Arranging your tools and loading the next view…</p><div className="loading-bars"><i/><i/><i/></div></div>;
+function WorkspaceLoading() {
+  return <div className="workspace-loading" role="status" aria-label="Loading"><div className="loading-visual"><div className="loading-ring"/><div className="loading-mark"><DrinelLogo animated={true}/></div></div></div>;
 }
 
 function Avatar({ user, size = "regular" }) {
