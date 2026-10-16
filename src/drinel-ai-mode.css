@@ -172,3 +172,50 @@
   .intel-page:has(.intel-assistant-grid) .chat-composer { padding: 9px 11px 8px; }
   .intel-page:has(.intel-assistant-grid) .chat-composer textarea { height: 32px; min-height: 28px; }
 }
+
+
+/* AI Assistant navigation: collapse into a floating squircle on desktop */
+@media (min-width: 900px) {
+  body:has(.intel-page .intel-assistant-grid) .sidebar,
+  body:has(.intel-page .intel-assistant-grid) aside.sidebar {
+    width: 66px;
+    min-width: 66px;
+    padding: 14px 9px;
+    border: 1px solid rgba(220,224,242,.88);
+    border-radius: 23px;
+    inset: auto auto 18px 18px;
+    min-height: 0;
+    height: auto;
+    max-height: calc(100vh - 36px);
+    overflow: hidden;
+    background: rgba(255,255,255,.88);
+    box-shadow: 0 14px 40px rgba(38,45,84,.16);
+    backdrop-filter: blur(20px);
+    transition: width .32s cubic-bezier(.2,.8,.2,1), padding .32s ease, border-radius .32s ease;
+  }
+  body:has(.intel-page .intel-assistant-grid) .sidebar .brand,
+  body:has(.intel-page .intel-assistant-grid) aside.sidebar .brand {
+    justify-content: center; padding: 0 0 12px; gap: 0;
+  }
+  body:has(.intel-page .intel-assistant-grid) .sidebar .brand strong,
+  body:has(.intel-page .intel-assistant-grid) .sidebar .brand span,
+  body:has(.intel-page .intel-assistant-grid) .sidebar .sidebar-search,
+  body:has(.intel-page .intel-assistant-grid) .sidebar .nav-item span,
+  body:has(.intel-page .intel-assistant-grid) .sidebar .nav-item .nav-label,
+  body:has(.intel-page .intel-assistant-grid) .sidebar .upgrade-card,
+  body:has(.intel-page .intel-assistant-grid) .sidebar .user-row > div:nth-child(2) {
+    display: none;
+  }
+  body:has(.intel-page .intel-assistant-grid) .sidebar .nav { margin-top: 0; gap: 7px; }
+  body:has(.intel-page .intel-assistant-grid) .sidebar .nav-item {
+    justify-content: center; padding: 12px 0; gap: 0; border-radius: 15px;
+  }
+  body:has(.intel-page .intel-assistant-grid) .sidebar .user-row { justify-content: center; padding: 12px 0 0; }
+  body:has(.intel-page .intel-assistant-grid) .main {
+    margin-left: 0; width: 100%;
+  }
+  body:has(.intel-page .intel-assistant-grid) .content { padding-left: 96px; }
+}
+@media (max-width: 899px) {
+  .intel-page:has(.intel-assistant-grid) .chat-composer textarea::placeholder { font-size: 12px; }
+}
