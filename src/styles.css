@@ -3151,3 +3151,67 @@ body { background-image:none!important; }
 }
 .intel-history-item { background:#f9fafb!important; color:#374151!important; border-color:#e5e7eb!important; }
 input, textarea, select { background-color:#fff!important; color:#202124!important; border-color:#d1d5db!important; }
+
+
+/* Drinel ChatGPT-inspired UI pass — restrained surfaces, readable typography, no gradients. */
+:root {
+  --bg:#ffffff!important; --panel:#ffffff!important; --panel-2:#f7f7f8!important;
+  --border:#e5e5e5!important; --muted:#6b7280!important; --text:#202123!important;
+  --primary:#10a37f!important; --cyan:#10a37f!important;
+  color-scheme:light!important; font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+}
+html,body,#root {min-height:100%;background:#fff!important;color:#202123!important;}
+body {font-size:14px;line-height:1.5;}
+button,input,textarea,select {font:inherit;}
+.app-shell {display:flex;min-height:100dvh;background:#fff!important;color:#202123!important;}
+.main {min-width:0;flex:1;background:#fff!important;}
+.topbar {position:sticky;top:0;z-index:20;min-height:58px;margin:0;padding:10px 22px;background:rgba(255,255,255,.96)!important;border:0!important;border-bottom:1px solid #f0f0f0!important;border-radius:0!important;backdrop-filter:blur(12px);}
+.topbar-leading {gap:10px;}
+.page-title-capsule {background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;}
+.page-title-glint {display:none!important;}
+.current-page-title {font-size:16px!important;font-weight:600!important;letter-spacing:-.02em!important;color:#202123!important;}
+.content {width:100%;max-width:1180px;margin:0 auto;padding:26px clamp(16px,3vw,36px) 100px!important;background:#fff!important;}
+.hero {display:flex;align-items:center;justify-content:space-between;gap:20px;padding:8px 0 24px!important;margin:0 0 12px!important;border:0!important;background:transparent!important;}
+.hero h1 {font-size:clamp(25px,3vw,32px)!important;line-height:1.2!important;letter-spacing:-.045em!important;font-weight:650!important;color:#202123!important;}
+.hero p:not(.eyebrow) {font-size:14px!important;color:#6b7280!important;}
+.eyebrow {font-size:11px!important;font-weight:650!important;letter-spacing:.08em!important;color:#737373!important;}
+.primary-button {background:#10a37f!important;color:#fff!important;border:1px solid #10a37f!important;border-radius:999px!important;padding:10px 16px!important;font-weight:600!important;box-shadow:none!important;transition:background .15s ease!important;}
+.primary-button:hover {background:#0e906f!important;transform:none!important;}
+.secondary-button,.icon-button,.back-arrow-top {background:#fff!important;color:#404040!important;border:1px solid #e5e5e5!important;border-radius:999px!important;box-shadow:none!important;}
+.stat-grid {gap:12px!important;margin:10px 0 22px!important;}
+.stat-card,.panel,.my-project-card,.my-project-empty,.profile-identity-card,.profile-stats-card,.profile-section-card,.workflow-panel {
+  background:#fff!important;border:1px solid #e5e5e5!important;border-radius:14px!important;box-shadow:none!important;
+}
+.stat-card {padding:18px!important;gap:12px!important;}
+.stat-card .stat-icon,.project-icon,.banner-icon,.step-icon {background:#f7f7f8!important;color:#555!important;border-radius:10px!important;box-shadow:none!important;}
+.stat-card strong {font-size:25px!important;letter-spacing:-.04em!important;color:#202123!important;}
+.stat-card p,.stat-card span,.panel p {color:#737373!important;}
+.dashboard-grid {gap:16px!important;}
+.panel {padding:20px!important;}
+.panel-heading h2,.panel h2,.profile-section-card h2 {font-size:15px!important;font-weight:650!important;letter-spacing:-.015em!important;color:#202123!important;}
+.chart {min-height:210px;}
+.project-row {border-bottom:1px solid #f0f0f0!important;border-radius:8px!important;transition:background .15s ease!important;}
+.project-row:hover,.my-project-card:hover {background:#f9f9f9!important;transform:none!important;box-shadow:none!important;}
+.workspace-banner,.profile-workspace-banner {background:#f7f7f8!important;border:1px solid #ededed!important;border-radius:14px!important;box-shadow:none!important;}
+.workspace-banner *,.profile-workspace-banner * {color:#202123!important;}
+.my-projects-grid {gap:14px!important;}
+.my-project-card {text-align:left!important;padding:20px!important;}
+.progress-track {background:#e9e9e9!important;border-radius:99px!important;}
+.progress-track i {background:#10a37f!important;border-radius:99px!important;}
+input,textarea,select {background:#fff!important;color:#202123!important;border:1px solid #d9d9d9!important;border-radius:10px!important;box-shadow:none!important;}
+input:focus,textarea:focus,select:focus {outline:2px solid rgba(16,163,127,.18)!important;border-color:#10a37f!important;}
+.modal,.dialog {background:#fff!important;border:1px solid #e5e5e5!important;border-radius:18px!important;box-shadow:0 12px 36px rgba(0,0,0,.12)!important;}
+.bottom-tab-bar {background:rgba(255,255,255,.96)!important;border:1px solid #e5e5e5!important;box-shadow:0 4px 18px rgba(0,0,0,.06)!important;backdrop-filter:blur(12px);}
+.bottom-tab {color:#737373!important;}.bottom-tab.active {color:#10a37f!important;background:#eaf7f2!important;}
+.avatar {background:#e9f5f0!important;color:#176c57!important;border:1px solid #d8eee5!important;box-shadow:none!important;}
+.loading-screen {background:#fff!important;}
+@media(max-width:760px) {
+  .topbar {min-height:54px;padding:8px 14px!important;}
+  .content {padding:18px 14px 100px!important;}
+  .hero {align-items:flex-start!important;flex-direction:column!important;gap:12px!important;}
+  .hero .primary-button {align-self:flex-start;}
+  .stat-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+  .dashboard-grid {grid-template-columns:minmax(0,1fr)!important;}
+  .panel {padding:16px!important;}
+  .my-projects-grid {grid-template-columns:minmax(0,1fr)!important;}
+}
