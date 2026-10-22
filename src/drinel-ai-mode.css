@@ -973,3 +973,11 @@ body:has(.intel-assistant-grid) {
 .intel-page:has(.intel-assistant-grid) .chat-composer {
   transform: translateY(-8px);
 }
+
+
+/* Lift composer further from the screen edge */
+@media (max-width: 720px) {
+  .intel-page:has(.intel-assistant-grid) .chat-composer {
+    transform: translateY(-16px);
+  }
+}
