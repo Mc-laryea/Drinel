@@ -2098,3 +2098,41 @@ button:hover:not(:disabled),[role="button"]:hover,.project-card:hover,.stat-card
 @keyframes drinel-white-eye-drift { 0%,100%{translate:0 0} 26%{translate:-4px 1px} 54%{translate:4px -1px} 77%{translate:1px 2px} }
 @keyframes drinel-think-drift { 0%,100%{translate:0 0} 35%{translate:4px -5px} 67%{translate:-2px -3px} }
 @media(prefers-reduced-motion:reduce){.drinel-eye{animation:none!important}.drinel-upper-lid,.drinel-lower-lid,.drinel-brow{transition:none!important}}
+
+
+/* Minimal asymmetric geometric eye avatar — tuned to the visual reference. */
+.voice-active .drinel-eyes-svg {
+  width: min(92vw, 760px);
+  height: min(42vh, 330px);
+  overflow: visible;
+  animation: drinel-eye-float 7s ease-in-out infinite;
+}
+.drinel-eye-shape {
+  fill: #fff;
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 1px rgba(255,255,255,.18));
+}
+.drinel-eye-small { animation: drinel-small-eye-blink 6.2s ease-in-out infinite; }
+.drinel-eye-large { animation: drinel-large-eye-blink 6.2s ease-in-out infinite; }
+.eyes-listening .drinel-eye-shape { animation-duration: 4.8s; }
+.eyes-speaking .drinel-eye-shape { animation-duration: 3.4s; }
+.eyes-thinking .drinel-eye-shape { animation-duration: 5.4s; }
+@keyframes drinel-small-eye-blink {
+  0%, 43%, 46%, 78%, 81%, 100% { transform: scaleY(1); }
+  44.5%, 79.5% { transform: scaleY(.08); }
+}
+@keyframes drinel-large-eye-blink {
+  0%, 43%, 46%, 78%, 81%, 100% { transform: scaleY(1); }
+  44.5%, 79.5% { transform: scaleY(.08); }
+}
+@keyframes drinel-eye-float {
+  0%, 100% { transform: translate3d(0,0,0); }
+  30% { transform: translate3d(-3px,1px,0); }
+  65% { transform: translate3d(3px,-1px,0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice-active .drinel-eyes-svg,
+  .drinel-eye-shape { animation: none !important; }
+}
