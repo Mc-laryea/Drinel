@@ -109,9 +109,29 @@ function FormattedAnswer({ content }) {
 
 
 function DrinelEyes({ mood = "idle" }) {
-  return <svg className={"drinel-eyes-svg eyes-" + mood} viewBox="25 25 145 110" role="img" aria-label={"Drinel minimal animated eyes: " + mood}>
-    <ellipse className="drinel-eye-shape drinel-eye-small" cx="68" cy="80" rx="12" ry="21" />
-    <circle className="drinel-eye-shape drinel-eye-large" cx="124" cy="80" r="24" />
+  return <svg
+    className={"drinel-eyes-svg eyes-" + mood}
+    viewBox="18 25 155 110"
+    role="img"
+    aria-label={"Drinel minimal animated eyes: " + mood}
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <defs>
+      <filter id="drinel-eye-glow" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="2.2" result="blur" />
+        <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
+      <linearGradient id="drinel-eye-white" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#FFFFFF" />
+        <stop offset="100%" stopColor="#EDEBFA" />
+      </linearGradient>
+    </defs>
+    <g className="drinel-eye-small-wrap">
+      <ellipse className="drinel-eye-shape drinel-eye-small" cx="68" cy="80" rx="12.5" ry="21.5" fill="url(#drinel-eye-white)" stroke="#FFFFFF" strokeWidth="1.25" filter="url(#drinel-eye-glow)" />
+    </g>
+    <g className="drinel-eye-large-wrap">
+      <circle className="drinel-eye-shape drinel-eye-large" cx="124" cy="80" r="24.5" fill="url(#drinel-eye-white)" stroke="#FFFFFF" strokeWidth="1.25" filter="url(#drinel-eye-glow)" />
+    </g>
   </svg>;
 }
 
