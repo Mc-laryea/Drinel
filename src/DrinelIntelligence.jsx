@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "./lib/supabase";
 import {
   Bot, BookOpen, CalendarClock, CheckCircle2, ChevronRight, ExternalLink,
@@ -161,6 +161,14 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
   const [avatarMood, setAvatarMood] = useState("idle");
   const [responseMood, setResponseMood] = useState("idle");
   const [voiceTranscript, setVoiceTranscript] = useState("");
+  const recognitionRef = useRef(null);
+  const silenceTimerRef = useRef(null);
+  const voiceSessionRef = useRef(false);
+  const welcomePlayedRef = useRef(false);
+  const voiceModeRef = useRef(voiceMode);
+  const busyRef = useRef(busy);
+  useEffect(() => { voiceModeRef.current = voiceMode; }, [voiceMode]);
+  useEffect(() => { busyRef.current = busy; }, [busy]);
   const project = projects.find((p) => p.id === projectId) || null;
 
   useEffect(() => { setSection(mode); }, [mode]);
@@ -178,35 +186,136 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
     if (/\b(step 1|first,|procedure|calculate|equation|derive|let's work|analysis)\b/.test(value)) return "focused";
     return "engaged";
   }
-  function toggleListening() {
+  function stopRecognition() {
+    if (silenceTimerRef.current) window.clearTimeout(silenceTimerRef.current);
+    silenceTimerRef.current = null;
+    voiceSessionRef.current = false;
+    try { recognitionRef.current?.stop(); } catch {}
+    recognitionRef.current = null;
+    setListening(false);
+  }
+
+  function startRecognition() {
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!Recognition) { setVoiceError("Voice input is not supported in this browser. You can still type and use Read aloud."); return; }
-    if (listening) { setListening(false); return; }
+    if (!Recognition) {
+      setVoiceError("Automatic voice listening is not supported in this browser. Try Chrome, allow microphone access, or type your message.");
+      return;
+    }
+    if (!voiceModeRef.current || busyRef.current || recognitionRef.current) return;
     try {
       const recognition = new Recognition();
       recognition.lang = navigator.language || "en-US";
       recognition.interimResults = true;
-      recognition.continuous = false;
+      recognition.continuous = true;
       let finalText = "";
-      recognition.onstart = () => { setListening(true); setVoiceError(""); setVoiceMode(true); };
+      let lastInterim = "";
+      recognitionRef.current = recognition;
+      voiceSessionRef.current = true;
+      recognition.onstart = () => { setListening(true); setVoiceError(""); };
       recognition.onresult = (event) => {
         let interim = "";
         for (let i = event.resultIndex; i < event.results.length; i++) {
-          const phrase = event.results[i][0]?.transcript || "";
-          if (event.results[i].isFinal) finalText += phrase;
-          else interim += phrase;
+          const phrase = (event.results[i][0]?.transcript || "").trim();
+          if (event.results[i].isFinal && phrase) finalText = (finalText + " " + phrase).trim();
+          else if (phrase) interim = phrase;
         }
-        setVoiceTranscript((finalText + " " + interim).trim());
-        setPrompt((finalText + " " + interim).trim());
+        lastInterim = interim;
+        const transcript = (finalText + " " + interim).trim();
+        setVoiceTranscript(transcript);
+        setPrompt(transcript);
+        if (silenceTimerRef.current) window.clearTimeout(silenceTimerRef.current);
+        if (transcript) {
+          const waitMs = Math.min(5000, Math.max(2000, 2600 + Math.min(2400, transcript.split(/\\s+/).length * 65)));
+          silenceTimerRef.current = window.setTimeout(() => {
+            const spokenText = (finalText || transcript || lastInterim).trim();
+            if (!spokenText || !voiceModeRef.current || busyRef.current) return;
+            try { recognition.stop(); } catch {}
+            recognitionRef.current = null;
+            voiceSessionRef.current = false;
+            setListening(false);
+            setPrompt(spokenText);
+            setVoiceTranscript(spokenText);
+            window.setTimeout(() => {
+              if (voiceModeRef.current && !busyRef.current) {
+                const submit = document.querySelector(".voice-composer");
+                if (submit) submit.requestSubmit();
+              }
+            }, 80);
+          }, waitMs);
+        }
       };
       recognition.onerror = (event) => {
-        setVoiceError(event.error === "not-allowed" ? "Microphone access was blocked. Allow microphone access in browser settings." : "Voice input stopped. Try again or type your message.");
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          setVoiceError("Microphone access was blocked. Allow microphone access in your browser settings.");
+          setVoiceMode(false);
+        } else if (event.error !== "no-speech" && event.error !== "aborted") {
+          setVoiceError("Voice listening paused. Drinel will try to listen again.");
+        }
         setListening(false);
+        recognitionRef.current = null;
       };
-      recognition.onend = () => { setListening(false); if (finalText.trim()) setPrompt(finalText.trim()); };
+      recognition.onend = () => {
+        if (recognitionRef.current === recognition) recognitionRef.current = null;
+        setListening(false);
+        if (silenceTimerRef.current && voiceModeRef.current && !busyRef.current) return;
+        if (voiceModeRef.current && !busyRef.current) {
+          window.setTimeout(() => startRecognition(), 350);
+        }
+      };
       recognition.start();
-    } catch { setListening(false); setVoiceError("Could not start the microphone. Check browser permission and try again."); }
+    } catch {
+      recognitionRef.current = null;
+      setListening(false);
+      setVoiceError("Could not start the microphone. Check browser permission and try again.");
+    }
   }
+
+  function toggleListening() {
+    if (listening || recognitionRef.current) {
+      stopRecognition();
+      return;
+    }
+    setVoiceMode(true);
+    window.setTimeout(() => startRecognition(), 100);
+  }
+
+  useEffect(() => {
+    if (!voiceMode) {
+      stopRecognition();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      setSpeakingIndex(null);
+      return;
+    }
+    if (!welcomePlayedRef.current) {
+      welcomePlayedRef.current = true;
+      setAvatarMood("waking");
+      window.setTimeout(() => {
+        if (!voiceModeRef.current) return;
+        setAvatarMood("happy");
+        const greeting = new SpeechSynthesisUtterance("Hello, welcome to Drinel. I'm here and listening. What would you like to work on?");
+        const voices = window.speechSynthesis?.getVoices?.() || [];
+        const chosen = voices.find((voice) => voice.voiceURI === speechVoice) || voices.find((voice) => voice.name === speechVoice);
+        if (chosen) { greeting.voice = chosen; greeting.lang = chosen.lang; }
+        greeting.rate = Number(speechRate) || 1;
+        greeting.onend = () => {
+          if (voiceModeRef.current) {
+            setAvatarMood("listening");
+            startRecognition();
+          }
+        };
+        greeting.onerror = () => { if (voiceModeRef.current) startRecognition(); };
+        if ("speechSynthesis" in window) window.speechSynthesis.speak(greeting);
+        else startRecognition();
+      }, 1250);
+    } else {
+      startRecognition();
+    }
+    return () => {
+      if (silenceTimerRef.current) window.clearTimeout(silenceTimerRef.current);
+      try { recognitionRef.current?.stop(); } catch {}
+      recognitionRef.current = null;
+    };
+  }, [voiceMode]);
 
   useEffect(() => {
     let alive = true;
@@ -370,6 +479,8 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
     setPrompt("");
     setAttachment(null);
     setBusy(true);
+    busyRef.current = true;
+    stopRecognition();
     setNotice("");
     await persistConversation(nextMessages);
     try {
@@ -395,7 +506,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
       setMessages(finalMessages);
       setResponseMood(inferResponseMood(answer));
       await persistConversation(finalMessages);
-      if (voiceMode && "speechSynthesis" in window) { window.setTimeout(() => speakAnswer(answer, finalMessages.length - 1), 120); }
+      if (voiceModeRef.current && "speechSynthesis" in window) { window.setTimeout(() => speakAnswer(answer, finalMessages.length - 1), 120); }
     } catch (error) {
       // Supabase FunctionsHttpError stores the non-2xx Response in error.context.
       // Read its JSON body so the user sees the real server/provider error instead
@@ -416,7 +527,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
       setMessages(failedMessages);
       await persistConversation(failedMessages);
       setNotice("AI request failed. The technical detail above should help identify the cause. No secret key is needed in the browser.");
-    } finally { setBusy(false); }
+    } finally { setBusy(false); busyRef.current = false; if (voiceModeRef.current) window.setTimeout(() => startRecognition(), 900); }
   }
 
   async function generatePlan() {
@@ -515,7 +626,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
     {section === "assistant" && <div className="intel-assistant-grid">
       <section className="panel intel-chat">
         <div className="intel-panel-head"><div className="intel-icon"><Bot size={19}/></div><div><strong>Drinel AI</strong><span>{project ? "Project memory: " + project.title : "General engineering support"}</span></div><div className="chat-header-actions"><button className={learningMode ? "chat-tool-button active" : "chat-tool-button"} onClick={() => setLearningMode((value) => !value)} title="Toggle step-by-step learning mode"><Lightbulb size={14}/>{learningMode ? "Learning on" : "Learn"}</button><button className={voiceMode ? "chat-tool-button active" : "chat-tool-button"} onClick={() => { setVoiceMode((value) => !value); setVoiceError(""); }} title="Switch between text and voice chat"><AudioLines size={14}/>{voiceMode ? "Voice mode" : "Voice chat"}</button><button className="chat-tool-button" onClick={downloadConversation} title="Export conversation"><Download size={14}/></button><button className="chat-tool-button" onClick={clearConversation} title="Clear conversation"><Trash2 size={14}/></button></div></div>
-        {voiceMode && <div className="voice-chat-stage voice-active">{voiceMode && <button className="voice-exit-button" type="button" onClick={() => { setVoiceMode(false); setListening(false); }} aria-label="Exit voice chat"><X size={21}/></button>}<div className={"drinel-voice-avatar mood-" + avatarMood} aria-label={"Drinel AI is " + avatarMood}><DrinelEyes mood={avatarMood} /><div className="avatar-glow"/></div>{voiceMode && <div className="voice-stage-copy"><strong>{listening ? "I’m listening" : busy ? "Thinking it through" : speakingIndex !== null ? "Speaking with you" : "Drinel"}</strong><span>{listening ? (voiceTranscript || "Speak now…") : busy ? "Working through your question…" : "Your engineering companion"}</span></div>}{voiceError && <p className="voice-error">{voiceError}</p>}{voiceMode && <div className="voice-full-controls"><button type="button" className={listening ? "voice-mic-button listening" : "voice-mic-button"} onClick={toggleListening} aria-label={listening ? "Stop listening" : "Start speaking"}>{listening ? <MicOff size={23}/> : <Mic size={23}/>}</button><span>{listening ? "Tap to stop" : "Tap to speak"}</span></div>}</div>}<div className="chat-messages">{!chatLoaded && <div className="intel-note">Loading saved project conversation…</div>}{messages.map((item, index) => <div className={"chat-message " + item.role} key={index}><div className="chat-avatar">{item.role === "assistant" ? <Bot size={15}/> : "You"}</div><div className="chat-message-body"><div className="chat-bubble">{item.role === "assistant" ? <FormattedAnswer content={item.content}/> : item.content}</div>{item.role === "assistant" && <div className="answer-actions"><button type="button" className="answer-speak-button" onClick={() => speakAnswer(item.content, index)} aria-label={speakingIndex === index ? "Stop reading answer" : "Read answer aloud"}>{speakingIndex === index ? "■ Stop reading" : "▶ Read aloud"}</button></div>}</div></div>)}{busy && <div className="chat-message assistant"><div className="chat-avatar"><Bot size={15}/></div><div className="chat-bubble"><LoaderCircle className="spin" size={16}/> Thinking…</div></div>}</div>
+        {voiceMode && <div className="voice-chat-stage voice-active">{voiceMode && <button className="voice-exit-button" type="button" onClick={() => { setVoiceMode(false); welcomePlayedRef.current = false; stopRecognition(); }} aria-label="Exit voice chat"><X size={21}/></button>}<div className={"drinel-voice-avatar mood-" + avatarMood} aria-label={"Drinel AI is " + avatarMood}><DrinelEyes mood={avatarMood} /><div className="avatar-glow"/></div>{voiceMode && <div className="voice-stage-copy"><strong>{listening ? "I’m listening" : busy ? "Thinking it through" : speakingIndex !== null ? "Speaking with you" : "Drinel"}</strong><span>{listening ? (voiceTranscript || "Speak now…") : busy ? "Working through your question…" : "Your engineering companion"}</span></div>}{voiceError && <p className="voice-error">{voiceError}</p>}{voiceMode && <div className="voice-full-controls"><button type="button" className={listening ? "voice-mic-button listening" : "voice-mic-button"} onClick={toggleListening} aria-label={listening ? "Stop listening" : "Start speaking"}>{listening ? <MicOff size={23}/> : <Mic size={23}/>}</button><span>{listening ? "Tap to stop" : "Tap to speak"}</span></div>}</div>}<div className="chat-messages">{!chatLoaded && <div className="intel-note">Loading saved project conversation…</div>}{messages.map((item, index) => <div className={"chat-message " + item.role} key={index}><div className="chat-avatar">{item.role === "assistant" ? <Bot size={15}/> : "You"}</div><div className="chat-message-body"><div className="chat-bubble">{item.role === "assistant" ? <FormattedAnswer content={item.content}/> : item.content}</div>{item.role === "assistant" && <div className="answer-actions"><button type="button" className="answer-speak-button" onClick={() => speakAnswer(item.content, index)} aria-label={speakingIndex === index ? "Stop reading answer" : "Read answer aloud"}>{speakingIndex === index ? "■ Stop reading" : "▶ Read aloud"}</button></div>}</div></div>)}{busy && <div className="chat-message assistant"><div className="chat-avatar"><Bot size={15}/></div><div className="chat-bubble"><LoaderCircle className="spin" size={16}/> Thinking…</div></div>}</div>
         <form className={voiceMode ? "chat-composer voice-composer" : "chat-composer"} onSubmit={sendPrompt}><textarea rows={1} value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={learningMode ? "Ask Drinel to explain a concept, step by step…" : "Describe what you want to build, calculate, debug, or analyse…"} rows={3} style={{fontSize:"15px"}}/><div className="chat-composer-actions"><button type="button" className={listening ? "voice-mic-button listening" : "voice-mic-button"} onClick={toggleListening} title={listening ? "Stop listening" : "Speak to Drinel"} aria-label={listening ? "Stop listening" : "Speak to Drinel"}>{listening ? <MicOff size={17}/> : <Mic size={17}/>}<span>{listening ? "Listening…" : "Speak"}</span></button><label className="chat-tool-button attach-button"><Paperclip size={15}/> Attach text/data<input type="file" accept=".txt,.md,.csv,.json,text/plain,text/csv,application/json" onChange={(e) => readAttachment(e.target.files?.[0])}/></label><div className="prompt-menu-wrap"><button type="button" className="chat-tool-button prompt-menu-trigger" aria-haspopup="menu" aria-expanded={promptMenuOpen} onClick={() => setPromptMenuOpen((open) => !open)}><Lightbulb size={15}/> Good prompts <ChevronRight className={promptMenuOpen ? "prompt-menu-chevron open" : "prompt-menu-chevron"} size={13}/></button>{promptMenuOpen && <div className="prompt-menu-popover" role="menu" aria-label="Good prompts to start with">{["Help me turn this problem into a feasible student project.", "Compare two possible designs and list their trade-offs.", "Derive the equations I need and define every variable.", "Create a test plan with measurable pass/fail criteria.", "Adapt my bill of materials to my budget and remove anything unnecessary.", "Make a software-only plan with free tools and no physical components.", "Make a hardware-only BOM with quantities, budget estimates and sourcing options for my area.", "Review this bill of materials for missing ratings and risks."].map((item) => <button type="button" role="menuitem" className="prompt-menu-item" key={item} onClick={() => { setPrompt(item); setPromptMenuOpen(false); }}>{item}</button>)}</div>}</div>{attachment && <span className="attachment-chip">{attachment.name}<button type="button" onClick={() => setAttachment(null)} aria-label="Remove attachment"><X size={12}/></button></span>}<button className="primary-button" disabled={busy || !chatLoaded || (!prompt.trim() && !attachment)}><Send size={16}/> Send</button></div></form>
         
       </section>
