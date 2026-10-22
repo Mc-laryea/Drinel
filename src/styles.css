@@ -2569,3 +2569,15 @@ button:hover:not(:disabled),[role="button"]:hover,.project-card:hover,.stat-card
   .voice-active .drinel-eyes-svg,
   .voice-active .drinel-eyes-svg .drinel-eye-shape { animation:none!important;transition:none!important; }
 }
+
+
+/* Password recovery screens share Drinel's restrained lavender auth system. */
+.auth-forgot-row { display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:-3px;font-size:10px;color:#85818e; }
+.auth-forgot-row button { border:0;background:transparent;color:#c0a5ee;font:inherit;font-weight:750;padding:4px 0;cursor:pointer; }
+.auth-forgot-row button:hover { color:#e0d0ff;text-decoration:underline;text-underline-offset:3px; }
+.auth-flow-forgot .auth-form-heading,.auth-flow-reset .auth-form-heading { margin-bottom:8px; }
+.auth-flow-forgot .auth-form,.auth-flow-reset .auth-form { margin-top:20px; }
+.auth-flow-forgot .auth-submit,.auth-flow-reset .auth-submit { margin-top:8px; }
+.auth-flow-forgot .auth-legal,.auth-flow-reset .auth-legal { text-align:center;margin-top:18px; }
+.auth-flow-forgot .auth-bottom-switch,.auth-flow-reset .auth-bottom-switch { border-top:1px solid rgba(255,255,255,.08);padding-top:18px; }
+.auth-form input:disabled { opacity:.7;cursor:not-allowed; }
