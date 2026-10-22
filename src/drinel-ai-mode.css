@@ -1154,3 +1154,99 @@ hr, .divider, .border, .stat-card, .knowledge-card, .planner-step,
   box-shadow: none !important;
 }
 /* Keep uploaded and product imagery intact; only the UI chrome is monochrome. */
+
+
+/* DARK MODE: strict monochrome inversion of the white light theme */
+:root[data-theme="dark"] {
+  color-scheme: dark !important;
+  --bg: #000000 !important;
+  --panel: #000000 !important;
+  --panel-2: #080808 !important;
+  --border: #454545 !important;
+  --muted: #b8b8b8 !important;
+  --text: #ffffff !important;
+  --primary: #ffffff !important;
+  --cyan: #ffffff !important;
+  color: #ffffff !important;
+  background: #000000 !important;
+}
+:root[data-theme="dark"] html,
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] #root,
+:root[data-theme="dark"] .app-shell,
+:root[data-theme="dark"] .main,
+:root[data-theme="dark"] .content,
+:root[data-theme="dark"] .intel-page,
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] section,
+:root[data-theme="dark"] aside,
+:root[data-theme="dark"] article,
+:root[data-theme="dark"] header,
+:root[data-theme="dark"] footer,
+:root[data-theme="dark"] .sidebar,
+:root[data-theme="dark"] .topbar,
+:root[data-theme="dark"] .modal,
+:root[data-theme="dark"] .dialog,
+:root[data-theme="dark"] .dropdown,
+:root[data-theme="dark"] .popover,
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] button,
+:root[data-theme="dark"] [role="dialog"],
+:root[data-theme="dark"] [role="menu"] {
+  background-color: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-color: #454545 !important;
+  box-shadow: none !important;
+}
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] body *:not(img):not(video):not(canvas) {
+  color: #ffffff !important;
+}
+:root[data-theme="dark"] button,
+:root[data-theme="dark"] .primary-button,
+:root[data-theme="dark"] .secondary-button,
+:root[data-theme="dark"] .nav-item,
+:root[data-theme="dark"] .nav-item.active,
+:root[data-theme="dark"] .chat-tool-button,
+:root[data-theme="dark"] .prompt-menu-trigger,
+:root[data-theme="dark"] .chat-composer-actions button {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 1px solid #555555 !important;
+  box-shadow: none !important;
+}
+:root[data-theme="dark"] button:hover,
+:root[data-theme="dark"] .nav-item:hover,
+:root[data-theme="dark"] .nav-item.active,
+:root[data-theme="dark"] .chat-tool-button:hover,
+:root[data-theme="dark"] .prompt-menu-trigger:hover {
+  background: #202020 !important;
+  color: #ffffff !important;
+}
+:root[data-theme="dark"] svg,
+:root[data-theme="dark"] .lucide {
+  color: #ffffff !important;
+  stroke: currentColor;
+}
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder {
+  color: #b0b0b0 !important;
+  opacity: 1 !important;
+}
+:root[data-theme="dark"] hr,
+:root[data-theme="dark"] .divider,
+:root[data-theme="dark"] .border,
+:root[data-theme="dark"] .stat-card,
+:root[data-theme="dark"] .knowledge-card,
+:root[data-theme="dark"] .planner-step,
+:root[data-theme="dark"] .chat-composer,
+:root[data-theme="dark"] .chat-bubble,
+:root[data-theme="dark"] .chat-tool-button,
+:root[data-theme="dark"] .attachment-chip {
+  border-color: #454545 !important;
+  box-shadow: none !important;
+}
