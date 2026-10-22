@@ -989,3 +989,11 @@ body:has(.intel-assistant-grid) {
     transform: translateY(-24px);
   }
 }
+
+
+/* Raise the AI composer another step on mobile */
+@media (max-width: 720px) {
+  .intel-page:has(.intel-assistant-grid) .chat-composer {
+    transform: translateY(-32px);
+  }
+}
