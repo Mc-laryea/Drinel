@@ -2889,3 +2889,104 @@ html[data-theme="dark"] #root,html[data-theme="light"] #root {
  .intel-chat .chat-composer-actions .voice-mic-button,.intel-chat .chat-composer-actions .chat-tool-button,.intel-chat .chat-composer-actions .attach-button{background:#101e35!important;color:#93a0b8!important;border-color:#27395b!important}
  .intel-chat .chat-composer-actions .primary-button{background:#4658ed!important;color:#fff!important}
 }
+
+
+/* Drinel redesign — calm clinical/productivity UI, solid colors only */
+:root{color-scheme:light;--drinel-ink:#172b49;--drinel-navy:#102849;--drinel-blue:#2879cf;--drinel-blue-soft:#e7f1ff;--drinel-teal:#24a99c;--drinel-page:#f3f6fa;--drinel-card:#fff;--drinel-muted:#738198;--drinel-line:#e5eaf1}
+html,body,#root{min-height:100%;background:#f3f6fa!important;color:#172b49!important}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
+.app-shell,.main,.content{background:#f3f6fa!important;color:#172b49!important}
+.main{padding-bottom:88px!important}
+.topbar{background:#fff!important;border:1px solid #e7ebf2!important;border-radius:22px!important;box-shadow:0 6px 24px rgba(21,43,73,.045)!important;margin:16px 20px 0!important;padding:14px 20px!important}
+.page-title-capsule{background:transparent!important;box-shadow:none!important}
+.current-page-title{color:#172b49!important;font-weight:750!important;letter-spacing:-.035em!important}
+.topbar .icon-button,.profile-search-button{background:#f0f4f9!important;color:#172b49!important;border:0!important;border-radius:50%!important}
+.content{padding:24px!important}
+.hero{background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 2px 22px!important}
+.hero h1,.profile-page-header h1,.my-projects-page .hero h1{color:#132b4c!important;letter-spacing:-.045em!important;font-weight:780!important}
+.hero p:not(.eyebrow),.profile-page-header p:not(.eyebrow){color:#77859a!important}
+.eyebrow{color:#2879cf!important;letter-spacing:.11em!important;font-weight:750!important}
+.primary-button{background:#102849!important;color:#fff!important;border:0!important;border-radius:13px!important;box-shadow:none!important;font-weight:700!important}
+.primary-button:hover{background:#1b3d68!important;transform:translateY(-1px)}
+.secondary-button{background:#e7f1ff!important;color:#1e5e9e!important;border:1px solid #d5e6fb!important;border-radius:13px!important}
+.panel,.stat-card,.chart-panel,.projects-panel,.workflow-panel,.profile-identity-card,.profile-stats-card,.profile-section-card,.my-project-card,.my-project-empty{background:#fff!important;border:1px solid #e7ebf2!important;border-radius:22px!important;box-shadow:0 7px 24px rgba(21,43,73,.045)!important;color:#172b49!important}
+.stat-grid{gap:16px!important}
+.stat-card{padding:21px!important}
+.stat-card strong,.stat-card h3,.panel h2,.panel-heading h2,.profile-section-card h2{color:#172b49!important}
+.stat-card .stat-icon,.project-icon,.step-icon,.banner-icon,.ai-orb{background:#e7f1ff!important;color:#2879cf!important;border-radius:15px!important}
+.stat-card p,.panel p,.project-row span,.workflow-step span{color:#77859a!important}
+.dashboard-grid,.bottom-grid{gap:18px!important}
+.chart-panel,.projects-panel,.workflow-panel{padding:22px!important}
+.dot.primary{background:#2879cf!important}.dot.cyan{background:#24a99c!important}
+.workspace-banner{background:#102849!important;color:#fff!important;border:0!important;border-radius:22px!important;box-shadow:none!important;padding:22px 24px!important}
+.workspace-banner .banner-icon{background:#fff!important;color:#2879cf!important}
+.workspace-banner .banner-copy strong,.workspace-banner .banner-copy span{color:#fff!important}
+.workspace-banner .secondary-button{background:#fff!important;color:#102849!important;border:0!important}
+.ai-card{background:#e7f1ff!important;border:1px solid #d5e6fb!important;border-radius:22px!important;color:#172b49!important;box-shadow:none!important}
+.ai-card h2{color:#102849!important}.ai-card p:not(.eyebrow){color:#657790!important}
+.project-row,.my-project-card{transition:transform .18s ease,box-shadow .18s ease!important}
+.project-row:hover,.my-project-card:hover{transform:translateY(-2px)!important;box-shadow:0 10px 28px rgba(21,43,73,.08)!important}
+.progress-track{background:#e8edf4!important;border-radius:999px!important}.progress-track i{background:#2879cf!important}
+.bottom-tab-bar{background:rgba(255,255,255,.97)!important;border:1px solid #e6ebf2!important;box-shadow:0 8px 28px rgba(21,43,73,.12)!important}
+.bottom-tab{color:#8b98aa!important}.bottom-tab.active{color:#2879cf!important;background:#e7f1ff!important}
+.bottom-tab-create{background:#102849!important;color:#fff!important;box-shadow:none!important}
+.avatar{background:#dcecff!important;color:#1c5c9d!important;border:2px solid #fff!important}
+.profile-page{max-width:920px!important;margin:0 auto!important}
+.profile-page-header{padding:8px 0 20px!important}
+.profile-identity-card{padding:20px!important}
+.profile-identity-copy strong{color:#172b49!important}.profile-identity-copy span,.profile-identity-copy small{color:#77859a!important}
+.profile-workspace-banner{background:#102849!important;border-radius:22px!important;color:#fff!important;box-shadow:none!important}
+.profile-workspace-banner strong,.profile-workspace-banner span{color:#fff!important}
+.profile-workspace-banner button{background:#fff!important;color:#102849!important;border:0!important;border-radius:12px!important}
+.profile-stats-card{padding:20px!important}.profile-stats-card span{color:#77859a!important}.profile-stats-card strong{color:#102849!important}
+.profile-section-card{padding:8px 20px!important}
+.profile-section-card h2{padding:16px 0!important;border-bottom:1px solid #edf0f5!important}
+.profile-setting-row,.profile-action-row{color:#172b49!important;border-bottom:1px solid #edf0f5!important}
+.profile-setting-row svg,.profile-action-row svg{color:#7c8ba0!important}
+.profile-setting-row select,.profile-settings-card select{background:#f5f7fa!important;color:#172b49!important;border:1px solid #e0e6ef!important;border-radius:10px!important}
+.profile-logout-button{background:#fff!important;color:#c34747!important;border:1px solid #f0d9d9!important;border-radius:14px!important}
+.profile-page-footnote{color:#8b98aa!important}
+.my-projects-page .hero{padding-bottom:22px!important}
+.error-banner{background:#fff0f0!important;color:#a83232!important;border:1px solid #f2d1d1!important}
+input,textarea,select{color:#172b49}
+@media(max-width:760px){
+ .content{padding:16px!important}
+ .topbar{margin:10px 12px 0!important;padding:12px 14px!important;border-radius:18px!important}
+ .hero{align-items:flex-start!important;gap:14px!important}
+ .hero h1{font-size:clamp(1.7rem,7vw,2.35rem)!important}
+ .stat-grid{gap:10px!important}
+ .stat-card{padding:15px!important;border-radius:17px!important}
+ .panel,.chart-panel,.projects-panel,.workflow-panel,.profile-identity-card,.profile-section-card,.profile-stats-card{border-radius:18px!important}
+ .workspace-banner{align-items:flex-start!important;flex-wrap:wrap!important}
+ .profile-identity-card{gap:12px!important}
+ .profile-setting-row{align-items:flex-start!important;gap:12px!important}
+ .profile-setting-row>span{min-width:0!important}
+ .profile-setting-row select{max-width:46%!important}
+}
+/* AI assistant: same Drinel palette across desktop and mobile; no dark-mode surfaces */
+.intel-chat,.intel-history-card,.intel-chat .intel-panel-head,.intel-chat .chat-messages,.intel-chat .chat-composer,.intel-chat .chat-composer textarea,.intel-history-card,.intel-chat-promo{background:#fff!important;color:#172b49!important;border-color:#e5eaf1!important}
+.intel-chat{border-radius:24px!important;box-shadow:0 8px 28px rgba(21,43,73,.06)!important}
+.intel-chat .intel-panel-head strong,.intel-history-heading h2,.intel-chat-promo h2{color:#172b49!important}
+.intel-chat .intel-panel-head span,.intel-history-empty,.intel-chat-promo p{color:#77859a!important}
+.intel-chat .intel-icon,.intel-history-icon,.intel-promo-orb{background:#e7f1ff!important;color:#2879cf!important}
+.intel-chat .chat-message.assistant .chat-bubble{background:#eaf7f6!important;color:#172b49!important;border-radius:18px!important}
+.intel-chat .chat-message.user .chat-bubble{background:#102849!important;color:#fff!important;border-radius:18px!important}
+.intel-chat .chat-avatar{background:#e7f1ff!important;color:#2879cf!important}
+.intel-chat .chat-composer textarea{background:#f7f9fc!important;border-color:#e0e7f0!important;color:#172b49!important}
+.intel-chat .chat-composer textarea::placeholder{color:#8996a8!important}
+.intel-chat .chat-composer-actions .primary-button,.intel-chat .intel-chat-promo button{background:#102849!important;color:#fff!important}
+.intel-chat .chat-composer-actions .voice-mic-button,.intel-chat .chat-composer-actions .chat-tool-button,.intel-chat .chat-composer-actions .attach-button,.intel-chat .answer-speak-button{background:#e7f1ff!important;color:#2879cf!important;border-color:#d9e7f8!important}
+.intel-history-item{background:#eef8f7!important;color:#172b49!important;border-color:#e0f1ef!important}
+.intel-history-item:hover{background:#e3f3f1!important}
+.intel-history-heading{border-color:#edf0f5!important;color:#77859a!important}
+.intel-chat-promo{background:#e7f1ff!important;border:1px solid #d5e6fb!important}
+.intel-chat-promo>span{color:#2879cf!important}
+.intel-chat-promo:after{display:none!important}
+@media(max-width:760px){
+ .intel-chat,.intel-chat .intel-panel-head,.intel-chat .chat-messages,.intel-chat .chat-composer{background:#fff!important;color:#172b49!important;border-color:#e5eaf1!important}
+ .intel-chat .intel-panel-head strong{color:#172b49!important}
+ .intel-chat .chat-message.assistant .chat-bubble{background:#eaf7f6!important;color:#172b49!important}
+ .intel-chat .chat-message.user .chat-bubble{background:#102849!important;color:#fff!important}
+ .intel-chat .chat-composer textarea{background:#f7f9fc!important;color:#172b49!important;border-color:#e0e7f0!important}
+ .intel-chat .chat-composer-actions .primary-button{background:#102849!important;color:#fff!important}
+}
