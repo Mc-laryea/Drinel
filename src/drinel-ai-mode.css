@@ -1057,3 +1057,46 @@ body:has(.intel-assistant-grid) {
     font-size: 9px !important;
   }
 }
+
+
+/* Lift compact composer another 64px and use icon-only toolbar controls */
+.intel-page:has(.intel-assistant-grid) .chat-composer {
+  transform: translateY(-72px) !important;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .voice-mic-button span,
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .attach-button,
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .prompt-menu-trigger,
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .primary-button {
+  font-size: 0 !important;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .voice-mic-button span {
+  display: none !important;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .attach-button,
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .prompt-menu-trigger,
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .primary-button,
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .voice-mic-button {
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 4px !important;
+  justify-content: center !important;
+  gap: 0 !important;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .attach-button input {
+  font-size: initial !important;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .prompt-menu-trigger .prompt-menu-chevron {
+  display: none !important;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .attachment-chip {
+  font-size: 10px !important;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .primary-button svg,
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .attach-button svg,
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .prompt-menu-trigger svg,
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .voice-mic-button svg {
+  width: 14px !important;
+  height: 14px !important;
+}
