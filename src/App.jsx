@@ -402,7 +402,7 @@ function AuthScreen() {
             <button className="primary-button full auth-submit" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? "Sign in to workspace" : mode === "signup" ? "Create my account" : mode === "forgot" ? "Send reset link" : "Update password"} <ArrowUpRight size={16}/></button>
           </form>
           <p className="auth-legal">{mode === "signup" ? "By creating an account, your profile details will be saved to your Drinel account." : mode === "forgot" ? "For your security, we won’t reveal whether an email address has an account." : mode === "reset" ? "Use at least 8 characters and avoid reusing an old password." : "Your projects and workspace are available after you sign in."}</p>
-          <div className="auth-bottom-switch">{mode === "signin" ? "New to Drinel?" : mode === "signup" ? "Already have an account?" : "Back to"}<button type="button" onClick={() => {setMode(mode === "signin" || mode === "reset" ? "signup" : "signin");setMessage("");}}>{mode === "signin" ? "Create an account" : "Sign in instead"}</button></div>
+          <div className="auth-bottom-switch">{mode === "signin" ? "New to Drinel?" : mode === "signup" ? "Already have an account?" : "Back to"}<button type="button" onClick={() => {setMode(mode === "signin" ? "signup" : "signin");setMessage("");}}>{mode === "signin" ? "Create an account" : "Sign in instead"}</button></div>
         </div>
       </section>
     </main>
