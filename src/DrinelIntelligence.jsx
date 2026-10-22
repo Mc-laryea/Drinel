@@ -622,8 +622,8 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
   function removeStep(index) { setPlan((current) => current.filter((_, i) => i !== index)); }
 
   return <div className="intel-page">
-    <div className="intel-heading" style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:"12px",width:"100%",flexWrap:"nowrap"}}>
-      <div className="intel-assistant-nav-select" style={{flex:"0 1 48%",minWidth:0}}>
+    <div className="intel-heading intel-workspace-heading">
+      <div className="intel-assistant-nav-select">
         <label style={{display:"block",fontSize:"12px",marginBottom:"5px"}}>Workspace</label>
         <select aria-label="Choose Drinel workspace" value={section} onChange={(e) => setSection(e.target.value)} style={{width:"100%",minWidth:0,maxWidth:"100%",fontSize:"14px",padding:"10px 12px",borderRadius:"12px"}}>
           <option value="assistant">AI Assistant</option>
@@ -631,7 +631,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
           <option value="planner">Smart Planner</option>
         </select>
       </div>
-      <div className="intel-project-select" style={{flex:"1 1 52%",minWidth:0,maxWidth:"52%"}}>
+      <div className="intel-project-select">
         <label style={{display:"block",fontSize:"12px",marginBottom:"5px"}}>Project context
           <select aria-label="Choose project context" value={projectId} onChange={(e) => setProjectId(e.target.value)} style={{width:"100%",minWidth:0,maxWidth:"100%",fontSize:"14px",padding:"10px 12px",borderRadius:"12px"}}><option value="">General engineering question</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</select>
         </label>
