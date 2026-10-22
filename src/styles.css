@@ -2833,3 +2833,59 @@ html[data-theme="dark"] #root,html[data-theme="light"] #root {
 .intel-chat .chat-composer textarea::placeholder{color:#a0a2a8}.intel-chat .chat-composer-actions .voice-mic-button,.intel-chat .chat-composer-actions .chat-tool-button,.intel-chat .chat-composer-actions .attach-button{background:#292b2e;color:#d7d8dc;border-color:#3a3c40}
 .intel-chat .chat-composer-actions .primary-button{background:#f4f4f5!important;color:#151618!important}.intel-chat-sidebar{display:none}.intel-chat .voice-chat-stage{background:#1d1e20!important}
 }
+
+
+/* Final brand-color alignment: chatbot follows Drinel's navy, indigo and cyan palette on every device. */
+.intel-chat{background:#0a1425!important;border-color:#233457!important;color:#eaf0ff!important;box-shadow:none!important}
+.intel-chat .intel-panel-head{background:#071020!important;border-color:#233457!important}
+.intel-chat .intel-panel-head strong{color:#eaf0ff!important}.intel-chat .intel-panel-head span{color:#8d9ab3!important}
+.intel-chat .intel-icon{background:#121f3c!important;color:#7385ff!important}
+.intel-chat .chat-tool-button{background:#101e35!important;border-color:#27395b!important;color:#93a0b8!important}
+.intel-chat .chat-tool-button.active{background:#4658ed!important;border-color:#6475ff!important;color:#fff!important}
+.intel-chat .chat-messages{background:#050b18!important}
+.intel-chat .chat-avatar{background:#121f38!important;color:#23d9cf!important}
+.intel-chat .chat-message.assistant .chat-bubble{background:#0d1b34!important;border-color:#233457!important;color:#eaf0ff!important}
+.intel-chat .chat-message.user .chat-bubble{background:#4658ed!important;color:#fff!important}
+.intel-chat .chat-message.user .chat-avatar{background:#4658ed!important;color:#fff!important}
+.intel-chat .chat-bubble a{color:#23d9cf!important}
+.intel-chat .answer-speak-button{background:#101e35!important;border-color:#27395b!important;color:#93a0b8!important}
+.intel-chat .chat-composer{background:#071020!important;border-color:#233457!important}
+.intel-chat .chat-composer textarea{background:#091427!important;border-color:#27395b!important;color:#eaf0ff!important}
+.intel-chat .chat-composer textarea::placeholder{color:#7e8ca8!important}
+.intel-chat .chat-composer-actions .primary-button{background:#4658ed!important;color:#fff!important}
+.intel-chat .chat-composer-actions .voice-mic-button,.intel-chat .chat-composer-actions .chat-tool-button,.intel-chat .chat-composer-actions .attach-button{background:#101e35!important;color:#93a0b8!important;border-color:#27395b!important}
+.intel-history-card{background:#0a1425!important;border-color:#233457!important}
+.intel-history-heading{border-color:#233457!important;color:#8d9ab3!important}
+.intel-history-heading h2{color:#eaf0ff!important}
+.intel-history-heading span,.intel-chat-promo>span{color:#23d9cf!important}
+.intel-history-item{background:#091b2b!important;color:#dce5ff!important}
+.intel-history-item:hover{background:#10253a!important;border-color:#233457!important}
+.intel-history-icon{background:#121f38!important;color:#23d9cf!important}
+.intel-history-empty{color:#8d9ab3!important}
+.intel-history-clear{background:#101e35!important;border-color:#27395b!important;color:#93a0b8!important}
+.intel-chat-promo{background:#0c1b32!important;border:1px solid #27385a!important;color:#eaf0ff!important}
+.intel-chat-promo:after{display:none!important}
+.intel-promo-orb{background:#121f3c!important;color:#23d9cf!important}
+.intel-chat-promo>span{color:#23d9cf!important}
+.intel-chat-promo h2{color:#eaf0ff!important}
+.intel-chat-promo p{color:#8d9ab3!important}
+.intel-chat-promo button{background:#4658ed!important;color:#fff!important}
+@media(max-width:760px){
+ .intel-chat{background:#050b18!important;border-color:#233457!important;color:#eaf0ff!important}
+ .intel-chat .intel-panel-head{background:#071020!important;border-color:#233457!important}
+ .intel-chat .intel-panel-head strong{color:#eaf0ff!important}.intel-chat .intel-panel-head span{color:#8d9ab3!important}
+ .intel-chat .intel-icon{background:#121f38!important;color:#7385ff!important}
+ .intel-chat .chat-header-actions .chat-tool-button{background:#101e35!important;border-color:#27395b!important;color:#93a0b8!important}
+ .intel-chat .chat-header-actions .chat-tool-button.active{background:#4658ed!important;color:#fff!important}
+ .intel-chat .chat-messages{background:#050b18!important}
+ .intel-chat .chat-avatar{background:#121f38!important;color:#23d9cf!important}
+ .intel-chat .chat-message.assistant .chat-bubble{background:transparent!important;color:#eaf0ff!important}
+ .intel-chat .chat-message.user .chat-bubble{background:#4658ed!important;color:#fff!important}
+ .intel-chat .chat-message.user .chat-avatar{background:#4658ed!important;color:#fff!important}
+ .intel-chat .answer-speak-button{background:#101e35!important;color:#93a0b8!important;border-color:#27395b!important}
+ .intel-chat .chat-composer{background:#071020!important;border-color:#233457!important}
+ .intel-chat .chat-composer textarea{background:#091427!important;color:#eaf0ff!important;border-color:#27395b!important}
+ .intel-chat .chat-composer textarea::placeholder{color:#7e8ca8!important}
+ .intel-chat .chat-composer-actions .voice-mic-button,.intel-chat .chat-composer-actions .chat-tool-button,.intel-chat .chat-composer-actions .attach-button{background:#101e35!important;color:#93a0b8!important;border-color:#27395b!important}
+ .intel-chat .chat-composer-actions .primary-button{background:#4658ed!important;color:#fff!important}
+}
