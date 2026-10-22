@@ -2243,3 +2243,17 @@ button:hover:not(:disabled),[role="button"]:hover,.project-card:hover,.stat-card
     animation:none!important;transition:none!important;transform:none!important;
   }
 }
+
+
+/* Final interaction polish: motion is attached to the avatar element itself. */
+.drinel-voice-avatar.mood-idle { animation: drinel-human-idle 6s ease-in-out infinite; }
+.drinel-voice-avatar.mood-listening { animation: drinel-human-listen 4.2s ease-in-out infinite; }
+.drinel-voice-avatar.mood-thinking { animation: drinel-human-think 3.4s ease-in-out infinite; }
+.drinel-voice-avatar.mood-speaking { animation: drinel-human-speak .62s ease-in-out infinite alternate; }
+.drinel-voice-avatar.mood-happy { animation: drinel-human-happy 1.8s ease-in-out infinite; }
+.drinel-voice-avatar.mood-empathetic { animation: drinel-human-empathy 3.4s ease-in-out infinite; }
+.drinel-voice-avatar.mood-concerned { animation: drinel-human-concern 2.8s ease-in-out infinite; }
+.drinel-voice-avatar.mood-curious { animation: drinel-human-curious 2.6s ease-in-out infinite; }
+.drinel-voice-avatar.mood-alert { animation: drinel-human-alert 1.5s ease-in-out infinite; }
+.drinel-voice-avatar.mood-focused { animation: drinel-human-focus 3.6s ease-in-out infinite; }
+.drinel-voice-avatar.mood-engaged { animation: drinel-human-engaged 3s ease-in-out infinite; }
