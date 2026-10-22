@@ -956,3 +956,14 @@ body:has(.intel-assistant-grid) {
     min-height: 0 !important;
   }
 }
+
+
+/* Lift the AI composer slightly above the bottom system/navigation area */
+.intel-page:has(.intel-assistant-grid) .chat-composer {
+  margin-bottom: 10px;
+}
+@media (max-width: 720px) {
+  .intel-page:has(.intel-assistant-grid) .chat-composer {
+    margin-bottom: 14px;
+  }
+}
