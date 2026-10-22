@@ -91,22 +91,52 @@ When a project workspace memory is supplied, build on it instead of starting ove
     const input = safeAttachments.length
       ? [{ type: "text", text: conversation }, ...safeAttachments]
       : conversation;
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({
-        model,
-        input,
-        system_instruction: systemPrompt,
-        ...(requestMode === "research" ? { tools: [{ type: "google_search" }] } : {}),
-        store: false,
-        generation_config: { thinking_level: "low" },
-      }),
+    const requestPayload = JSON.stringify({
+      model,
+      input,
+      system_instruction: systemPrompt,
+      ...(requestMode === "research" ? { tools: [{ type: "google_search" }] } : {}),
+      store: false,
+      generation_config: { thinking_level: "low" },
     });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      const detail = typeof payload?.error?.message === "string" ? payload.error.message : `Gemini API returned HTTP ${response.status}.`;
-      return json({ error: detail }, 502);
+
+    // Retry transient Gemini overloads/server errors inside the backend.
+    let response: Response | null = null;
+    let payload: any = {};
+    let providerDetail = "";
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: requestPayload,
+          signal: AbortSignal.timeout(45000),
+        });
+        payload = await response.json().catch(() => ({}));
+        if (response.ok) break;
+
+        providerDetail = typeof payload?.error?.message === "string"
+          ? payload.error.message
+          : `Gemini API returned HTTP ${response.status}.`;
+        const retryable = response.status === 408 || response.status === 429 || response.status >= 500 ||
+          /high demand|overload|temporar|rate.?limit|resource exhausted|unavailable/i.test(providerDetail);
+        if (!retryable || attempt === 2) break;
+      } catch (error) {
+        providerDetail = error instanceof Error ? error.message : "Could not contact the AI provider.";
+        if (attempt === 2) break;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 650 * (attempt + 1)));
+    }
+
+    if (!response?.ok) {
+      const overload = response?.status === 429 || response?.status === 503 ||
+        /high demand|overload|resource exhausted|rate.?limit/i.test(providerDetail);
+      return json({
+        error: overload
+          ? "Drinel's AI provider is temporarily overloaded. Your question has not been answered yet; please retry shortly."
+          : providerDetail || "Could not contact the AI provider. Please retry.",
+        retryable: true,
+      }, 503);
     }
     const answer = typeof payload?.output_text === "string"
       ? payload.output_text
