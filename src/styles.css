@@ -2285,3 +2285,93 @@ button:hover:not(:disabled),[role="button"]:hover,.project-card:hover,.stat-card
   .voice-active .drinel-voice-avatar.mood-waking,
   .voice-active .mood-waking .drinel-eyes-svg { animation:none!important; }
 }
+
+
+/* Unified eye motion: both eye shapes always blink and react together.
+   Expressions stay readable through matched scale/position changes, not staggered blinking. */
+.voice-active .drinel-eyes-svg .drinel-eye-shape {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: drinel-unified-breathe 5.6s ease-in-out infinite;
+  transition: transform .28s ease, opacity .28s ease;
+}
+.voice-active .eyes-idle .drinel-eye-shape {
+  animation: drinel-unified-breathe 5.6s ease-in-out infinite;
+}
+.voice-active .eyes-listening .drinel-eye-shape {
+  animation: drinel-unified-listen 4.2s ease-in-out infinite;
+}
+.voice-active .eyes-thinking .drinel-eye-shape {
+  animation: drinel-unified-think 3.6s ease-in-out infinite;
+}
+.voice-active .eyes-speaking .drinel-eye-shape {
+  animation: drinel-unified-talk .42s ease-in-out infinite alternate;
+}
+.voice-active .eyes-happy .drinel-eye-shape {
+  animation: drinel-unified-happy 2s ease-in-out infinite;
+}
+.voice-active .eyes-empathetic .drinel-eye-shape {
+  animation: drinel-unified-empathy 3.2s ease-in-out infinite;
+}
+.voice-active .eyes-concerned .drinel-eye-shape {
+  animation: drinel-unified-concern 2.8s ease-in-out infinite;
+}
+.voice-active .eyes-curious .drinel-eye-shape {
+  animation: drinel-unified-curious 2.5s ease-in-out infinite;
+}
+.voice-active .eyes-alert .drinel-eye-shape {
+  animation: drinel-unified-alert 1.4s ease-in-out infinite;
+}
+.voice-active .eyes-focused .drinel-eye-shape {
+  animation: drinel-unified-focus 3.4s ease-in-out infinite;
+}
+.voice-active .eyes-engaged .drinel-eye-shape {
+  animation: drinel-unified-engaged 2.8s ease-in-out infinite;
+}
+@keyframes drinel-unified-breathe {
+  0%,100% { transform:scale(1); }
+  50% { transform:scale(1.018); }
+}
+@keyframes drinel-unified-listen {
+  0%,100% { transform:scale(1.015); }
+  50% { transform:scale(1.045); }
+}
+@keyframes drinel-unified-think {
+  0%,100% { transform:translateY(-2px) scale(.97); }
+  50% { transform:translateY(-4px) scale(.955); }
+}
+@keyframes drinel-unified-talk {
+  from { transform:scale(.98,.94); }
+  to { transform:scale(1.025,1.045); }
+}
+@keyframes drinel-unified-happy {
+  0%,100% { transform:scale(.99,.82) rotate(-2deg); }
+  50% { transform:scale(1,.78) rotate(-2deg); }
+}
+@keyframes drinel-unified-empathy {
+  0%,100% { transform:translateY(2px) scale(.98,.91); }
+  50% { transform:translateY(3px) scale(.97,.89); }
+}
+@keyframes drinel-unified-concern {
+  0%,100% { transform:translateY(3px) scale(.94,.86); }
+  50% { transform:translateY(4px) scale(.93,.84); }
+}
+@keyframes drinel-unified-curious {
+  0%,100% { transform:translateY(-1px) scale(1.015,1.04); }
+  50% { transform:translateY(-2px) scale(1.035,1.055); }
+}
+@keyframes drinel-unified-alert {
+  0%,100% { transform:scale(1.06); }
+  50% { transform:scale(1.1); }
+}
+@keyframes drinel-unified-focus {
+  0%,100% { transform:scale(.96,.93); }
+  50% { transform:scale(.95,.91); }
+}
+@keyframes drinel-unified-engaged {
+  0%,100% { transform:scale(1); }
+  50% { transform:scale(1.025); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .voice-active .drinel-eyes-svg .drinel-eye-shape { animation:none!important; transition:none!important; }
+}
