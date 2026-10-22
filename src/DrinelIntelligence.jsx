@@ -654,7 +654,8 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
           <button type="button" className="intel-history-clear" onClick={clearConversation}><Trash2 size={14}/> Clear conversation</button>
         </section>
         <section className="intel-chat-promo"><div className="intel-promo-orb"><Sparkles size={22}/></div><span>DRINEL AI</span><h2>Your engineering copilot.</h2><p>Explore ideas, check calculations, debug code and plan your next build.</p><button type="button" onClick={()=>setVoiceMode(v=>!v)}><AudioLines size={16}/>{voiceMode?"Switch to text chat":"Talk to Drinel"}</button></section>
-      </div>}
+      </aside>
+    </div>}
     {section === "knowledge" && <section className="panel knowledge-panel">
       <div className="knowledge-toolbar"><div className="knowledge-search"><Search size={17}/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search topics, tools, units, electronics…"/></div><select value={category} onChange={(e) => setCategory(e.target.value)}>{categories.map((item) => <option key={item}>{item}</option>)}</select></div>
       <p className="knowledge-count">{filteredResources.length} curated resources · External links open the original publisher's site.</p>
