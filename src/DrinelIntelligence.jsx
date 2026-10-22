@@ -139,13 +139,25 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState("");
   const [avatarMood, setAvatarMood] = useState("idle");
+  const [responseMood, setResponseMood] = useState("idle");
   const [voiceTranscript, setVoiceTranscript] = useState("");
   const project = projects.find((p) => p.id === projectId) || null;
 
   useEffect(() => { setSection(mode); }, [mode]);
   useEffect(() => {
-    setAvatarMood(busy ? "thinking" : listening ? "listening" : speakingIndex !== null ? "speaking" : "idle");
-  }, [busy, listening, speakingIndex]);
+    setAvatarMood(busy ? "thinking" : listening ? "listening" : speakingIndex !== null ? "speaking" : responseMood);
+  }, [busy, listening, speakingIndex, responseMood]);
+
+  function inferResponseMood(answer = "") {
+    const value = String(answer).toLowerCase();
+    if (/\b(sorry|apolog|i couldn't|i cannot help|failed|error|unavailable)\b/.test(value)) return "concerned";
+    if (/\b(congratulations|well done|excellent|great job|you did it|that's correct|correct!)\b/.test(value)) return "happy";
+    if (/\b(careful|warning|danger|hazard|risk|unsafe|important safety)\b/.test(value)) return "alert";
+    if (/\b(i understand|that sounds|i hear you|i'm sorry you're|frustrat|difficult)\b/.test(value)) return "empathetic";
+    if (/\b(why|unclear|ambiguous|not sure|could mean|confusing)\b/.test(value)) return "curious";
+    if (/\b(step 1|first,|procedure|calculate|equation|derive|let's work|analysis)\b/.test(value)) return "focused";
+    return "engaged";
+  }
   function toggleListening() {
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Recognition) { setVoiceError("Voice input is not supported in this browser. You can still type and use Read aloud."); return; }
@@ -361,6 +373,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
       if (!answer) throw new Error("The assistant returned an empty response.");
       const finalMessages = [...nextMessages, { role: "assistant", content: answer }];
       setMessages(finalMessages);
+      setResponseMood(inferResponseMood(answer));
       await persistConversation(finalMessages);
       if (voiceMode && "speechSynthesis" in window) { window.setTimeout(() => speakAnswer(answer, finalMessages.length - 1), 120); }
     } catch (error) {
@@ -378,6 +391,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
       } catch {
         // Keep the safe generic detail if the response body is unavailable.
       }
+      setResponseMood("concerned");
       const failedMessages = [...nextMessages, { role: "assistant", content: "I couldn't get an AI answer for that request. Your question is still in the chat.\n\nYou can use the engineering checklist below while we troubleshoot: (1) measurable requirements, (2) constraints and budget, (3) possible architectures, (4) calculations and assumptions, (5) parts and ratings, (6) test plan and safety checks.\n\nTechnical detail: " + detail }];
       setMessages(failedMessages);
       await persistConversation(failedMessages);
