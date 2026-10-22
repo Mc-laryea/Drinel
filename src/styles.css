@@ -2180,3 +2180,66 @@ button:hover:not(:disabled),[role="button"]:hover,.project-card:hover,.stat-card
 @media (prefers-reduced-motion: reduce) {
   .drinel-eyes-svg .drinel-eye-shape { animation: none !important; transition: none !important; }
 }
+
+
+/* Human-inspired gaze, micro-expressions and head-tilt language for the two-eye avatar.
+   Mood classes are supplied by DrinelIntelligence.jsx from live voice/chat state. */
+.voice-active .drinel-voice-avatar {
+  transform-origin: 50% 54%;
+  will-change: transform;
+  transition: transform 520ms cubic-bezier(.22,.75,.25,1);
+}
+.voice-active .drinel-eyes-svg {
+  overflow: visible;
+  transform-origin: 50% 50%;
+  transition: transform 520ms cubic-bezier(.22,.75,.25,1);
+}
+.voice-active.mood-idle .drinel-voice-avatar { animation: drinel-human-idle 6s ease-in-out infinite; }
+.voice-active.mood-listening .drinel-voice-avatar { animation: drinel-human-listen 3.8s ease-in-out infinite; }
+.voice-active.mood-thinking .drinel-voice-avatar { animation: drinel-human-think 3.1s ease-in-out infinite; }
+.voice-active.mood-speaking .drinel-voice-avatar { animation: drinel-human-speak .72s ease-in-out infinite alternate; }
+.voice-active.mood-happy .drinel-voice-avatar { animation: drinel-human-happy 1.6s ease-in-out infinite; }
+.voice-active.mood-empathetic .drinel-voice-avatar { animation: drinel-human-empathy 3.2s ease-in-out infinite; }
+.voice-active.mood-concerned .drinel-voice-avatar { animation: drinel-human-concern 2.6s ease-in-out infinite; }
+.voice-active.mood-curious .drinel-voice-avatar { animation: drinel-human-curious 2.4s ease-in-out infinite; }
+.voice-active.mood-alert .drinel-voice-avatar { animation: drinel-human-alert 1.4s ease-in-out infinite; }
+.voice-active.mood-focused .drinel-voice-avatar { animation: drinel-human-focus 3.4s ease-in-out infinite; }
+.voice-active.mood-engaged .drinel-voice-avatar { animation: drinel-human-engaged 2.8s ease-in-out infinite; }
+
+.voice-active .eyes-idle .drinel-eye-shape { transform: scale(1); }
+.voice-active .eyes-listening .drinel-eye-small { transform: scaleX(.92) scaleY(1.1); }
+.voice-active .eyes-listening .drinel-eye-large { transform: scale(1.045); }
+.voice-active .eyes-thinking .drinel-eye-small { transform: translate(-2px,-3px) scale(.9,.94); }
+.voice-active .eyes-thinking .drinel-eye-large { transform: translate(2px,-3px) scale(.96); }
+.voice-active .eyes-speaking .drinel-eye-small { animation: drinel-speaking-small .46s ease-in-out infinite alternate; }
+.voice-active .eyes-speaking .drinel-eye-large { animation: drinel-speaking-large .46s ease-in-out infinite alternate; }
+.voice-active .eyes-happy .drinel-eye-shape { transform: scale(.98,.78) rotate(-3deg); }
+.voice-active .eyes-empathetic .drinel-eye-small { transform: translateY(2px) scale(.96,.9); }
+.voice-active .eyes-empathetic .drinel-eye-large { transform: translateY(2px) scale(.98,.92); }
+.voice-active .eyes-concerned .drinel-eye-small { transform: translateY(3px) scale(.88,.82); }
+.voice-active .eyes-concerned .drinel-eye-large { transform: translateY(3px) scale(.92,.86); }
+.voice-active .eyes-curious .drinel-eye-small { transform: translate(-2px,-2px) scale(.88,1.08); }
+.voice-active .eyes-curious .drinel-eye-large { transform: translate(2px,-2px) scale(1.07,.98); }
+.voice-active .eyes-alert .drinel-eye-shape { transform: scale(1.1); }
+.voice-active .eyes-focused .drinel-eye-small { transform: scale(.92,.9); }
+.voice-active .eyes-focused .drinel-eye-large { transform: scale(.96,.93); }
+.voice-active .eyes-engaged .drinel-eye-large { animation: drinel-speaking-large 1.2s ease-in-out infinite alternate; }
+
+@keyframes drinel-human-idle { 0%,100%{transform:rotate(0) translateY(0)} 50%{transform:rotate(-.7deg) translateY(-2px)} }
+@keyframes drinel-human-listen { 0%,100%{transform:rotate(-1.8deg) translateY(0)} 45%{transform:rotate(1.1deg) translateY(-2px)} 70%{transform:rotate(.2deg) translateY(0)} }
+@keyframes drinel-human-think { 0%,100%{transform:rotate(3deg) translate(2px,-1px)} 50%{transform:rotate(5deg) translate(4px,-3px)} }
+@keyframes drinel-human-speak { from{transform:translateY(0) rotate(-.4deg) scale(1)} to{transform:translateY(-2px) rotate(.5deg) scale(1.012)} }
+@keyframes drinel-human-happy { 0%,100%{transform:rotate(0) translateY(0) scale(1)} 35%{transform:rotate(-2deg) translateY(-4px) scale(1.025)} 70%{transform:rotate(1deg) translateY(-1px) scale(1.01)} }
+@keyframes drinel-human-empathy { 0%,100%{transform:rotate(-3deg) translateY(1px)} 50%{transform:rotate(-1.4deg) translateY(0)} }
+@keyframes drinel-human-concern { 0%,100%{transform:rotate(2deg) translateY(1px)} 50%{transform:rotate(3deg) translateY(2px)} }
+@keyframes drinel-human-curious { 0%,100%{transform:rotate(5deg) translateX(1px)} 50%{transform:rotate(7deg) translateX(3px)} }
+@keyframes drinel-human-alert { 0%,100%{transform:rotate(0) scale(1)} 25%{transform:rotate(-1deg) scale(1.02)} 50%{transform:rotate(0) scale(1.035)} }
+@keyframes drinel-human-focus { 0%,100%{transform:rotate(-.5deg)} 50%{transform:rotate(.6deg) translateY(-1px)} }
+@keyframes drinel-human-engaged { 0%,100%{transform:rotate(-1deg) translateY(0)} 50%{transform:rotate(1deg) translateY(-2px)} }
+@keyframes drinel-speaking-small { from{transform:scale(.94,.9)} to{transform:scale(1.04,1.1)} }
+@keyframes drinel-speaking-large { from{transform:scale(.98,.94)} to{transform:scale(1.035,1.055)} }
+@media(prefers-reduced-motion:reduce) {
+  .voice-active .drinel-voice-avatar,.voice-active .drinel-eye-shape,.voice-active .drinel-eyes-svg {
+    animation:none!important;transition:none!important;transform:none!important;
+  }
+}
