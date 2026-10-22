@@ -1461,3 +1461,43 @@ svg,
 .intel-page:has(.intel-assistant-grid) .secondary-button,
 .intel-page:has(.intel-assistant-grid) .icon-button { background:#e6eefb!important;background-image:none!important;color:#0c1c36!important;border-color:#d7e3f5!important;box-shadow:none!important; }
 .intel-page:has(.intel-assistant-grid) :is(.intel-chat,.intel-side,.intel-panel-head,.chat-messages,.chat-composer,.voice-chat-stage,.intel-note,.knowledge-card,.planner-main,.planner-summary) { background-image:none!important; }
+
+
+/* Conversation surface aligned with ChatGPT's calm, minimal chat layout. */
+.intel-page:has(.intel-assistant-grid) {max-width:1000px!important;margin:0 auto!important;padding:24px clamp(12px,3vw,30px) 90px!important;color:#202123!important;background:#fff!important;}
+.intel-page:has(.intel-assistant-grid) .intel-heading {max-width:780px!important;margin:12px auto 22px!important;}
+.intel-page:has(.intel-assistant-grid) .intel-heading h1 {font-size:clamp(27px,4vw,34px)!important;font-weight:650!important;letter-spacing:-.04em!important;color:#202123!important;}
+.intel-page:has(.intel-assistant-grid) .intel-heading p:not(.eyebrow) {color:#737373!important;}
+.intel-page:has(.intel-assistant-grid) .intel-tabs {border:1px solid #e5e5e5!important;border-radius:999px!important;background:#f7f7f8!important;padding:4px!important;box-shadow:none!important;}
+.intel-page:has(.intel-assistant-grid) .intel-tabs button {border-radius:999px!important;color:#555!important;}
+.intel-page:has(.intel-assistant-grid) .intel-tabs button.active {background:#fff!important;color:#202123!important;box-shadow:0 1px 3px rgba(0,0,0,.08)!important;}
+.intel-page:has(.intel-assistant-grid) .intel-chat,.intel-page:has(.intel-assistant-grid) .intel-side,
+.intel-page:has(.intel-assistant-grid) .intel-panel-head,.intel-page:has(.intel-assistant-grid) .chat-messages,
+.intel-page:has(.intel-assistant-grid) .chat-composer {background:#fff!important;background-image:none!important;box-shadow:none!important;}
+.intel-page:has(.intel-assistant-grid) .intel-chat {border:1px solid #e5e5e5!important;border-radius:18px!important;overflow:hidden!important;}
+.intel-page:has(.intel-assistant-grid) .intel-panel-head {border-bottom:1px solid #f0f0f0!important;padding:14px 18px!important;}
+.intel-page:has(.intel-assistant-grid) .intel-panel-head strong {color:#202123!important;font-weight:600!important;}
+.intel-page:has(.intel-assistant-grid) .chat-messages {padding:22px clamp(12px,3vw,28px)!important;gap:22px!important;}
+.intel-page:has(.intel-assistant-grid) .chat-message {background:transparent!important;border:0!important;box-shadow:none!important;}
+.intel-page:has(.intel-assistant-grid) .chat-message .chat-bubble {font-size:14px!important;line-height:1.7!important;border-radius:16px!important;box-shadow:none!important;}
+.intel-page:has(.intel-assistant-grid) .chat-message.assistant .chat-bubble {background:transparent!important;color:#202123!important;padding:0!important;}
+.intel-page:has(.intel-assistant-grid) .chat-message.user .chat-bubble {background:#f4f4f4!important;color:#202123!important;padding:11px 15px!important;}
+.intel-page:has(.intel-assistant-grid) .chat-composer {position:sticky!important;bottom:8px!important;margin:12px auto 0!important;padding:10px!important;border:1px solid #d9d9d9!important;border-radius:24px!important;box-shadow:0 3px 12px rgba(0,0,0,.05)!important;}
+.intel-page:has(.intel-assistant-grid) .chat-composer textarea {background:transparent!important;border:0!important;box-shadow:none!important;resize:none!important;color:#202123!important;}
+.intel-page:has(.intel-assistant-grid) .chat-composer textarea:focus {outline:none!important;}
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .primary-button {background:#10a37f!important;color:#fff!important;border-radius:999px!important;box-shadow:none!important;}
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .voice-mic-button,
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .chat-tool-button,
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .attach-button,
+.intel-page:has(.intel-assistant-grid) .answer-speak-button {background:#f7f7f8!important;color:#555!important;border:1px solid #e5e5e5!important;border-radius:999px!important;box-shadow:none!important;}
+.intel-page:has(.intel-assistant-grid) .intel-history-card,.intel-page:has(.intel-assistant-grid) .knowledge-card,
+.intel-page:has(.intel-assistant-grid) .planner-main,.intel-page:has(.intel-assistant-grid) .planner-summary,
+.intel-page:has(.intel-assistant-grid) .intel-note {background:#fff!important;border:1px solid #e5e5e5!important;border-radius:14px!important;box-shadow:none!important;}
+.intel-page:has(.intel-assistant-grid) .primary-button {background:#10a37f!important;color:#fff!important;border-radius:999px!important;box-shadow:none!important;}
+.intel-page:has(.intel-assistant-grid) .secondary-button,.intel-page:has(.intel-assistant-grid) .icon-button {background:#f7f7f8!important;color:#404040!important;border:1px solid #e5e5e5!important;border-radius:999px!important;box-shadow:none!important;}
+@media(max-width:760px) {
+ .intel-page:has(.intel-assistant-grid) {padding:14px 10px 82px!important;}
+ .intel-page:has(.intel-assistant-grid) .intel-chat {border-radius:14px!important;}
+ .intel-page:has(.intel-assistant-grid) .chat-messages {padding:16px 12px!important;}
+ .intel-page:has(.intel-assistant-grid) .chat-composer {bottom:6px!important;border-radius:20px!important;}
+}
