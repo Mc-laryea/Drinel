@@ -3215,3 +3215,109 @@ input:focus,textarea:focus,select:focus {outline:2px solid rgba(16,163,127,.18)!
   .panel {padding:16px!important;}
   .my-projects-grid {grid-template-columns:minmax(0,1fr)!important;}
 }
+
+
+/* Auth and onboarding refinement: quiet, light, product-first, and consistent with the chat UI. */
+.drinel-welcome-screen {
+  min-height:100svh!important; padding:28px clamp(20px,5vw,64px) 26px!important;
+  background:#fff!important;color:#202123!important;
+}
+.welcome-atmosphere {background:#fff!important;}
+.welcome-atmosphere span {display:none!important;animation:none!important;}
+.welcome-status {display:none!important;}
+.welcome-brand {max-width:520px!important;padding:20px 0 28px!important;animation:none!important;}
+.welcome-logo {width:76px!important;height:76px!important;margin-bottom:26px!important;color:#10a37f!important;filter:none!important;}
+.welcome-logo .drinel-symbol {color:#10a37f!important;}
+.welcome-eyebrow {color:#737373!important;font-size:10px!important;letter-spacing:.13em!important;margin-bottom:14px!important;}
+.welcome-brand h1 {font-size:clamp(34px,6vw,54px)!important;font-weight:650!important;letter-spacing:-.055em!important;line-height:1.08!important;color:#202123!important;}
+.welcome-brand h1 span {display:inline!important;color:#10a37f!important;}
+.welcome-description {max-width:360px!important;font-size:15px!important;color:#737373!important;margin-top:16px!important;}
+.welcome-bottom {max-width:380px!important;gap:14px!important;animation:none!important;}
+.welcome-bottom>p {font-size:13px!important;line-height:1.65!important;color:#737373!important;}
+.welcome-get-started {min-height:50px!important;border:0!important;border-radius:999px!important;background:#10a37f!important;color:#fff!important;box-shadow:none!important;font-size:14px!important;font-weight:600!important;}
+.welcome-get-started:hover {background:#0e906f!important;transform:none!important;box-shadow:none!important;}
+.welcome-footnote {font-size:9px!important;letter-spacing:.1em!important;color:#8a8a8a!important;}
+.auth-morph-screen {
+  min-height:100svh!important;grid-template-columns:minmax(0,1fr) minmax(390px,.86fr)!important;
+  background:#fff!important;color:#202123!important;
+}
+.auth-morph-backdrop {display:none!important;}
+.auth-showcase {background:#f7f7f8!important;border-right:1px solid #e9e9e9!important;padding:clamp(28px,5vw,72px)!important;}
+.auth-showcase-top .brand-mark {color:#10a37f!important;}
+.auth-showcase-top strong {color:#202123!important;}
+.auth-showcase-top span {color:#737373!important;}
+.auth-showcase-content {max-width:540px!important;padding:42px 0!important;}
+.auth-orbit {width:76px!important;height:76px!important;margin-bottom:30px!important;animation:none!important;}
+.auth-orbit-core {background:#e8f6f1!important;color:#108568!important;box-shadow:none!important;border:1px solid #d5eee5!important;}
+.auth-orbit-core svg {color:#108568!important;}
+.auth-orbit .orbit-dot {display:none!important;}
+.auth-showcase-content .eyebrow {color:#737373!important;}
+.auth-showcase-content h1 {font-size:clamp(38px,4.8vw,62px)!important;letter-spacing:-.055em!important;color:#202123!important;}
+.auth-showcase-content h1 span {color:#10a37f!important;}
+.auth-showcase-copy {color:#666!important;font-size:15px!important;line-height:1.8!important;}
+.auth-benefits {gap:20px!important;margin-top:34px!important;}
+.auth-benefit-icon {background:#fff!important;border:1px solid #e5e5e5!important;color:#10a37f!important;border-radius:11px!important;}
+.auth-benefits strong {color:#292929!important;font-size:13px!important;}
+.auth-benefits small {color:#737373!important;font-size:12px!important;}
+.auth-showcase-footer {color:#777!important;}
+.auth-status-dot {background:#10a37f!important;box-shadow:none!important;}
+.auth-panel {min-height:100svh!important;padding:40px clamp(22px,4vw,60px)!important;background:#fff!important;display:flex!important;align-items:center!important;justify-content:center!important;}
+.auth-form-wrap {max-width:430px!important;animation:none!important;}
+.auth-form-heading .eyebrow {color:#737373!important;font-size:10px!important;letter-spacing:.12em!important;}
+.auth-form-heading h2 {color:#202123!important;font-size:clamp(28px,3vw,36px)!important;letter-spacing:-.045em!important;font-weight:650!important;}
+.auth-form-heading>p:last-child {color:#737373!important;font-size:13px!important;line-height:1.65!important;}
+.auth-mode-switch {background:#f7f7f8!important;border:1px solid #e5e5e5!important;border-radius:999px!important;padding:4px!important;gap:4px!important;}
+.auth-mode-switch button {border-radius:999px!important;color:#666!important;font-size:12px!important;}
+.auth-mode-switch button.selected {background:#fff!important;color:#202123!important;box-shadow:0 1px 3px rgba(0,0,0,.08)!important;}
+.auth-form {gap:14px!important;}
+.auth-form>label:not(.avatar-upload),.auth-fields>label {color:#404040!important;font-size:12px!important;font-weight:600!important;gap:7px!important;}
+.auth-form input:not([type=file]),.auth-form select,.auth-fields input,.auth-fields select {
+  min-height:46px!important;border:1px solid #d9d9d9!important;border-radius:11px!important;
+  background:#fff!important;color:#202123!important;padding:0 13px!important;font-size:13px!important;box-shadow:none!important;
+}
+.auth-form input:focus,.auth-form select:focus,.auth-fields input:focus,.auth-fields select:focus {border-color:#10a37f!important;box-shadow:0 0 0 3px rgba(16,163,127,.12)!important;outline:0!important;}
+.auth-form input::placeholder {color:#9a9a9a!important;}
+.auth-fields {gap:12px!important;max-height:42svh!important;}
+.auth-redesign .auth-submit,.auth-submit {
+  min-height:48px!important;margin-top:5px!important;border:0!important;border-radius:999px!important;
+  background:#10a37f!important;color:#fff!important;box-shadow:none!important;font-size:13px!important;font-weight:650!important;
+}
+.auth-redesign .auth-submit:hover,.auth-submit:hover {background:#0e906f!important;transform:none!important;box-shadow:none!important;}
+.auth-forgot-row,.auth-forgot-row button,.auth-bottom-switch button {color:#0e906f!important;}
+.auth-forgot-row {font-size:11px!important;color:#737373!important;}
+.auth-message {background:#f0faf6!important;color:#176b54!important;border:1px solid #d5eee5!important;border-radius:11px!important;}
+.auth-legal,.auth-bottom-switch {color:#737373!important;font-size:11px!important;}
+.auth-bottom-switch {border-color:#ededed!important;}
+.auth-mobile-brand {color:#202123!important;}
+.auth-mobile-brand strong {color:#202123!important;}
+.auth-mobile-brand span {color:#737373!important;}
+.auth-logo-small {color:#10a37f!important;}
+.auth-form-wrap .avatar-upload {background:#f7f7f8!important;border:1px dashed #d9d9d9!important;border-radius:12px!important;color:#555!important;}
+@media(max-width:760px) {
+  .auth-morph-screen {display:block!important;min-height:100svh!important;padding:0!important;background:#fff!important;}
+  .auth-showcase {display:none!important;}
+  .auth-panel {display:flex!important;min-height:100svh!important;padding:26px 18px 34px!important;background:#fff!important;}
+  .auth-mobile-brand {display:flex!important;margin:0 auto 28px!important;}
+  .auth-form-wrap {width:100%!important;max-width:460px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;}
+  .auth-form-heading {text-align:left!important;}
+  .auth-form-heading h2 {font-size:29px!important;}
+  .auth-fields {grid-template-columns:1fr!important;max-height:none!important;overflow:visible!important;}
+  .auth-field-full {grid-column:auto!important;}
+  .auth-form input:not([type=file]),.auth-form select,.auth-fields input,.auth-fields select {min-height:48px!important;}
+  .auth-legal {font-size:10px!important;}
+  .drinel-welcome-screen {padding:24px 22px calc(24px + env(safe-area-inset-bottom))!important;}
+  .welcome-brand {padding:12px 0 26px!important;}
+  .welcome-logo {width:68px!important;height:68px!important;margin-bottom:22px!important;}
+  .welcome-brand h1 {font-size:38px!important;}
+  .welcome-description {font-size:14px!important;}
+  .welcome-bottom {max-width:460px!important;}
+  .welcome-get-started {min-height:50px!important;}
+}
+@media(max-width:380px) {
+  .auth-panel {padding:22px 15px 28px!important;}
+  .auth-mobile-brand {margin-bottom:22px!important;}
+  .auth-form-heading h2 {font-size:26px!important;}
+}
+@media(prefers-reduced-motion:reduce) {
+ .welcome-brand,.welcome-bottom,.auth-form-wrap,.welcome-get-started {animation:none!important;transition:none!important;}
+}
