@@ -8,7 +8,7 @@ import {
   CircleHelp, ClipboardList, Code2, FolderKanban, LayoutDashboard, Library,
   LineChart, MoreHorizontal, Package, Plus, ShieldCheck,
   Sparkles, TestTube2, Wrench, X, LogOut, ArrowLeft, Menu,
-  House, MessageCircle, Bell, UserRound
+  House, MessageCircle, Bell, UserRound, Settings, CreditCard, SlidersHorizontal, Languages, MessageSquareText
 } from "lucide-react";
 import { AreaChart, Area, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
@@ -52,7 +52,6 @@ function App() {
   const [showNewProject, setShowNewProject] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
   const [error, setError] = useState("");
-  const [profileOpen, setProfileOpen] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [pageLoading, setPageLoading] = useState(false);
@@ -184,11 +183,11 @@ function App() {
             <div className="page-title-capsule"><span className="page-title-glint"/><h1 className="current-page-title">{selectedProject?.title || t(active)}</h1></div>
           </div>
           <div className="top-actions">
-            <button className="profile-top-trigger top-profile-button drinel-top-button" onClick={() => setProfileOpen((open) => !open)} aria-label="Open profile and settings" aria-expanded={profileOpen}><DrinelLogo/></button>
+            <button className="profile-top-trigger top-profile-button drinel-top-button" onClick={() => navigateTo("Profile")} aria-label="Open profile and settings"><Avatar user={session.user} size="small"/></button>
           </div>
         </header>
         <div className="content">
-          {pageLoading || (projectsLoading && !selectedProject && ["Dashboard", "My Projects"].includes(active)) ? <WorkspaceLoading title={active} /> : selectedProject ? <ProjectWorkspace project={selectedProject} onBack={() => setSelectedProject(null)} /> : active === "Engineering Lab" ? <EngineeringLab projects={projects} userId={session.user.id} userCountry={userMeta.country || ""} userLocation={userMeta.location || ""} language={language} /> : ["AI Assistant", "Knowledge Base", "Project Planner"].includes(active) ? <DrinelIntelligence mode={active === "AI Assistant" ? "assistant" : active === "Knowledge Base" ? "knowledge" : "planner"} projects={projects} userId={session.user.id} speechVoice={speechVoice} speechRate={speechRate} /> : active === "My Projects" ? <section className="my-projects-page"><div className="hero"><div><p className="eyebrow"><FolderKanban size={14}/> YOUR WORKSPACE</p><h1>My Projects</h1><p>Open a project to continue building, testing and documenting it.</p></div><button className="primary-button" onClick={() => setShowNewProject(true)}><Plus size={16}/> New project</button></div><div className="my-projects-grid">{projects.map((p) => <button className="panel my-project-card" key={p.id} onClick={() => setSelectedProject(p)}><div className="project-icon">⚙️</div><h2>{p.title}</h2><p>{p.description || "No description yet."}</p><div className="my-project-meta"><span>{p.engineering_domain || "Engineering"}</span><span>{formatStatus(p.status)}</span></div><div className="progress-track"><i style={{width:(p.progress || 0) + "%"}}/></div><strong>{p.progress || 0}% complete <ChevronRight size={14}/></strong></button>)}{!projects.length && <div className="panel my-project-empty"><FolderKanban size={25}/><h2>No projects yet</h2><p>Create your first engineering project to get started.</p><button className="primary-button" onClick={() => setShowNewProject(true)}>Create project</button></div>}</div></section> : <>
+          {pageLoading || (projectsLoading && !selectedProject && ["Dashboard", "My Projects"].includes(active)) ? <WorkspaceLoading title={active} /> : selectedProject ? <ProjectWorkspace project={selectedProject} onBack={() => setSelectedProject(null)} /> : active === "Profile" ? <ProfilePage user={session.user} userMeta={userMeta} projects={projects} inProgress={inProgress} completed={completed} language={language} changeLanguage={changeLanguage} languageNotice={languageNotice} speechVoice={speechVoice} speechVoices={speechVoices} changeSpeechVoice={changeSpeechVoice} speechRate={speechRate} changeSpeechRate={changeSpeechRate} navigateTo={navigateTo} onLogout={() => supabase.auth.signOut()} /> : active === "Engineering Lab" ? <EngineeringLab projects={projects} userId={session.user.id} userCountry={userMeta.country || ""} userLocation={userMeta.location || ""} language={language} /> : ["AI Assistant", "Knowledge Base", "Project Planner"].includes(active) ? <DrinelIntelligence mode={active === "AI Assistant" ? "assistant" : active === "Knowledge Base" ? "knowledge" : "planner"} projects={projects} userId={session.user.id} speechVoice={speechVoice} speechRate={speechRate} /> : active === "My Projects" ? <section className="my-projects-page"><div className="hero"><div><p className="eyebrow"><FolderKanban size={14}/> YOUR WORKSPACE</p><h1>My Projects</h1><p>Open a project to continue building, testing and documenting it.</p></div><button className="primary-button" onClick={() => setShowNewProject(true)}><Plus size={16}/> New project</button></div><div className="my-projects-grid">{projects.map((p) => <button className="panel my-project-card" key={p.id} onClick={() => setSelectedProject(p)}><div className="project-icon">⚙️</div><h2>{p.title}</h2><p>{p.description || "No description yet."}</p><div className="my-project-meta"><span>{p.engineering_domain || "Engineering"}</span><span>{formatStatus(p.status)}</span></div><div className="progress-track"><i style={{width:(p.progress || 0) + "%"}}/></div><strong>{p.progress || 0}% complete <ChevronRight size={14}/></strong></button>)}{!projects.length && <div className="panel my-project-empty"><FolderKanban size={25}/><h2>No projects yet</h2><p>Create your first engineering project to get started.</p><button className="primary-button" onClick={() => setShowNewProject(true)}>Create project</button></div>}</div></section> : <>
             {error && <div className="error-banner">{error}</div>}
             <section className="hero"><div><p className="eyebrow"><Sparkles size={14}/> ENGINEERING WORKSPACE</p><h1>Good morning, {userMeta.full_name || userMeta.username || "Engineer"} <span>👋</span></h1><p>Everything you need to move an engineering idea from concept to build.</p></div><button className="primary-button" onClick={() => setShowNewProject(true)}><Plus size={18}/> New Project</button></section>
             <section className="stat-grid">
@@ -211,37 +210,50 @@ function App() {
         <button className={active === "AI Assistant" ? "bottom-tab active" : "bottom-tab"} onClick={() => { setSelectedProject(null); navigateTo("AI Assistant"); }} aria-label="AI Assistant" title="AI Assistant"><MessageCircle size={21}/><span>Assistant</span></button>
         <button className="bottom-tab bottom-tab-create" onClick={() => setShowNewProject(true)} aria-label="Create new project" title="Create new project"><Plus size={27}/></button>
         <button className={active === "My Projects" ? "bottom-tab active" : "bottom-tab"} onClick={() => { setSelectedProject(null); navigateTo("My Projects"); }} aria-label="My Projects" title="My Projects"><FolderKanban size={21}/><span>Projects</span></button>
-        <button className="bottom-tab bottom-tab-profile" onClick={() => setProfileOpen((open) => !open)} aria-label="Profile and settings" title="Profile and settings"><Avatar user={session.user} size="small"/><span>Profile</span></button>
+        <button className={active === "Profile" ? "bottom-tab bottom-tab-profile active" : "bottom-tab bottom-tab-profile"} onClick={() => { setSelectedProject(null); navigateTo("Profile"); }} aria-label="Profile and settings" title="Profile and settings"><Avatar user={session.user} size="small"/><span>Profile</span></button>
       </nav>}
-      {profileOpen && <div className="profile-menu-backdrop" onClick={() => setProfileOpen(false)}><section className="profile-menu" onClick={(e) => e.stopPropagation()}>
-        <div className="profile-menu-head"><Avatar user={session.user} size="large"/><div><strong>{userMeta.full_name || userMeta.username || "Engineer"}</strong><span>@{userMeta.username || session.user.email?.split("@")[0] || "engineer"}</span><small>{session.user.email}</small></div><button className="icon-button" onClick={() => setProfileOpen(false)} aria-label="Close profile menu"><X size={16}/></button></div>
-        <div className="profile-details">{userMeta.user_type && <span>{userMeta.user_type}</span>}{userMeta.institution && <span>{userMeta.institution}</span>}{userMeta.country && <span>{userMeta.country}</span>}{userMeta.location && <span>{userMeta.location}</span>}</div>
-        <div className="profile-stats"><div><strong>{projects.length}</strong><span>Total projects</span></div><div><strong>{inProgress}</strong><span>In progress</span></div><div><strong>{completed}</strong><span>Completed</span></div></div>
-        <div className="profile-settings">
-          <strong>{t("Settings")}</strong>
-          <label>{t("Preferred language")}
-            <select value={language} onChange={(e) => changeLanguage(e.target.value)}>
-              <option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="tw">Twi (Akan)</option><option value="ha">Hausa</option><option value="pt">Português</option><option value="ar">العربية</option>
-            </select>
-          </label>
-          <small>Used for Drinel AI responses and supported interface labels.</small>
-          {languageNotice && <small role="status">{languageNotice}</small>}
-          <label>AI speech voice<select value={speechVoice} onChange={(e) => changeSpeechVoice(e.target.value)}><option value="">System default</option>{speechVoices.map((voice) => <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} ({voice.lang})</option>)}</select></label>
-          <small>Voice options depend on the device and browser. Your preference is saved to your profile where supported.</small>
-          <label>AI speech speed<select value={speechRate} onChange={(e) => changeSpeechRate(e.target.value)}><option value="0.8">Slow</option><option value="1">Normal</option><option value="1.15">Fast</option><option value="1.3">Very fast</option></select></label>
-        </div>
-        <div className="profile-menu-navigation">
-          <strong>Workspace</strong>
-          {nav.filter(([label]) => ["Engineering Lab", "Knowledge Base", "Project Planner"].includes(label)).map(([label, Icon]) => <button key={label} className="profile-menu-item" onClick={() => { setSelectedProject(null); navigateTo(label); setProfileOpen(false); }}><Icon size={16}/>{t(label)}<ChevronRight size={15}/></button>)}
-        </div>
-        <button className="profile-menu-item" onClick={() => { setActive("Dashboard"); setSelectedProject(null); setProfileOpen(false); }}><Activity size={16}/> View progress & stats <ChevronRight size={15}/></button>
-        <button className="profile-menu-item" aria-expanded={showHelp} onClick={() => setShowHelp((open) => !open)}><CircleHelp size={16}/> Help & support <span className="theme-status">{showHelp ? "Hide" : "Open"}</span></button>
-        {showHelp && <div className="profile-help-panel"><strong>How can we help?</strong><p>Start in <b>My Projects</b> to create and manage your engineering work. Open <b>AI Assistant</b> for project questions, or use <b>Engineering Lab</b> for calculations and analysis.</p><p>If something is not working, refresh Drinel and try again. Keep your project details saved before leaving a page.</p></div>}
-        <button className="profile-menu-item danger" onClick={() => supabase.auth.signOut()}><LogOut size={16}/> Log out <ChevronRight size={15}/></button>
-      </section></div>}
       {showNewProject && <NewProjectModal onClose={() => setShowNewProject(false)} onCreate={createProject} country={userMeta.country || "Ghana"}/>}
     </div>
   );
+}
+
+
+function ProfilePage({ user, userMeta, projects, inProgress, completed, language, changeLanguage, languageNotice, speechVoice, speechVoices, changeSpeechVoice, speechRate, changeSpeechRate, navigateTo, onLogout }) {
+  const [helpOpen, setHelpOpen] = useState(false);
+  const displayName = userMeta.full_name || userMeta.username || "Engineer";
+  return <section className="profile-page">
+    <div className="profile-page-header"><div><p className="eyebrow"><UserRound size={14}/> YOUR ACCOUNT</p><h1>Profile</h1><p>Manage your account and Drinel preferences.</p></div><button className="profile-search-button" onClick={() => document.querySelector(".profile-settings-card select")?.focus()} aria-label="Jump to preferences"><SlidersHorizontal size={18}/></button></div>
+    <div className="profile-identity-card">
+      <Avatar user={user} size="large"/>
+      <div className="profile-identity-copy"><strong>{displayName}</strong><span>{user.email}</span><small>{userMeta.username ? "@"+userMeta.username : "Drinel member"}</small></div>
+      <ChevronRight size={19}/>
+    </div>
+    <div className="profile-workspace-banner">
+      <div className="profile-banner-icon"><Sparkles size={25}/></div><div className="profile-banner-copy"><strong>Your engineering workspace</strong><span>Keep your projects, calculations and AI tools in one place.</span></div><button onClick={() => navigateTo("My Projects")}>Open <ChevronRight size={15}/></button>
+    </div>
+    <div className="profile-stats-card">
+      <div><span>Total projects</span><strong>{projects.length}</strong></div><div><span>In progress</span><strong>{inProgress}</strong></div><div><span>Completed</span><strong>{completed}</strong></div>
+    </div>
+    <section className="profile-section-card profile-settings-card"><h2><Settings size={18}/> Settings</h2>
+      <label className="profile-setting-row"><span><Languages size={18}/><span><strong>Preferred language</strong><small>Language used in supported parts of Drinel</small></span></span><select value={language} onChange={(e) => changeLanguage(e.target.value)}><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="tw">Twi (Akan)</option><option value="ha">Hausa</option><option value="pt">Português</option><option value="ar">العربية</option></select></label>
+      {languageNotice && <small className="profile-setting-notice" role="status">{languageNotice}</small>}
+      <label className="profile-setting-row"><span><span className="profile-setting-icon"><MessageSquareText size={18}/></span><span><strong>AI speech voice</strong><small>Voice depends on your device and browser</small></span></span><select value={speechVoice} onChange={(e) => changeSpeechVoice(e.target.value)}><option value="">System default</option>{speechVoices.map((voice) => <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} ({voice.lang})</option>)}</select></label>
+      <label className="profile-setting-row"><span><span className="profile-setting-icon"><SlidersHorizontal size={18}/></span><span><strong>AI speech speed</strong><small>Adjust spoken responses</small></span></span><select value={speechRate} onChange={(e) => changeSpeechRate(e.target.value)}><option value="0.8">Slow</option><option value="1">Normal</option><option value="1.15">Fast</option><option value="1.3">Very fast</option></select></label>
+    </section>
+    <section className="profile-section-card"><h2><FolderKanban size={18}/> Workspace</h2>
+      <button className="profile-action-row" onClick={() => navigateTo("My Projects")}><span><FolderKanban size={18}/><strong>My Projects</strong></span><ChevronRight size={18}/></button>
+      <button className="profile-action-row" onClick={() => navigateTo("Engineering Lab")}><span><Sparkles size={18}/><strong>Engineering Lab</strong></span><ChevronRight size={18}/></button>
+      <button className="profile-action-row" onClick={() => navigateTo("Knowledge Base")}><span><Library size={18}/><strong>Knowledge Base</strong></span><ChevronRight size={18}/></button>
+      <button className="profile-action-row" onClick={() => navigateTo("Project Planner")}><span><CalendarClock size={18}/><strong>Project Planner</strong></span><ChevronRight size={18}/></button>
+    </section>
+    <section className="profile-section-card"><h2><CircleHelp size={18}/> Help & support</h2>
+      <button className="profile-action-row" onClick={() => setHelpOpen(v => !v)} aria-expanded={helpOpen}><span><CircleHelp size={18}/><strong>Help & support</strong></span><ChevronRight size={18}/></button>
+      {helpOpen && <div className="profile-help-content"><p>Start in My Projects to create and manage your engineering work. Use AI Assistant for project questions or Engineering Lab for calculations and analysis.</p><p>If something is not working, refresh Drinel and check your internet connection before trying again.</p></div>}
+      <button className="profile-action-row" onClick={() => navigateTo("AI Assistant")}><span><MessageCircle size={18}/><strong>Ask Drinel AI</strong></span><ChevronRight size={18}/></button>
+    </section>
+    <button className="profile-logout-button" onClick={onLogout}><LogOut size={18}/> Log out</button>
+    <p className="profile-page-footnote">Drinel · Build, learn and solve.</p>
+  </section>;
 }
 
 function WorkspaceLoading() {
