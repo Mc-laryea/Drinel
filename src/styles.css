@@ -2136,3 +2136,47 @@ button:hover:not(:disabled),[role="button"]:hover,.project-card:hover,.stat-card
   .voice-active .drinel-eyes-svg,
   .drinel-eye-shape { animation: none !important; }
 }
+
+
+/* Expression language for the minimal two-eye avatar.
+   Each mood is driven by actual voice/chat state and the tone of the reply. */
+.drinel-eyes-svg .drinel-eye-shape {
+  transition: transform 420ms cubic-bezier(.2,.8,.2,1), opacity 300ms ease;
+}
+.eyes-idle .drinel-eye-large { animation: drinel-calm-breathe 5.8s ease-in-out infinite; }
+.eyes-listening .drinel-eye-small { transform: scaleX(.9) scaleY(1.12); }
+.eyes-listening .drinel-eye-large { transform: scale(1.045); }
+.eyes-thinking .drinel-eye-small { transform: translate(-2px,-3px) scaleX(.88) scaleY(.94); }
+.eyes-thinking .drinel-eye-large { transform: translate(1px,-3px) scale(.96); }
+.eyes-speaking .drinel-eye-small { animation: drinel-speech-small .42s ease-in-out infinite alternate; }
+.eyes-speaking .drinel-eye-large { animation: drinel-speech-large .42s ease-in-out infinite alternate; }
+.eyes-happy .drinel-eye-shape { transform: scaleY(.78) rotate(-3deg); }
+.eyes-empathetic .drinel-eye-small { transform: translateY(2px) scaleX(.95) scaleY(.88); }
+.eyes-empathetic .drinel-eye-large { transform: translateY(2px) scale(.97,.9); }
+.eyes-concerned .drinel-eye-small { transform: translateY(3px) scaleX(.88) scaleY(.82); }
+.eyes-concerned .drinel-eye-large { transform: translateY(3px) scale(.92,.86); }
+.eyes-alert .drinel-eye-shape { transform: scale(1.1); }
+.eyes-curious .drinel-eye-small { transform: translate(-3px,-2px) scaleX(.85) scaleY(1.1); }
+.eyes-curious .drinel-eye-large { transform: translate(3px,-2px) scale(1.08,.98); }
+.eyes-focused .drinel-eye-small { transform: scaleX(.9) scaleY(.9); }
+.eyes-focused .drinel-eye-large { transform: scale(.96,.92); }
+.eyes-engaged .drinel-eye-large { animation: drinel-engaged-float 3.4s ease-in-out infinite; }
+@keyframes drinel-calm-breathe {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
+@keyframes drinel-speech-small {
+  from { transform: scaleY(.94) scaleX(.98); }
+  to { transform: scaleY(1.08) scaleX(.94); }
+}
+@keyframes drinel-speech-large {
+  from { transform: scale(.98, .94); }
+  to { transform: scale(1.025, 1.06); }
+}
+@keyframes drinel-engaged-float {
+  0%,100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(1.025); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drinel-eyes-svg .drinel-eye-shape { animation: none !important; transition: none !important; }
+}
