@@ -3102,3 +3102,52 @@ button, input, textarea, select {
     color: #202124 !important;
   }
 }
+
+
+/* Strong reset of legacy and recent UI overrides; keep React markup and app behavior intact. */
+:root, html, body, #root { color-scheme: light!important; background:#fff!important; color:#202124!important; }
+body, button, input, textarea, select { font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important; }
+body { background-image:none!important; }
+.sidebar, .main, .content, .topbar, .hero, .page-header, .page-title-capsule,
+.panel, .stat-card, .chart-panel, .projects-panel, .workflow-panel, .workspace-banner,
+.ai-card, .profile-identity-card, .profile-stats-card, .profile-section-card,
+.my-project-card, .my-project-empty, .intel-chat, .intel-history-card, .intel-chat-promo,
+.intel-chat .intel-panel-head, .intel-chat .chat-messages, .intel-chat .chat-composer {
+  background-image:none!important; box-shadow:none!important;
+}
+.sidebar { background:#fff!important; border-color:#e5e7eb!important; }
+.topbar { background:#fff!important; border:1px solid #e5e7eb!important; border-radius:12px!important; }
+.panel, .stat-card, .chart-panel, .projects-panel, .workflow-panel, .profile-identity-card,
+.profile-stats-card, .profile-section-card, .my-project-card, .my-project-empty,
+.intel-chat, .intel-history-card { background:#fff!important; border:1px solid #e5e7eb!important; border-radius:12px!important; }
+.workspace-banner, .profile-workspace-banner { background:#f3f4f6!important; color:#202124!important; border:1px solid #e5e7eb!important; border-radius:12px!important; }
+.workspace-banner *, .profile-workspace-banner * { color:#202124!important; }
+.ai-card, .intel-chat-promo { background:#f9fafb!important; color:#202124!important; border:1px solid #e5e7eb!important; border-radius:12px!important; }
+.ai-card *, .intel-chat-promo * { color:#202124!important; }
+.hero h1, .current-page-title, .panel h2, .panel-heading h2, .stat-card strong,
+.stat-card h3, .profile-section-card h2, .profile-identity-copy strong,
+.profile-stats-card strong, .intel-chat .intel-panel-head strong, .intel-history-heading h2 { color:#202124!important; }
+.hero p, .panel p, .stat-card p, .profile-identity-copy span, .profile-identity-copy small,
+.profile-stats-card span, .profile-page-footnote, .intel-chat .intel-panel-head span { color:#6b7280!important; }
+.eyebrow { color:#4b5563!important; }
+.primary-button, .bottom-tab-create, .intel-chat .chat-composer-actions .primary-button {
+  background:#2563eb!important; color:#fff!important; border:0!important; border-radius:10px!important;
+}
+.secondary-button, .stat-icon, .project-icon, .step-icon, .banner-icon, .ai-orb,
+.intel-chat .intel-icon, .intel-chat .chat-avatar, .intel-history-icon {
+  background:#f3f4f6!important; color:#374151!important; box-shadow:none!important;
+}
+.bottom-tab-bar { background:#fff!important; border:1px solid #e5e7eb!important; box-shadow:none!important; }
+.bottom-tab { color:#6b7280!important; }.bottom-tab.active { color:#2563eb!important; background:#eff6ff!important; }
+.progress-track { background:#e5e7eb!important; }.progress-track i { background:#2563eb!important; }
+.intel-chat .chat-messages { background:#fff!important; }
+.intel-chat .chat-message.assistant .chat-bubble { background:#f3f4f6!important; color:#202124!important; border:0!important; }
+.intel-chat .chat-message.user .chat-bubble { background:#2563eb!important; color:#fff!important; }
+.intel-chat .chat-composer { background:#fff!important; border-color:#e5e7eb!important; }
+.intel-chat .chat-composer textarea { background:#f9fafb!important; color:#202124!important; border-color:#e5e7eb!important; }
+.intel-chat .chat-composer-actions .voice-mic-button, .intel-chat .chat-composer-actions .chat-tool-button,
+.intel-chat .chat-composer-actions .attach-button, .intel-chat .answer-speak-button {
+ background:#f3f4f6!important; color:#374151!important; border-color:#e5e7eb!important;
+}
+.intel-history-item { background:#f9fafb!important; color:#374151!important; border-color:#e5e7eb!important; }
+input, textarea, select { background-color:#fff!important; color:#202124!important; border-color:#d1d5db!important; }
