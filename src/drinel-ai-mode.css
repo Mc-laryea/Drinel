@@ -997,3 +997,63 @@ body:has(.intel-assistant-grid) {
     transform: translateY(-32px);
   }
 }
+
+
+/* Compact composer: smaller controls and a substantially shorter input bar */
+.intel-page:has(.intel-assistant-grid) .chat-composer {
+  min-height: 0 !important;
+  padding: 6px 9px 5px !important;
+  gap: 4px !important;
+  border-radius: 16px !important;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer textarea {
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+  padding: 3px 6px !important;
+  line-height: 18px !important;
+  font-size: 13px !important;
+  overflow-y: auto;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions {
+  gap: 4px !important;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions button,
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .attach-button,
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .chat-tool-button,
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .primary-button {
+  min-height: 23px !important;
+  padding: 3px 6px !important;
+  gap: 3px !important;
+  font-size: 10px !important;
+  line-height: 1.1 !important;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions svg {
+  width: 11px !important;
+  height: 11px !important;
+  flex: 0 0 11px;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .attachment-chip svg {
+  width: 10px !important;
+  height: 10px !important;
+}
+@media (max-width: 720px) {
+  .intel-page:has(.intel-assistant-grid) .chat-composer {
+    padding: 5px 7px 4px !important;
+  }
+  .intel-page:has(.intel-assistant-grid) .chat-composer-actions {
+    gap: 3px !important;
+    flex-wrap: wrap;
+    row-gap: 3px !important;
+  }
+  .intel-page:has(.intel-assistant-grid) .chat-composer-actions button,
+  .intel-page:has(.intel-assistant-grid) .chat-composer-actions .attach-button,
+  .intel-page:has(.intel-assistant-grid) .chat-composer-actions .chat-tool-button,
+  .intel-page:has(.intel-assistant-grid) .chat-composer-actions .primary-button {
+    min-height: 21px !important;
+    padding: 2px 5px !important;
+    font-size: 9px !important;
+  }
+}
