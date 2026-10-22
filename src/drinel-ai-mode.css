@@ -1405,3 +1405,59 @@ svg,
     transition: none !important;
   }
 }
+
+
+/* Final shared palette overrides: flat fills only, matching Drinel's navy/white/blue/lavender system. */
+:root:has(.intel-assistant-grid) { color-scheme:light; }
+.app-shell:has(.intel-assistant-grid),.main:has(.intel-assistant-grid),.content:has(.intel-assistant-grid),
+.intel-page:has(.intel-assistant-grid) { background:#f0f2f5!important;background-image:none!important;color:#172238!important; }
+.main:has(.intel-assistant-grid) .topbar { background:#f0f2f5!important;background-image:none!important;border-color:#dce2eb!important;backdrop-filter:none!important; }
+.intel-page:has(.intel-assistant-grid) .intel-heading h1,
+.intel-page:has(.intel-assistant-grid) .intel-panel-head strong,
+.intel-page:has(.intel-assistant-grid) .formatted-answer h3 { color:#172238!important; }
+.intel-page:has(.intel-assistant-grid) .intel-heading .eyebrow { color:#8050e8!important; }
+.intel-page:has(.intel-assistant-grid) .intel-tabs { background:#e8edf5!important;border:1px solid #dce2eb!important;box-shadow:none!important; }
+.intel-page:has(.intel-assistant-grid) .intel-tabs button.selected { color:#fff!important;background:#0c1c36!important;box-shadow:none!important; }
+.intel-page:has(.intel-assistant-grid) .intel-icon,
+.intel-page:has(.intel-assistant-grid) .chat-avatar { background:#e6eefb!important;color:#0c1c36!important;border-color:#d7e3f5!important; }
+.intel-page:has(.intel-assistant-grid) .chat-message.user .chat-avatar { background:#e6eefb!important;color:#0c1c36!important; }
+.intel-page:has(.intel-assistant-grid) .chat-bubble { background:#fff!important;color:#263750!important;border-color:#dce2eb!important;box-shadow:none!important; }
+.intel-page:has(.intel-assistant-grid) .chat-message.user .chat-bubble { background:#e6eefb!important;color:#172238!important;border-color:#d7e3f5!important; }
+.intel-page:has(.intel-assistant-grid) .chat-composer { background:#fff!important;color:#172238!important;border:1px solid #dce2eb!important;box-shadow:none!important; }
+.intel-page:has(.intel-assistant-grid) .chat-composer:focus-within { border-color:#8b5cf6!important;box-shadow:0 0 0 3px rgba(139,92,246,.12)!important; }
+.intel-page:has(.intel-assistant-grid) .chat-composer textarea { color:#172238!important;background:transparent!important; }
+.intel-page:has(.intel-assistant-grid) .chat-composer textarea::placeholder { color:#788397!important; }
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .primary-button { background:#0c1c36!important;color:#fff!important;box-shadow:none!important; }
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .voice-mic-button,
+.intel-page:has(.intel-assistant-grid) .chat-composer-actions .attach-button,
+.intel-page:has(.intel-assistant-grid) .chat-tool-button { background:#e6eefb!important;color:#0c1c36!important;border-color:#d7e3f5!important;box-shadow:none!important; }
+.intel-page:has(.intel-assistant-grid) .chat-tool-button.active { background:#8b5cf6!important;color:#fff!important;border-color:#8b5cf6!important; }
+.intel-page:has(.intel-assistant-grid) .prompt-suggestion,
+.intel-page:has(.intel-assistant-grid) .intel-side .intel-note,
+.intel-page:has(.intel-assistant-grid) .intel-notice,
+.intel-page:has(.intel-assistant-grid) .intel-note { background:#fff!important;color:#344157!important;border-color:#dce2eb!important;box-shadow:none!important; }
+.intel-page:has(.intel-assistant-grid) .prompt-suggestion:hover { background:#e6eefb!important;border-color:#d7e3f5!important;transform:none!important; }
+.intel-page:has(.intel-assistant-grid) .voice-chat-stage { background:#e6eefb!important;border-color:#d7e3f5!important;box-shadow:none!important; }
+.intel-page:has(.intel-assistant-grid) .voice-chat-stage .voice-orb-glyph { color:#0c1c36!important; }
+.intel-page:has(.intel-assistant-grid) .voice-stage-copy strong { color:#172238!important; }
+.intel-page:has(.intel-assistant-grid) .voice-stage-copy span,
+.intel-page:has(.intel-assistant-grid) .voice-note,
+.intel-page:has(.intel-assistant-grid) .intel-disclaimer { color:#788397!important; }
+.intel-page:has(.intel-assistant-grid) .knowledge-card,
+.intel-page:has(.intel-assistant-grid) .planner-main,
+.intel-page:has(.intel-assistant-grid) .planner-summary { background:#fff!important;color:#172238!important;border-color:#dce2eb!important;box-shadow:none!important; }
+.intel-page:has(.intel-assistant-grid) .knowledge-card-top,
+.intel-page:has(.intel-assistant-grid) .planner-progress,
+.intel-page:has(.intel-assistant-grid) .progress-track { background:#e6eefb!important; }
+.intel-page:has(.intel-assistant-grid) .progress-track i { background:#8b5cf6!important; }
+.intel-page:has(.intel-assistant-grid) .planner-check { background:#e6eefb!important;color:#0c1c36!important; }
+.intel-page:has(.intel-assistant-grid) .planner-check.checked { background:#8b5cf6!important;color:#fff!important; }
+.intel-page:has(.intel-assistant-grid) .planner-fields input,
+.intel-page:has(.intel-assistant-grid) .planner-fields textarea,
+.intel-page:has(.intel-assistant-grid) .planner-fields select,
+.intel-page:has(.intel-assistant-grid) .knowledge-search input,
+.intel-page:has(.intel-assistant-grid) .intel-project-select select { background:#f7f9fc!important;color:#172238!important;border-color:#dce2eb!important; }
+.intel-page:has(.intel-assistant-grid) .primary-button { background:#0c1c36!important;background-image:none!important;color:#fff!important;box-shadow:none!important; }
+.intel-page:has(.intel-assistant-grid) .secondary-button,
+.intel-page:has(.intel-assistant-grid) .icon-button { background:#e6eefb!important;background-image:none!important;color:#0c1c36!important;border-color:#d7e3f5!important;box-shadow:none!important; }
+.intel-page:has(.intel-assistant-grid) :is(.intel-chat,.intel-side,.intel-panel-head,.chat-messages,.chat-composer,.voice-chat-stage,.intel-note,.knowledge-card,.planner-main,.planner-summary) { background-image:none!important; }
