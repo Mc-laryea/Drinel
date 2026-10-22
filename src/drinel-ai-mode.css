@@ -1100,3 +1100,57 @@ body:has(.intel-assistant-grid) {
   width: 14px !important;
   height: 14px !important;
 }
+
+
+/* APPLICATION-WIDE MONOCHROME THEME: white surfaces, black text, no gradients */
+:root {
+  color-scheme: light !important;
+  --bg: #ffffff !important;
+  --panel: #ffffff !important;
+  --panel-2: #ffffff !important;
+  --border: #d4d4d4 !important;
+  --muted: #555555 !important;
+  --text: #000000 !important;
+  --primary: #000000 !important;
+  --cyan: #000000 !important;
+  color: #000000 !important;
+  background: #ffffff !important;
+}
+html, body, #root, .app-shell, .main, .content,
+.intel-page, .panel, .card, section, aside, article, header, footer,
+.sidebar, .topbar, .modal, .dialog, .dropdown, .popover,
+input, textarea, select, button, [role="dialog"], [role="menu"] {
+  background-image: none !important;
+  color: #000000 !important;
+}
+html, body, #root, .app-shell, .main, .content,
+.intel-page, .panel, .card, section, aside, article, header, footer,
+.sidebar, .topbar, .modal, .dialog, .dropdown, .popover,
+input, textarea, select, button, [role="dialog"], [role="menu"] {
+  background-color: #ffffff !important;
+  border-color: #d0d0d0 !important;
+  box-shadow: none !important;
+}
+body, body *:not(img):not(video):not(canvas) {
+  color: #000000 !important;
+}
+button, .primary-button, .secondary-button, .nav-item, .nav-item.active,
+.chat-tool-button, .prompt-menu-trigger, .chat-composer-actions button {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 1px solid #bdbdbd !important;
+  box-shadow: none !important;
+}
+button:hover, .nav-item:hover, .nav-item.active,
+.chat-tool-button:hover, .prompt-menu-trigger:hover {
+  background: #f2f2f2 !important;
+  color: #000000 !important;
+}
+svg, .lucide { color: #000000 !important; stroke: currentColor; }
+input::placeholder, textarea::placeholder { color: #666666 !important; opacity: 1 !important; }
+hr, .divider, .border, .stat-card, .knowledge-card, .planner-step,
+.chat-composer, .chat-bubble, .chat-tool-button, .attachment-chip {
+  border-color: #d0d0d0 !important;
+  box-shadow: none !important;
+}
+/* Keep uploaded and product imagery intact; only the UI chrome is monochrome. */
