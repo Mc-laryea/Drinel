@@ -1250,3 +1250,85 @@ hr, .divider, .border, .stat-card, .knowledge-card, .planner-step,
   border-color: #454545 !important;
   box-shadow: none !important;
 }
+
+
+/* Enforce true foreground/background inversion for all UI surfaces in both themes. */
+:root[data-theme="light"] {
+  color-scheme: light !important;
+}
+:root[data-theme="light"] body,
+:root[data-theme="light"] #root,
+:root[data-theme="light"] .app-shell,
+:root[data-theme="light"] .main,
+:root[data-theme="light"] .content,
+:root[data-theme="light"] .intel-page,
+:root[data-theme="light"] .panel,
+:root[data-theme="light"] .card,
+:root[data-theme="light"] .sidebar,
+:root[data-theme="light"] .topbar,
+:root[data-theme="light"] .modal,
+:root[data-theme="light"] .dialog,
+:root[data-theme="light"] .dropdown,
+:root[data-theme="light"] .popover,
+:root[data-theme="light"] input,
+:root[data-theme="light"] textarea,
+:root[data-theme="light"] select {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  background-image: none !important;
+}
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] #root,
+:root[data-theme="dark"] .app-shell,
+:root[data-theme="dark"] .main,
+:root[data-theme="dark"] .content,
+:root[data-theme="dark"] .intel-page,
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .sidebar,
+:root[data-theme="dark"] .topbar,
+:root[data-theme="dark"] .modal,
+:root[data-theme="dark"] .dialog,
+:root[data-theme="dark"] .dropdown,
+:root[data-theme="dark"] .popover,
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  background-image: none !important;
+}
+:root[data-theme="light"] body *:not(img):not(video):not(canvas),
+:root[data-theme="light"] body *:not(img):not(video):not(canvas)::before,
+:root[data-theme="light"] body *:not(img):not(video):not(canvas)::after {
+  color: #000000 !important;
+}
+:root[data-theme="dark"] body *:not(img):not(video):not(canvas),
+:root[data-theme="dark"] body *:not(img):not(video):not(canvas)::before,
+:root[data-theme="dark"] body *:not(img):not(video):not(canvas)::after {
+  color: #ffffff !important;
+}
+:root[data-theme="light"] button,
+:root[data-theme="light"] [role="button"],
+:root[data-theme="light"] .nav-item,
+:root[data-theme="light"] .chat-bubble,
+:root[data-theme="light"] .chat-composer,
+:root[data-theme="light"] .attachment-chip {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-color: #bdbdbd !important;
+}
+:root[data-theme="dark"] button,
+:root[data-theme="dark"] [role="button"],
+:root[data-theme="dark"] .nav-item,
+:root[data-theme="dark"] .chat-bubble,
+:root[data-theme="dark"] .chat-composer,
+:root[data-theme="dark"] .attachment-chip {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border-color: #555555 !important;
+}
+:root[data-theme="light"] input::placeholder,
+:root[data-theme="light"] textarea::placeholder { color: #666666 !important; }
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder { color: #b0b0b0 !important; }
