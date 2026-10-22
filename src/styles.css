@@ -2375,3 +2375,46 @@ button:hover:not(:disabled),[role="button"]:hover,.project-card:hover,.stat-card
 @media (prefers-reduced-motion:reduce) {
   .voice-active .drinel-eyes-svg .drinel-eye-shape { animation:none!important; transition:none!important; }
 }
+
+
+/* Unified eye motion: both eyes blink and move as one expression. */
+.voice-active .drinel-eyes-svg .drinel-eye-shape,
+.voice-active .drinel-eyes-svg .drinel-eye-small,
+.voice-active .drinel-eyes-svg .drinel-eye-large {
+  animation: none !important;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform .28s ease, opacity .28s ease;
+}
+.voice-active .eyes-idle .drinel-eye-shape {
+  animation: drinel-unified-blink 6s ease-in-out infinite !important;
+}
+.voice-active .eyes-listening .drinel-eye-shape {
+  animation: drinel-unified-blink 5.2s ease-in-out infinite !important;
+  transform: scale(1.025);
+}
+.voice-active .eyes-thinking .drinel-eye-shape {
+  animation: drinel-unified-blink 6.4s ease-in-out infinite !important;
+  transform: translateY(-2px) scale(.96,.94);
+}
+.voice-active .eyes-speaking .drinel-eye-shape {
+  animation: drinel-unified-talk .42s ease-in-out infinite alternate !important;
+}
+.voice-active .eyes-happy .drinel-eye-shape { transform: scale(.98,.78) rotate(-3deg); }
+.voice-active .eyes-empathetic .drinel-eye-shape { transform: translateY(2px) scale(.97,.9); }
+.voice-active .eyes-concerned .drinel-eye-shape { transform: translateY(3px) scale(.92,.84); }
+.voice-active .eyes-curious .drinel-eye-shape { transform: translateY(-2px) scale(1.06,.98); }
+.voice-active .eyes-alert .drinel-eye-shape { transform: scale(1.1); }
+.voice-active .eyes-focused .drinel-eye-shape { transform: scale(.95,.92); }
+.voice-active .eyes-engaged .drinel-eye-shape { transform: scale(1.02); }
+@keyframes drinel-unified-blink {
+  0%, 43%, 46%, 100% { scale: 1 1; }
+  44.5% { scale: 1 .12; }
+}
+@keyframes drinel-unified-talk {
+  from { scale: 1 .94; }
+  to { scale: 1 1.06; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice-active .drinel-eyes-svg .drinel-eye-shape { animation: none !important; transition: none !important; }
+}
