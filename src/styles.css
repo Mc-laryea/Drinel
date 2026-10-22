@@ -2036,3 +2036,34 @@ button:hover:not(:disabled),[role="button"]:hover,.project-card:hover,.stat-card
 .voice-chat-stage.voice-active .drinel-voice-avatar,.voice-chat-stage.voice-active .voice-expression-image,.voice-chat-stage.voice-active .voice-stage-copy,.voice-chat-stage.voice-active .voice-full-controls { box-shadow:none!important;filter:none!important; }
 .voice-chat-stage.voice-active .avatar-glow { display:none!important; }
 .voice-chat-stage.voice-active .voice-expression-image { background:transparent!important; }
+
+
+/* Drinel live expressive eyes: vector-based, no prerecorded images required. */
+.voice-active .drinel-voice-avatar { width:min(92vw,760px);height:min(42vh,330px); }
+.drinel-eyes-svg { display:block;width:100%;height:100%;overflow:visible; }
+.drinel-eye-white { fill:#fff; }
+.drinel-iris { fill:url(#drinel-iris); }
+.drinel-pupil { fill:#000; transform-box:fill-box; transform-origin:center; }
+.drinel-upper-lid,.drinel-lower-lid { fill:#000; transition:transform .22s ease, opacity .22s ease; }
+.drinel-upper-lid { transform:translateY(-45px); }
+.drinel-lower-lid { transform:translateY(48px); }
+.drinel-brow { fill:none;stroke:#fff;stroke-width:8;stroke-linecap:round;opacity:.0;transition:transform .25s ease,opacity .25s ease; }
+.eyes-idle { animation:drinel-gaze-idle 8s ease-in-out infinite; }
+.eyes-idle .drinel-eye { animation:drinel-natural-blink 5.2s infinite;transform-box:fill-box;transform-origin:center; }
+.eyes-listening .drinel-pupil { animation:drinel-listen-gaze 3.6s ease-in-out infinite; }
+.eyes-listening .drinel-brow { opacity:.45; }
+.eyes-thinking .drinel-pupil { animation:drinel-think-gaze 2.7s ease-in-out infinite; }
+.eyes-thinking .drinel-upper-lid { transform:translateY(-30px); }
+.eyes-thinking .drinel-brow { opacity:.6;transform:translateY(-7px); }
+.eyes-speaking .drinel-eye { animation:drinel-speaking-blink 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center; }
+.eyes-speaking .drinel-pupil { animation:drinel-speak-gaze 1.8s ease-in-out infinite; }
+.eyes-speaking .drinel-brow { opacity:.35; }
+.eyes-listening .drinel-eye { animation:drinel-attentive-blink 4.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center; }
+@keyframes drinel-natural-blink { 0%,43%,46%,79%,82%,100%{transform:scaleY(1)} 44.5%,80.5%{transform:scaleY(.12)} }
+@keyframes drinel-attentive-blink { 0%,48%,51%,100%{transform:scaleY(1)} 49.5%{transform:scaleY(.18)} }
+@keyframes drinel-speaking-blink { 0%,25%,28%,64%,67%,100%{transform:scaleY(1)} 26.5%,65.5%{transform:scaleY(.2)} }
+@keyframes drinel-gaze-idle { 0%,100%{transform:translateX(0)} 28%{transform:translateX(-5px)} 54%{transform:translateX(5px)} 76%{transform:translateX(1px)} }
+@keyframes drinel-listen-gaze { 0%,100%{transform:translate(0,0)} 25%{transform:translate(-9px,2px)} 52%{transform:translate(7px,-2px)} 75%{transform:translate(0,3px)} }
+@keyframes drinel-think-gaze { 0%,100%{transform:translate(0,0)} 30%{transform:translate(8px,-8px)} 62%{transform:translate(-3px,-5px)} }
+@keyframes drinel-speak-gaze { 0%,100%{transform:translate(0,0)} 45%{transform:translate(2px,2px)} 70%{transform:translate(-2px,0)} }
+@media(prefers-reduced-motion:reduce){.drinel-eyes-svg,.drinel-eye,.drinel-pupil{animation:none!important}.drinel-upper-lid,.drinel-lower-lid,.drinel-brow{transition:none!important}}
