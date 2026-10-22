@@ -225,7 +225,7 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
         setPrompt(transcript);
         if (silenceTimerRef.current) window.clearTimeout(silenceTimerRef.current);
         if (transcript) {
-          const waitMs = Math.min(5000, Math.max(2000, 2600 + Math.min(2400, transcript.split(/\\s+/).length * 65)));
+          const waitMs = 1000;
           silenceTimerRef.current = window.setTimeout(() => {
             const spokenText = (finalText || transcript || lastInterim).trim();
             if (!spokenText || !voiceModeRef.current || busyRef.current) return;
