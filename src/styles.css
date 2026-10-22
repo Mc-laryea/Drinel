@@ -3446,3 +3446,146 @@ a:hover { color: #bd3d47; }
   .hero { align-items: flex-start !important; }
   .primary-button,.secondary-button { min-height: 42px; }
 }
+
+
+/* Global responsive containment: shared by every authenticated workspace page.
+   Keep this block last so page-specific legacy rules cannot force the viewport wider. */
+html {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+body, #root, .app-shell {
+  width: 100%;
+  max-width: 100%;
+  min-width: 320px;
+}
+body { overflow-x: clip; }
+.app-shell, .main, .content, main, section, article, .page, .page-content,
+.dashboard-grid, .bottom-grid, .workspace-grid, .workspace-banner,
+.panel, .card, .project-card, .tool-card, .lab-card, .settings-card,
+.modal, .modal-content, .modal-body, .topbar, .topbar-leading, .top-actions {
+  min-width: 0;
+  max-width: 100%;
+}
+.main {
+  width: auto;
+  min-width: 0;
+}
+.content {
+  width: 100%;
+  min-width: 0;
+  margin-left: auto;
+  margin-right: auto;
+}
+.content img, .content video, .content canvas, .content iframe,
+.content svg, .modal img, .modal video, .modal canvas {
+  max-width: 100%;
+}
+.content input, .content select, .content textarea, .content button,
+.modal input, .modal select, .modal textarea, .modal button {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.content input, .content select, .content textarea,
+.modal input, .modal select, .modal textarea {
+  min-width: 0;
+}
+.content p, .content li, .content h1, .content h2, .content h3,
+.content h4, .content label, .content .muted, .content small,
+.modal p, .modal label {
+  overflow-wrap: anywhere;
+}
+.content pre, .content code {
+  max-width: 100%;
+}
+.content pre {
+  overflow-x: auto;
+}
+.content table {
+  max-width: 100%;
+}
+.content :where(.table-wrap, .table-container, .table-responsive, .bom-table,
+  .lab-table-wrap, .answer-table-wrap, .data-table-wrap) {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.content :where(.stat-grid, .stat-card, .stat-icon, .info-grid, .workspace-stats,
+  .workspace-grid, .dashboard-grid, .bottom-grid, .workflow, .tool-grid,
+  .tool-input-grid, .simulation-results, .my-projects-grid, .knowledge-grid,
+  .planner-layout, .planner-fields, .lab-layout, .lab-form-grid, .lab-result-metrics) {
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .main {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .content {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+  .content > *, .content [class*="grid"] > *, .content [class*="row"] > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .content .hero, .content .page-header, .content .section-header,
+  .content .workspace-banner, .content .blueprint-hero, .content .lab-hero {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .content .hero > *, .content .page-header > *,
+  .content .section-header > *, .content .workspace-banner > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .content button, .content .primary-button, .content .secondary-button {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .content .engineering-tabs, .content .project-tabs, .content .lab-nav,
+  .content .architecture-flow {
+    max-width: 100%;
+    min-width: 0;
+    overscroll-behavior-x: contain;
+  }
+  .content .engineering-tabs, .content .project-tabs {
+    overflow-x: auto;
+  }
+  .content .timeline {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .content .timeline > * {
+    min-width: 78px;
+  }
+  .content .add-part-form {
+    min-width: 0;
+  }
+  .topbar {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+@media (max-width: 480px) {
+  .content {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  .content .stat-grid, .content .workspace-stats,
+  .content .blueprint-metrics, .content .info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .content .stat-card, .content .panel, .content .card,
+  .content .project-card, .content .tool-card, .content .lab-card {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .content h1 {
+    overflow-wrap: anywhere;
+  }
+}
