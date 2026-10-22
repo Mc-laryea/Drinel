@@ -1332,3 +1332,76 @@ hr, .divider, .border, .stat-card, .knowledge-card, .planner-step,
 :root[data-theme="light"] textarea::placeholder { color: #666666 !important; }
 :root[data-theme="dark"] input::placeholder,
 :root[data-theme="dark"] textarea::placeholder { color: #b0b0b0 !important; }
+
+
+/* Smooth, restrained transition when switching between monochrome themes. */
+html,
+body,
+#root,
+.app-shell,
+.main,
+.content,
+.intel-page,
+.sidebar,
+.topbar,
+.panel,
+.card,
+.stat-card,
+.modal,
+.dialog,
+.dropdown,
+.popover,
+input,
+textarea,
+select,
+button,
+.nav-item,
+.chat-bubble,
+.chat-composer,
+.chat-tool-button,
+.prompt-menu-trigger,
+.attachment-chip,
+svg,
+.lucide {
+  transition:
+    background-color 280ms ease,
+    color 220ms ease,
+    border-color 280ms ease,
+    box-shadow 280ms ease,
+    fill 220ms ease,
+    stroke 220ms ease !important;
+}
+
+/* Respect accessibility preferences for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body,
+  #root,
+  .app-shell,
+  .main,
+  .content,
+  .intel-page,
+  .sidebar,
+  .topbar,
+  .panel,
+  .card,
+  .stat-card,
+  .modal,
+  .dialog,
+  .dropdown,
+  .popover,
+  input,
+  textarea,
+  select,
+  button,
+  .nav-item,
+  .chat-bubble,
+  .chat-composer,
+  .chat-tool-button,
+  .prompt-menu-trigger,
+  .attachment-chip,
+  svg,
+  .lucide {
+    transition: none !important;
+  }
+}
