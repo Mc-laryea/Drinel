@@ -2637,3 +2637,80 @@ button,.panel,.stat-card,.upgrade-card,.project-icon,.avatar,.brand-mark,.icon-b
 .chat-messages,.chat-composer { background:#f0f2f5!important;color:#172238!important; }
 input,textarea,select { accent-color:#8b5cf6; }
 :where(.main,.content,.sidebar,.topbar,.panel,.stat-card,.auth-shell,.auth-page,.auth-layout,.auth-card,.auth-form-wrap) { background-image:none!important; }
+
+
+/* Complete solid-color pass for every Drinel workspace and specialist tool. */
+:root { --drinel-bg:#f0f2f5;--drinel-surface:#fff;--drinel-navy:#0c1c36;--drinel-blue:#e6eefb;--drinel-lavender:#8b5cf6;--drinel-ink:#172238;--drinel-muted:#788397;--drinel-border:#dce2eb; }
+.engineering-lab,.engineering-tools,.blueprint-page,.project-workspace,.planner-layout,.intel-page {
+  color:var(--drinel-ink)!important;background:var(--drinel-bg)!important;background-image:none!important;
+}
+.lab-hero,.lab-ai-panel,.lab-feasibility-panel,.lab-editor-panel,.lab-calc-panel,.lab-simulation-panel,
+.tool-panel,.tool-grid>.panel,.blueprint-section,.project-summary,.quick-actions,.timeline-panel,
+.ai-project-card,.activity-panel,.readiness-panel,.planner-main,.planner-summary,.knowledge-panel,
+.knowledge-card,.planner-step-fields,.lab-result,.lab-saved-calcs,.lab-file-drop,.lab-notice,.tool-notice,
+.intel-note,.intel-notice,.prompt-suggestion,.prompt-menu-popover,.knowledge-search,.knowledge-toolbar,
+.calc-result,.simulation-results,.report-preview,.code-preview,.measurement-chart,.data-summary-grid {
+  background:var(--drinel-surface)!important;background-image:none!important;color:var(--drinel-ink)!important;
+  border-color:var(--drinel-border)!important;box-shadow:none!important;
+}
+.lab-hero h1,.lab-hero h2,.lab-section-heading h2,.lab-result h3,.tool-title,.engineering-heading h1,
+.blueprint-hero h1,.blueprint-section h2,.project-title,.project-summary h2,.planner-title-row h1,
+.planner-title-row h2,.intel-heading h1,.intel-heading h2,.knowledge-card h3,.panel-heading h2 {
+  color:var(--drinel-ink)!important;
+}
+.lab-hero p,.lab-muted,.tool-muted,.tool-footnote,.section-note,.project-live,.activity-row,.panel-action-label,
+.lab-editor-footer,.lab-version-row,.lab-feasibility-intro,.lab-result-text,.blueprint-list,.info-grid,
+.timeline-step,.knowledge-card p,.intel-heading p:not(.eyebrow),.planner-summary p {
+  color:var(--drinel-muted)!important;
+}
+.lab-orb,.lab-section-icon,.tool-icon,.blueprint-metric,.project-title-icon,.ai-orb,.calc-icon,.lab-progress-orb {
+  background:var(--drinel-blue)!important;color:var(--drinel-navy)!important;box-shadow:none!important;
+}
+.lab-nav,.engineering-tabs,.project-tabs,.intel-tabs { background:#e8edf5!important;border-color:var(--drinel-border)!important;box-shadow:none!important; }
+.lab-nav button,.engineering-tabs button,.project-tabs button,.intel-tabs button { color:#68758a!important; }
+.lab-nav button.active,.engineering-tabs button.active,.project-tabs button.active,.intel-tabs button.selected,
+.lab-nav .active,.engineering-tabs .active,.project-tabs .active {
+  background:var(--drinel-navy)!important;color:#fff!important;box-shadow:none!important;
+}
+.lab-field input,.lab-field textarea,.lab-field select,.tool-field input,.tool-field textarea,.tool-field select,
+.availability-field input,.availability-field textarea,.availability-field select,.tool-input-grid input,
+.add-part-form input,.planner-fields input,.planner-fields textarea,.planner-fields select,
+.knowledge-search input,.lab-project-select select,.tool-field select,.tool-field textarea {
+  color:var(--drinel-ink)!important;background:#f7f9fc!important;border-color:var(--drinel-border)!important;
+  box-shadow:none!important;
+}
+.lab-field label,.tool-field label,.availability-field label,.lab-project-select label { color:#344157!important; }
+.lab-progress-track,.lab-readiness-meter,.progress-track,.progress-track span { background:#e6eaf1!important; }
+.lab-progress-track i,.lab-readiness-meter i,.progress-track i { background:var(--drinel-lavender)!important; }
+.lab-result-head,.lab-editor-toolbar,.lab-editor-footer,.lab-version-row,.lab-table th,.bom-row.bom-head,
+.answer-table th,.tool-list li,.timeline-step,.activity-row,.component-row,.roadmap-step,.info-grid>div {
+  border-color:#e8edf4!important;
+}
+.lab-table,.bom-table,.answer-table,.lab-table-wrap,.bom-row,.measurement-chart { border-color:var(--drinel-border)!important; }
+.lab-table th,.bom-row.bom-head,.answer-table th { background:#e6eefb!important;color:#263750!important; }
+.lab-table td,.bom-row,.answer-table td { color:#344157!important;border-color:#e8edf4!important; }
+.review-check,.blueprint-badge,.blueprint-score,.blueprint-metrics,.workspace-stats,.metric,.summary-metric {
+  background:#e6eefb!important;color:var(--drinel-navy)!important;border-color:#d7e3f5!important;box-shadow:none!important;
+}
+.primary-button,.lab-ai-actions .primary-button,.bom-ai-actions .primary-button,.tool-actions .primary-button,
+.project-actions .primary-button,.project-workspace .primary-button,.blueprint-page .primary-button {
+  background:var(--drinel-navy)!important;background-image:none!important;color:#fff!important;border:0!important;box-shadow:none!important;
+}
+.secondary-button,.back-button,.icon-button,.chat-tool-button,.voice-exit-button,.planner-check {
+  background:#e6eefb!important;background-image:none!important;color:var(--drinel-navy)!important;border-color:#d7e3f5!important;box-shadow:none!important;
+}
+button { background-image:none!important; }
+.primary-button:hover,.secondary-button:hover,.back-button:hover { filter:brightness(.97);box-shadow:none!important; }
+.lab-warning,.tool-error,.voice-error { background:#fff3e8!important;color:#8b451b!important;border-color:#f0d6c3!important; }
+.scan-result,.feasibility-summary { background:#e6eefb!important;color:#263750!important;border-color:#d7e3f5!important; }
+.roadmap-step.current,.timeline-step.active { background:#e6eefb!important;border-color:#cddcf1!important; }
+.planner-check.checked,.planner-check[aria-checked="true"] { background:var(--drinel-lavender)!important;color:#fff!important; }
+.engineering-lab *, .engineering-tools *, .blueprint-page *, .project-workspace *, .planner-layout * {
+  text-shadow:none;
+}
+@media (max-width:720px) {
+  .engineering-lab,.engineering-tools,.blueprint-page,.project-workspace,.planner-layout { background:var(--drinel-bg)!important; }
+  .lab-hero,.lab-ai-panel,.lab-feasibility-panel,.lab-editor-panel,.lab-calc-panel,.lab-simulation-panel,
+  .tool-panel,.blueprint-section,.project-summary,.quick-actions,.timeline-panel,.ai-project-card,
+  .activity-panel,.readiness-panel,.planner-main,.planner-summary { border-radius:18px!important; }
+}
