@@ -7,7 +7,7 @@ import {
   Activity, ArrowUpRight, Bot, Box, Calculator, CalendarClock, CheckCircle2, ChevronRight,
   CircleHelp, ClipboardList, Code2, FolderKanban, LayoutDashboard, Library,
   LineChart, MoreHorizontal, Package, Plus, ShieldCheck,
-  Sparkles, TestTube2, Wrench, X, LogOut, Sun, Moon, ArrowLeft, Menu,
+  Sparkles, TestTube2, Wrench, X, LogOut, ArrowLeft, Menu,
   House, MessageCircle, Bell, UserRound
 } from "lucide-react";
 import { AreaChart, Area, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -56,7 +56,6 @@ function App() {
   const [showHelp, setShowHelp] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [pageLoading, setPageLoading] = useState(false);
-  const [theme, setTheme] = useState(() => localStorage.getItem("drinel-theme") || "dark");
   const [language, setLanguage] = useState(() => localStorage.getItem("drinel-language") || "en");
   const [languageNotice, setLanguageNotice] = useState("");
   const [speechVoices, setSpeechVoices] = useState([]);
@@ -110,11 +109,6 @@ function App() {
     const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
     return () => listener.subscription.unsubscribe();
   }, []);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem("drinel-theme", theme);
-  }, [theme]);
 
   useEffect(() => {
     if (session?.user) loadProjects();
@@ -243,7 +237,6 @@ function App() {
         <button className="profile-menu-item" onClick={() => { setActive("Dashboard"); setSelectedProject(null); setProfileOpen(false); }}><Activity size={16}/> View progress & stats <ChevronRight size={15}/></button>
         <button className="profile-menu-item" aria-expanded={showHelp} onClick={() => setShowHelp((open) => !open)}><CircleHelp size={16}/> Help & support <span className="theme-status">{showHelp ? "Hide" : "Open"}</span></button>
         {showHelp && <div className="profile-help-panel"><strong>How can we help?</strong><p>Start in <b>My Projects</b> to create and manage your engineering work. Open <b>AI Assistant</b> for project questions, or use <b>Engineering Lab</b> for calculations and analysis.</p><p>If something is not working, refresh Drinel and try again. Keep your project details saved before leaving a page.</p></div>}
-        <button className="profile-menu-item" onClick={() => setTheme((value) => value === "dark" ? "light" : "dark")}>{theme === "dark" ? <Sun size={16}/> : <Moon size={16}/>} Switch to {theme === "dark" ? "light" : "dark"} mode <span className="theme-status">{theme === "dark" ? "Dark" : "Light"}</span></button>
         <button className="profile-menu-item danger" onClick={() => supabase.auth.signOut()}><LogOut size={16}/> Log out <ChevronRight size={15}/></button>
       </section></div>}
       {showNewProject && <NewProjectModal onClose={() => setShowNewProject(false)} onCreate={createProject} country={userMeta.country || "Ghana"}/>}
