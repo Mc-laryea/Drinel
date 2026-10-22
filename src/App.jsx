@@ -301,6 +301,15 @@ function AuthScreen() {
   const [avatarFile, setAvatarFile] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        setMode("reset");
+        setMessage("Choose a new password for your Drinel account.");
+      }
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
   const update = (key, value) => setForm((current) => ({...current, [key]: value}));
   async function submit(e) {
     e.preventDefault(); setBusy(true); setMessage("");
@@ -311,6 +320,16 @@ function AuthScreen() {
         const result = await supabase.auth.signUp({ email, password, options: { data: { ...profile, avatar_url } } });
         if (result.error) throw result.error;
         setMessage("Account created. If email confirmation is enabled, check your inbox before signing in.");
+      } else if (mode === "forgot") {
+        const result = await supabase.auth.resetPasswordForEmail(form.email, { redirectTo: window.location.origin });
+        if (result.error) throw result.error;
+        setMessage("If an account exists for that email, a password reset link is on its way. Check your inbox.");
+      } else if (mode === "reset") {
+        const result = await supabase.auth.updateUser({ password: form.password });
+        if (result.error) throw result.error;
+        setMessage("Your password has been updated. You can now sign in.");
+        setMode("signin");
+        update("password", "");
       } else {
         const result = await supabase.auth.signInWithPassword({ email: form.email, password: form.password });
         if (result.error) throw result.error;
@@ -350,16 +369,16 @@ function AuthScreen() {
       </section>
       <section className="auth-panel">
         <div className="auth-mobile-brand"><div className="auth-logo-small"><DrinelLogo/></div><div><strong>DRINEL</strong><span>From Idea to Build.</span></div></div>
-        <div className="auth-form-wrap" key={mode}>
+        <div className={"auth-form-wrap auth-flow-" + mode} key={mode}>
           <div className="auth-form-heading">
-            <p className="eyebrow">{mode === "signin" ? "WELCOME BACK" : "GET STARTED"}</p>
-            <h2>{mode === "signin" ? "Sign in to Drinel" : "Create your account"}</h2>
-            <p>{mode === "signin" ? "Pick up where your engineering ideas left off." : "A few details will help us tailor your workspace."}</p>
+            <p className="eyebrow">{mode === "signin" ? "WELCOME BACK" : mode === "signup" ? "GET STARTED" : mode === "forgot" ? "ACCOUNT RECOVERY" : "SECURE YOUR ACCOUNT"}</p>
+            <h2>{mode === "signin" ? "Sign in to Drinel" : mode === "signup" ? "Create your account" : mode === "forgot" ? "Forgot password?" : "Create a new password"}</h2>
+            <p>{mode === "signin" ? "Pick up where your engineering ideas left off." : mode === "signup" ? "A few details will help us tailor your workspace." : mode === "forgot" ? "Enter the email linked to your account and we’ll send you a secure reset link." : "Choose a strong password to get back to your workspace."}</p>
           </div>
-          <div className="auth-mode-switch" role="tablist" aria-label="Account access">
+          {(mode === "signin" || mode === "signup") && <div className="auth-mode-switch" role="tablist" aria-label="Account access">
             <button type="button" role="tab" aria-selected={mode === "signin"} className={mode === "signin" ? "selected" : ""} onClick={() => {setMode("signin");setMessage("");}}>Sign in</button>
             <button type="button" role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "selected" : ""} onClick={() => {setMode("signup");setMessage("");}}>Create account</button>
-          </div>
+          </div>}
           <form onSubmit={submit} className="auth-form">
             {mode === "signup" && <>
               <label className="avatar-upload"><span className="avatar-preview">{avatarFile ? avatarFile.name : "Add a profile picture (optional)"}</span><input type="file" accept="image/*" onChange={(e) => setAvatarFile(e.target.files?.[0] || null)}/></label>
@@ -376,14 +395,14 @@ function AuthScreen() {
                 <label className="auth-field-full">Area / city / region<input value={form.location} onChange={e=>update("location",e.target.value)} required placeholder="e.g. Accra, Greater Accra" autoComplete="address-level2"/></label>
               </div>
             </>}
-            <label>Email address<input type="email" value={form.email} onChange={e=>update("email",e.target.value)} required placeholder="you@example.com" autoComplete="email"/></label>
-            <label>Password<input type="password" value={form.password} onChange={e=>update("password",e.target.value)} required minLength={8} placeholder="At least 8 characters" autoComplete={mode === "signin" ? "current-password" : "new-password"}/></label>
-            {mode === "signin" && <p className="auth-password-hint">Use the email and password linked to your Drinel account.</p>}
+            {mode !== "reset" && <label>Email address<input type="email" value={form.email} onChange={e=>update("email",e.target.value)} required={mode !== "reset"} placeholder="you@example.com" autoComplete="email" disabled={mode === "reset"}/></label>}
+            {mode !== "forgot" && <label>{mode === "reset" ? "New password" : "Password"}<input type="password" value={form.password} onChange={e=>update("password",e.target.value)} required minLength={8} placeholder="At least 8 characters" autoComplete={mode === "signin" ? "current-password" : "new-password"}/></label>}
+            {mode === "signin" && <div className="auth-forgot-row"><span>Having trouble signing in?</span><button type="button" onClick={() => {setMode("forgot");setMessage("");}}>Forgot password?</button></div>}
             {message && <div className="auth-message" role="status" aria-live="polite">{message}</div>}
-            <button className="primary-button full auth-submit" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? "Sign in to workspace" : "Create my account"} <ArrowUpRight size={16}/></button>
+            <button className="primary-button full auth-submit" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? "Sign in to workspace" : mode === "signup" ? "Create my account" : mode === "forgot" ? "Send reset link" : "Update password"} <ArrowUpRight size={16}/></button>
           </form>
-          <p className="auth-legal">{mode === "signup" ? "By creating an account, your profile details will be saved to your Drinel account." : "Your projects and workspace are available after you sign in."}</p>
-          <div className="auth-bottom-switch">{mode === "signin" ? "New to Drinel?" : "Already have an account?"}<button type="button" onClick={() => {setMode(mode === "signin" ? "signup" : "signin");setMessage("");}}>{mode === "signin" ? "Create an account" : "Sign in instead"}</button></div>
+          <p className="auth-legal">{mode === "signup" ? "By creating an account, your profile details will be saved to your Drinel account." : mode === "forgot" ? "For your security, we won’t reveal whether an email address has an account." : mode === "reset" ? "Use at least 8 characters and avoid reusing an old password." : "Your projects and workspace are available after you sign in."}</p>
+          <div className="auth-bottom-switch">{mode === "signin" ? "New to Drinel?" : mode === "signup" ? "Already have an account?" : "Back to"}<button type="button" onClick={() => {setMode(mode === "signin" || mode === "reset" ? "signup" : "signin");setMessage("");}}>{mode === "signin" ? "Create an account" : "Sign in instead"}</button></div>
         </div>
       </section>
     </main>
