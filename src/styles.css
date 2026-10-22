@@ -2418,3 +2418,44 @@ button:hover:not(:disabled),[role="button"]:hover,.project-card:hover,.stat-card
 @media (prefers-reduced-motion: reduce) {
   .voice-active .drinel-eyes-svg .drinel-eye-shape { animation: none !important; transition: none !important; }
 }
+
+
+/* Unified eye motion override: both eyes blink together; expressions remain mood-driven. */
+.drinel-eyes-svg .drinel-eye-shape,
+.drinel-eyes-svg .drinel-eye-small,
+.drinel-eyes-svg .drinel-eye-large {
+  animation: none !important;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 360ms cubic-bezier(.2,.8,.2,1), opacity 300ms ease;
+}
+.drinel-eyes-svg.eyes-idle .drinel-eye-shape { animation: drinel-unified-blink 6s ease-in-out infinite !important; }
+.drinel-eyes-svg.eyes-listening .drinel-eye-shape { animation: drinel-unified-listen-blink 5.2s ease-in-out infinite !important; }
+.drinel-eyes-svg.eyes-speaking .drinel-eye-shape { animation: drinel-unified-speak-blink 4.2s ease-in-out infinite !important; }
+.drinel-eyes-svg.eyes-thinking .drinel-eye-shape { animation: drinel-unified-think-blink 5.6s ease-in-out infinite !important; }
+.drinel-eyes-svg.eyes-happy .drinel-eye-shape { transform: scaleY(.78) rotate(-3deg); }
+.drinel-eyes-svg.eyes-empathetic .drinel-eye-shape { transform: translateY(2px) scaleY(.9); }
+.drinel-eyes-svg.eyes-concerned .drinel-eye-shape { transform: translateY(3px) scaleY(.84); }
+.drinel-eyes-svg.eyes-alert .drinel-eye-shape { transform: scale(1.1); }
+.drinel-eyes-svg.eyes-curious .drinel-eye-shape { transform: translateY(-2px) scaleY(1.08); }
+.drinel-eyes-svg.eyes-focused .drinel-eye-shape { transform: scaleY(.92); }
+.drinel-eyes-svg.eyes-engaged .drinel-eye-shape { transform: scale(1.025); }
+@keyframes drinel-unified-blink {
+  0%,42%,45%,78%,81%,100% { transform:scaleY(1); }
+  43.5%,79.5% { transform:scaleY(.1); }
+}
+@keyframes drinel-unified-listen-blink {
+  0%,47%,50%,100% { transform:scaleY(1); }
+  48.5% { transform:scaleY(.12); }
+}
+@keyframes drinel-unified-speak-blink {
+  0%,27%,30%,68%,71%,100% { transform:scaleY(1); }
+  28.5%,69.5% { transform:scaleY(.12); }
+}
+@keyframes drinel-unified-think-blink {
+  0%,38%,41%,100% { transform:scaleY(1); }
+  39.5% { transform:scaleY(.14); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .drinel-eyes-svg .drinel-eye-shape { animation:none!important;transition:none!important; }
+}
