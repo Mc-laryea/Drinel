@@ -196,7 +196,7 @@ function App() {
             <div className="page-title-capsule"><span className="page-title-glint"/><h1 className="current-page-title">{selectedProject?.title || t(active)}</h1></div>
           </div>
           <div className="top-actions">
-            <button className="profile-top-trigger top-profile-button drinel-top-button" onClick={() => navigateTo("Profile")} aria-label="Open profile and settings"><Avatar user={session.user} size="small"/></button>
+            <button className="profile-top-trigger top-profile-button drinel-top-button" onClick={() => { setSelectedProject(null); navigateTo("Profile"); }} aria-label="Open profile and settings"><Avatar user={session.user} size="small"/></button>
           </div>
         </header>
         <div className="content">
