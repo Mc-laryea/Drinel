@@ -489,16 +489,30 @@ export default function DrinelIntelligence({ mode = "assistant", projects = [], 
       const profile = { user_type: meta.user_type, institution: meta.institution, programme: meta.programme, location: meta.location };
       const workspace_memory = await loadProjectMemory();
       const reportRequest = /\b(report|literature review|methodology|abstract|references|research paper|final year project report|thesis|dissertation)\b/i.test(text);
-      const { data, error } = await supabase.functions.invoke("drinel-assistant", {
-        body: {
-          profile,
-          workspace_memory,
-          mode: reportRequest ? "research" : "standard",
-          message: (learningMode ? "LEARNING MODE: Teach step by step at the user's level, explain concepts and units, ask short comprehension questions, and do not skip the reasoning.\n\n" : "") + (reportRequest ? "REPORT-WRITING MODE: Research using the enabled web search tool. Use credible primary/official sources, peer-reviewed literature, standards bodies, textbooks or university sources. Include numbered in-text citations such as [1], and a matching numbered References section with title, author/organization, year where available, and a direct clickable URL. Never invent references, DOIs, data, standards clauses or page numbers. Clearly mark assumptions and missing project-specific evidence.\n\n" : "") + text,
-          history: nextMessages.slice(0, -1).slice(-10),
-          project: project ? { title: project.title, description: project.description, engineering_domain: project.engineering_domain, project_type: project.project_type, budget: project.budget_ghs, budget_currency: project.budget_currency || "GHS", status: project.status } : null,
-        },
-      });
+      const requestBody = {
+        profile,
+        workspace_memory,
+        mode: reportRequest ? "research" : "standard",
+        message: (learningMode ? "LEARNING MODE: Teach step by step at the user's level, explain concepts and units, ask short comprehension questions, and do not skip the reasoning.\n\n" : "") + (reportRequest ? "REPORT-WRITING MODE: Research using the enabled web search tool. Use credible primary/official sources, peer-reviewed literature, standards bodies, textbooks or university sources. Include numbered in-text citations such as [1], and a matching numbered References section with title, author/organization, year where available, and a direct clickable URL. Never invent references, DOIs, data, standards clauses or page numbers. Clearly mark assumptions and missing project-specific evidence.\n\n" : "") + text,
+        history: nextMessages.slice(0, -1).slice(-10),
+        project: project ? { title: project.title, description: project.description, engineering_domain: project.engineering_domain, project_type: project.project_type, budget: project.budget_ghs, budget_currency: project.budget_currency || "GHS", status: project.status } : null,
+      };
+      let data;
+      let error;
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        const result = await supabase.functions.invoke("drinel-assistant", { body: requestBody });
+        data = result.data;
+        error = result.error;
+        if (!error) break;
+
+        const status = Number(error?.context?.status || error?.status || 0);
+        const detail = String(error?.message || "");
+        const transient = status === 429 || status >= 500 || /high demand|overload|temporar|rate.?limit|\bfetch\b|network|timeout|too many requests/i.test(detail);
+        if (!transient || attempt === 2) break;
+
+        // Retry only likely temporary provider/network failures, with a short backoff.
+        await new Promise((resolve) => window.setTimeout(resolve, 700 * (attempt + 1)));
+      }
       if (error) throw error;
       const answer = data?.answer || data?.message;
       if (!answer) throw new Error("The assistant returned an empty response.");
