@@ -109,7 +109,7 @@ function FormattedAnswer({ content }) {
 
 
 function DrinelEyes({ mood = "idle" }) {
-  return <svg className={"drinel-eyes-svg eyes-" + mood} viewBox="0 0 320 160" role="img" aria-label={"Drinel minimal animated eyes: " + mood}>
+  return <svg className={"drinel-eyes-svg eyes-" + mood} viewBox="25 25 145 110" role="img" aria-label={"Drinel minimal animated eyes: " + mood}>
     <ellipse className="drinel-eye-shape drinel-eye-small" cx="68" cy="80" rx="12" ry="21" />
     <circle className="drinel-eye-shape drinel-eye-large" cx="124" cy="80" r="24" />
   </svg>;
