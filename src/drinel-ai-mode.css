@@ -967,3 +967,9 @@ body:has(.intel-assistant-grid) {
     margin-bottom: 14px;
   }
 }
+
+
+/* Additional lift requested for the fixed AI composer */
+.intel-page:has(.intel-assistant-grid) .chat-composer {
+  transform: translateY(-8px);
+}
