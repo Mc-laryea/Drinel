@@ -2500,3 +2500,24 @@ button:hover:not(:disabled),[role="button"]:hover,.project-card:hover,.stat-card
   .voice-chat-stage.voice-active .voice-full-controls .voice-mic-button::after,
   .voice-full-controls .voice-mic-button.listening .voice-orb-glyph i { animation:none!important; }
 }
+
+
+/* Voice mode refinements: keep voice active, show a clear mic glyph, no button ring. */
+.voice-chat-stage.voice-active .voice-full-controls .voice-mic-button {
+  width:72px!important;height:72px!important;min-width:72px;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  color:#fff!important;box-shadow:none!important;outline:none!important;
+}
+.voice-chat-stage.voice-active .voice-full-controls .voice-mic-button::before,
+.voice-chat-stage.voice-active .voice-full-controls .voice-mic-button::after { display:none!important;content:none!important; }
+.voice-orb-glyph { gap:0!important;width:42px;height:46px;position:relative; }
+.voice-orb-glyph::before { content:"";position:absolute;width:16px;height:25px;left:13px;top:1px;border:3px solid currentColor;border-radius:10px; }
+.voice-orb-glyph::after { content:"";position:absolute;width:29px;height:18px;left:6px;top:11px;border:3px solid currentColor;border-top-color:transparent;border-radius:0 0 18px 18px; }
+.voice-orb-glyph i { position:absolute;top:35px;width:3px;height:9px!important;border-radius:2px;background:currentColor;opacity:.95; }
+.voice-orb-glyph i:nth-child(1) { left:12px;height:3px!important;width:8px; }
+.voice-orb-glyph i:nth-child(2) { left:19px;height:3px!important;width:3px; }
+.voice-orb-glyph i:nth-child(3) { left:20px;top:37px;height:7px!important;width:3px; }
+.voice-orb-glyph i:nth-child(4),.voice-orb-glyph i:nth-child(5) { display:none; }
+.voice-full-controls .voice-mic-button.listening .voice-orb-glyph::before,
+.voice-full-controls .voice-mic-button.listening .voice-orb-glyph::after { animation:drinel-mic-glow 1.8s ease-in-out infinite; }
+@keyframes drinel-mic-glow { 0%,100% { filter:drop-shadow(0 0 0 rgba(203,181,242,0)); } 50% { filter:drop-shadow(0 0 7px rgba(203,181,242,.9)); } }
