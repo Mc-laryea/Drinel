@@ -109,33 +109,9 @@ function FormattedAnswer({ content }) {
 
 
 function DrinelEyes({ mood = "idle" }) {
-  return <svg className={"drinel-eyes-svg eyes-" + mood} viewBox="0 0 520 260" role="img" aria-label={"Drinel expressive white geometric eyes: " + mood}>
-    <defs>
-      <clipPath id="drinel-left-eye-clip"><path d="M42 125 Q130 42 225 125 Q135 213 42 125Z"/></clipPath>
-      <clipPath id="drinel-right-eye-clip"><path d="M295 125 Q390 42 478 125 Q390 213 295 125Z"/></clipPath>
-    </defs>
-    <g className="drinel-eye left-eye">
-      <path className="drinel-eye-white" d="M42 125 Q130 42 225 125 Q135 213 42 125Z"/>
-      <g className="drinel-pupil" clipPath="url(#drinel-left-eye-clip)">
-        <ellipse cx="135" cy="125" rx="24" ry="31" fill="#050505"/>
-        <circle cx="127" cy="115" r="6" fill="#fff" opacity=".95"/>
-        <circle cx="144" cy="133" r="2.8" fill="#fff" opacity=".72"/>
-      </g>
-      <path className="drinel-upper-lid" d="M38 124 Q130 40 229 124 L229 45 Q132 8 38 45Z"/>
-      <path className="drinel-lower-lid" d="M38 128 Q132 214 229 128 L229 220 L38 220Z"/>
-    </g>
-    <g className="drinel-eye right-eye">
-      <path className="drinel-eye-white" d="M295 125 Q390 42 478 125 Q390 213 295 125Z"/>
-      <g className="drinel-pupil" clipPath="url(#drinel-right-eye-clip)">
-        <ellipse cx="390" cy="125" rx="24" ry="31" fill="#050505"/>
-        <circle cx="382" cy="115" r="6" fill="#fff" opacity=".95"/>
-        <circle cx="399" cy="133" r="2.8" fill="#fff" opacity=".72"/>
-      </g>
-      <path className="drinel-upper-lid" d="M291 124 Q390 40 482 124 L482 45 Q390 8 291 45Z"/>
-      <path className="drinel-lower-lid" d="M291 128 Q390 214 482 128 L482 220 L291 220Z"/>
-    </g>
-    <path className="drinel-brow left-brow" d="M53 54 Q132 18 215 53"/>
-    <path className="drinel-brow right-brow" d="M306 53 Q390 18 467 54"/>
+  return <svg className={"drinel-eyes-svg eyes-" + mood} viewBox="0 0 320 160" role="img" aria-label={"Drinel minimal animated eyes: " + mood}>
+    <ellipse className="drinel-eye-shape drinel-eye-small" cx="68" cy="80" rx="12" ry="21" />
+    <circle className="drinel-eye-shape drinel-eye-large" cx="124" cy="80" r="24" />
   </svg>;
 }
 
