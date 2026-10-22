@@ -2521,3 +2521,51 @@ button:hover:not(:disabled),[role="button"]:hover,.project-card:hover,.stat-card
 .voice-full-controls .voice-mic-button.listening .voice-orb-glyph::before,
 .voice-full-controls .voice-mic-button.listening .voice-orb-glyph::after { animation:drinel-mic-glow 1.8s ease-in-out infinite; }
 @keyframes drinel-mic-glow { 0%,100% { filter:drop-shadow(0 0 0 rgba(203,181,242,0)); } 50% { filter:drop-shadow(0 0 7px rgba(203,181,242,.9)); } }
+
+
+/* Natural, screen-stable Drinel expression: emotion lives in the eyes, not bouncing. */
+.voice-active .drinel-voice-avatar,
+.drinel-voice-avatar.mood-idle,
+.drinel-voice-avatar.mood-listening,
+.drinel-voice-avatar.mood-thinking,
+.drinel-voice-avatar.mood-speaking,
+.drinel-voice-avatar.mood-happy,
+.drinel-voice-avatar.mood-empathetic,
+.drinel-voice-avatar.mood-concerned,
+.drinel-voice-avatar.mood-curious,
+.drinel-voice-avatar.mood-alert,
+.drinel-voice-avatar.mood-focused,
+.drinel-voice-avatar.mood-engaged {
+  animation:none!important;
+  transform:none!important;
+}
+.voice-active .drinel-eyes-svg {
+  animation:none!important;
+  transform:none!important;
+}
+.voice-active .drinel-eyes-svg .drinel-eye-shape {
+  transform-box:fill-box;
+  transform-origin:center;
+  transition:transform .48s cubic-bezier(.2,.7,.25,1), opacity .48s ease!important;
+  animation:drinel-gentle-blink 7.2s ease-in-out infinite!important;
+}
+.voice-active .eyes-idle .drinel-eye-shape { transform:scale(1); }
+.voice-active .eyes-listening .drinel-eye-shape { transform:scaleY(.97); }
+.voice-active .eyes-thinking .drinel-eye-shape { transform:translateY(-1px) scale(.96,.94); }
+.voice-active .eyes-speaking .drinel-eye-shape { transform:scaleY(.98); }
+.voice-active .eyes-happy .drinel-eye-shape { transform:scaleY(.78) rotate(-2deg); }
+.voice-active .eyes-empathetic .drinel-eye-shape { transform:translateY(1px) scaleY(.91); }
+.voice-active .eyes-concerned .drinel-eye-shape { transform:translateY(2px) scaleY(.84); }
+.voice-active .eyes-curious .drinel-eye-shape { transform:translateY(-1px) scaleY(1.04); }
+.voice-active .eyes-alert .drinel-eye-shape { transform:scale(1.04); }
+.voice-active .eyes-focused .drinel-eye-shape { transform:scaleY(.93); }
+.voice-active .eyes-engaged .drinel-eye-shape { transform:scale(1.015); }
+@keyframes drinel-gentle-blink {
+  0%, 44%, 48%, 100% { filter:brightness(1); }
+  46% { filter:brightness(.9); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .voice-active .drinel-voice-avatar,
+  .voice-active .drinel-eyes-svg,
+  .voice-active .drinel-eyes-svg .drinel-eye-shape { animation:none!important;transition:none!important; }
+}
