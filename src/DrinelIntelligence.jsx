@@ -127,10 +127,10 @@ function DrinelEyes({ mood = "idle" }) {
       </linearGradient>
     </defs>
     <g className="drinel-eye-small-wrap">
-      <ellipse className="drinel-eye-shape drinel-eye-small" cx="68" cy="80" rx="12.5" ry="21.5" fill="url(#drinel-eye-white)" stroke="#FFFFFF" strokeWidth="1.25" filter="url(#drinel-eye-glow)" />
+      <circle className="drinel-eye-shape drinel-eye-small" cx="68" cy="80" r="20" fill="url(#drinel-eye-white)" stroke="#FFFFFF" strokeWidth="1.25" filter="url(#drinel-eye-glow)" />
     </g>
     <g className="drinel-eye-large-wrap">
-      <circle className="drinel-eye-shape drinel-eye-large" cx="124" cy="80" r="24.5" fill="url(#drinel-eye-white)" stroke="#FFFFFF" strokeWidth="1.25" filter="url(#drinel-eye-glow)" />
+      <circle className="drinel-eye-shape drinel-eye-large" cx="124" cy="80" r="20" fill="url(#drinel-eye-white)" stroke="#FFFFFF" strokeWidth="1.25" filter="url(#drinel-eye-glow)" />
     </g>
   </svg>;
 }
