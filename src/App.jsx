@@ -88,6 +88,19 @@ function App() {
     if (metadata.speech_rate) { setSpeechRate(Number(metadata.speech_rate)); localStorage.setItem("drinel-speech-rate", String(metadata.speech_rate)); }
   }, [session?.user?.id]);
 
+  async function changeSpeechVoice(nextVoice) {
+    setSpeechVoice(nextVoice);
+    localStorage.setItem("drinel-speech-voice", nextVoice);
+    if (session?.user) await supabase.auth.updateUser({ data: { speech_voice: nextVoice } });
+  }
+
+  async function changeSpeechRate(nextRate) {
+    const rate = Number(nextRate);
+    setSpeechRate(rate);
+    localStorage.setItem("drinel-speech-rate", String(rate));
+    if (session?.user) await supabase.auth.updateUser({ data: { speech_rate: rate } });
+  }
+
   async function changeLanguage(nextLanguage) {
     setLanguage(nextLanguage);
     localStorage.setItem("drinel-language", nextLanguage);
@@ -197,7 +210,7 @@ function App() {
               <Stat icon={LineChart} label="Average Progress" value={averageProgress + "%"} note="Across your projects"/>
             </section>
             <section className="dashboard-grid">
-              <div className="panel chart-panel"><PanelHeading title="Project Progress" action="Last 6 months"/><div className="legend"><span><i className="dot primary"/> Active</span><span><i className="dot cyan"/> Completed</span></div><div className="chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData}><defs><linearGradient id="activeFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#6475ff" stopOpacity=".35"/><stop offset="100%" stopColor="#6475ff" stopOpacity="0"/></linearGradient><linearGradient id="completedFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#23d9cf" stopOpacity=".2"/><stop offset="100%" stopColor="#23d9cf" stopOpacity="0"/></linearGradient></defs><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill:"#72809c",fontSize:11}}/><YAxis axisLine={false} tickLine={false} tick={{fill:"#72809c",fontSize:11}}/><Tooltip contentStyle={{background:"#0c1628",border:"1px solid #203252",borderRadius:12}}/><Area type="monotone" dataKey="active" stroke="#6475ff" fill="url(#activeFill)" strokeWidth={2}/><Area type="monotone" dataKey="completed" stroke="#23d9cf" fill="url(#completedFill)" strokeWidth={2}/></AreaChart></ResponsiveContainer></div></div>
+              <div className="panel chart-panel"><PanelHeading title="Project Progress" action="Last 6 months"/><div className="legend"><span><i className="dot primary"/> Active</span><span><i className="dot cyan"/> Completed</span></div><div className="chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData}><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill:"#72809c",fontSize:11}}/><YAxis axisLine={false} tickLine={false} tick={{fill:"#72809c",fontSize:11}}/><Tooltip contentStyle={{background:"#ffffff",color:"#172238",border:"1px solid #dce2eb",borderRadius:12}}/><Area type="monotone" dataKey="active" stroke="#0c1c36" fill="#e6eefb" strokeWidth={2}/><Area type="monotone" dataKey="completed" stroke="#8b5cf6" fill="#f0eaff" strokeWidth={2}/></AreaChart></ResponsiveContainer></div></div>
               <div className="panel projects-panel"><PanelHeading title="Recent Projects" action="View all"/><div className="project-list">{projects.length ? projects.slice(0,5).map((p) => <ProjectRow key={p.id} name={p.title} type={p.engineering_domain || "Engineering project"} progress={p.progress || 0} status={formatStatus(p.status)} icon="⚙️" onOpen={() => setSelectedProject(p)}/>) : <EmptyProjects onCreate={() => setShowNewProject(true)}/>}</div></div>
             </section>
             <section className="workspace-banner"><div className="banner-icon"><Box size={28}/></div><div className="banner-copy"><strong>Have an engineering idea?</strong><span>Tell Drinel what you want to build and get a complete project blueprint.</span></div><button className="secondary-button" onClick={() => setShowNewProject(true)}>Start a new project <ChevronRight size={15}/></button></section>
