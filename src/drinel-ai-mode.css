@@ -1931,3 +1931,206 @@ svg,
     overflow-wrap: anywhere;
   }
 }
+
+
+/* Responsive full-canvas AI Assistant: use the available screen instead of a narrow centered column */
+.intel-page:has(.intel-assistant-grid) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  box-sizing: border-box;
+}
+.intel-page:has(.intel-assistant-grid) .intel-heading,
+.intel-page:has(.intel-assistant-grid) .intel-tabs,
+.intel-page:has(.intel-assistant-grid) .intel-assistant-grid {
+  max-width: none;
+}
+.intel-page:has(.intel-assistant-grid) .intel-heading {
+  width: 100%;
+}
+.intel-page:has(.intel-assistant-grid) .intel-assistant-grid {
+  width: 100%;
+  min-width: 0;
+}
+.intel-page:has(.intel-assistant-grid) .intel-chat,
+.intel-page:has(.intel-assistant-grid) .intel-side,
+.intel-page:has(.intel-assistant-grid) .chat-messages,
+.intel-page:has(.intel-assistant-grid) .chat-bubble {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.intel-page:has(.intel-assistant-grid) .chat-bubble {
+  max-width: 100%;
+}
+.intel-page:has(.intel-assistant-grid) .chat-messages {
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer {
+  width: 100%;
+  flex-shrink: 0;
+}
+.intel-page:has(.intel-assistant-grid) .chat-composer textarea {
+  box-sizing: border-box;
+  resize: vertical;
+}
+.intel-page:has(.intel-assistant-grid) .intel-side {
+  min-width: 0;
+}
+@media (min-width: 1100px) {
+  .main:has(.intel-page .intel-assistant-grid) .content {
+    padding: 10px 18px 12px 96px;
+    width: 100%;
+  }
+  .intel-page:has(.intel-assistant-grid) {
+    padding: 8px clamp(16px, 2vw, 32px) 12px;
+  }
+  .intel-page:has(.intel-assistant-grid) .intel-assistant-grid {
+    grid-template-columns: minmax(0, 1fr) clamp(270px, 24vw, 360px);
+    gap: clamp(18px, 2vw, 30px);
+  }
+  .intel-page:has(.intel-assistant-grid) .chat-messages {
+    max-width: none;
+  }
+}
+@media (min-width: 721px) and (max-width: 1099px) {
+  .intel-page:has(.intel-assistant-grid) {
+    padding: 18px clamp(16px, 2.5vw, 28px) 24px;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+  .main:has(.intel-page .intel-assistant-grid) .content {
+    height: auto;
+    min-height: calc(100dvh - 64px);
+    overflow: visible;
+    padding: 12px 18px;
+  }
+  .intel-page:has(.intel-assistant-grid) .intel-assistant-grid {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: visible;
+  }
+  .intel-page:has(.intel-assistant-grid) .chat-messages {
+    max-height: 52dvh;
+    min-height: 180px;
+  }
+  .intel-page:has(.intel-assistant-grid) .intel-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-left: 0;
+    border-top: 1px solid #e6e6ed;
+    padding: 14px 0 0;
+  }
+}
+@media (max-width: 720px) {
+  .main:has(.intel-page .intel-assistant-grid) .content {
+    width: 100%;
+    min-height: calc(100dvh - 56px);
+    height: auto;
+    overflow: visible;
+    padding: 8px 0 18px;
+  }
+  .intel-page:has(.intel-assistant-grid) {
+    width: 100%;
+    max-width: none;
+    padding: 12px clamp(12px, 3.5vw, 20px) 22px;
+    margin: 0;
+    box-sizing: border-box;
+  }
+  .intel-page:has(.intel-assistant-grid) .intel-heading {
+    width: 100%;
+    margin: 4px 0 16px;
+    text-align: left;
+  }
+  .intel-page:has(.intel-assistant-grid) .intel-heading > div:first-child {
+    width: 100%;
+    text-align: left;
+    margin: 0;
+  }
+  .intel-page:has(.intel-assistant-grid) .intel-heading .eyebrow {
+    justify-content: flex-start;
+  }
+  .intel-page:has(.intel-assistant-grid) .intel-heading h1 {
+    font-size: clamp(27px, 7vw, 34px);
+  }
+  .intel-page:has(.intel-assistant-grid) .intel-tabs {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: stretch;
+    margin: 0 0 14px;
+  }
+  .intel-page:has(.intel-assistant-grid) .intel-tabs button {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: normal;
+  }
+  .intel-page:has(.intel-assistant-grid) .intel-assistant-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .intel-page:has(.intel-assistant-grid) .chat-messages {
+    width: 100%;
+    max-height: 52dvh;
+    min-height: 120px;
+    padding: 10px 0 16px;
+  }
+  .intel-page:has(.intel-assistant-grid) .chat-message {
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .intel-page:has(.intel-assistant-grid) .chat-avatar {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+  }
+  .intel-page:has(.intel-assistant-grid) .chat-bubble {
+    padding: 12px;
+    font-size: 14px;
+  }
+  .intel-page:has(.intel-assistant-grid) .chat-composer {
+    min-height: 118px;
+    padding: 12px;
+    border-radius: 18px;
+    gap: 10px;
+  }
+  .intel-page:has(.intel-assistant-grid) .chat-composer textarea {
+    min-height: 48px;
+    max-height: 160px;
+    height: auto;
+    font-size: 16px;
+  }
+  .intel-page:has(.intel-assistant-grid) .chat-composer-actions {
+    gap: 7px;
+  }
+  .intel-page:has(.intel-assistant-grid) .chat-composer-actions .primary-button {
+    margin-left: auto;
+    width: 40px;
+    height: 40px;
+  }
+  .intel-page:has(.intel-assistant-grid) .intel-side {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px 0 0;
+    border-left: 0;
+    border-top: 1px solid #e6e6ed;
+  }
+}
+@media (max-width: 380px) {
+  .intel-page:has(.intel-assistant-grid) .chat-composer-actions .voice-mic-button span {
+    display: none;
+  }
+  .intel-page:has(.intel-assistant-grid) .chat-composer-actions .voice-mic-button,
+  .intel-page:has(.intel-assistant-grid) .chat-composer-actions .attach-button {
+    padding: 8px;
+  }
+}
+@media (max-height: 720px) and (min-width: 1100px) {
+  .intel-page:has(.intel-assistant-grid) .intel-heading { margin-bottom: 4px; }
+  .intel-page:has(.intel-assistant-grid) .intel-heading h1 { font-size: 25px; }
+  .intel-page:has(.intel-assistant-grid) .intel-tabs { margin-bottom: 6px; }
+  .intel-page:has(.intel-assistant-grid) .chat-composer { min-height: 108px; padding: 12px 15px 10px; }
+  .intel-page:has(.intel-assistant-grid) .chat-composer textarea { min-height: 40px; }
+}
