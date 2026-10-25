@@ -1,0 +1,87 @@
+/* UX refinements inspired by the first reference video.
+   Additive, low-risk improvements: visible focus, readable form controls,
+   clear validation/status feedback, and comfortable small-screen spacing. */
+
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--accent, #6d7cff);
+  outline-offset: 3px;
+}
+
+:where(input, select, textarea) {
+  max-width: 100%;
+  min-width: 0;
+}
+
+:where(input, select, textarea)::placeholder {
+  opacity: .72;
+}
+
+:where(button, .primary-button, .secondary-button) {
+  transition: background-color 160ms ease, border-color 160ms ease,
+    color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+:where(button, .primary-button, .secondary-button):disabled {
+  cursor: wait;
+  opacity: .68;
+  transform: none;
+  box-shadow: none;
+}
+
+:where(.error-banner, .auth-message, [role="alert"], [role="status"]) {
+  overflow-wrap: anywhere;
+}
+
+:where(.error-banner, [role="alert"]) {
+  border-inline-start: 3px solid #d94848;
+}
+
+:where(.auth-message, [role="status"]) {
+  line-height: 1.55;
+}
+
+:where(label) > :where(input, select, textarea) {
+  display: block;
+  width: 100%;
+  margin-top: .4rem;
+}
+
+:where(input, select, textarea):invalid:not(:placeholder-shown) {
+  border-color: #d94848;
+}
+
+:where(input, select, textarea):focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #6d7cff) 18%, transparent);
+}
+
+@media (max-width: 640px) {
+  :where(.auth-fields, .budget-currency-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :where(.modal, .auth-form-wrap) {
+    max-width: 100%;
+  }
+
+  :where(.modal-footer) {
+    flex-wrap: wrap;
+    gap: .75rem;
+  }
+
+  :where(.modal-footer .primary-button, .auth-submit) {
+    min-height: 44px;
+  }
+
+  :where(input, select, textarea, button) {
+    scroll-margin-block: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(*, *::before, *::after) {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
